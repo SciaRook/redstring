@@ -1,0 +1,183 @@
+use crate::settings::{safe_join, to_rel};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub const TARGET_TEMPLATE: &str = include_str!("../../templates/notes/target.md");
+pub const OVERVIEW_TEMPLATE: &str = include_str!("../../templates/notes/overview.md");
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CaseMeta {
+  pub name: String,
+  pub kind: String,
+  pub created: String,
+  pub description: String,
+  pub vars: BTreeMap<String, String>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteEntry {
+  pub name: String,
+  pub path: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct CaseData {
+  pub meta: CaseMeta,
+  pub dir: String,
+  pub notes: Vec<NoteEntry>,
+}
+
+pub fn validate_name(name: &str) -> Result<(), String> {
+  let bad = name.trim().is_empty()
+    || name.starts_with('.')
+    || name
+      .chars()
+      .any(|c| matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'));
+  if bad {
+    Err(format!("invalid name: {name}"))
+  } else {
+    Ok(())
+  }
+}
+
+pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, String> {
+  validate_name(name)?;
+  safe_join(cases_root, name)
+}
+
+pub fn list(cases_root: &Path) -> Vec<CaseMeta> {
+  let Ok(rd) = fs::read_dir(cases_root) else {
+    return vec![];
+  };
+  let mut out: Vec<CaseMeta> = rd
+    .flatten()
+    .filter(|e| e.path().join("case.json").is_file())
+    .filter_map(|e| read_meta(&e.path()).ok())
+    .collect();
+  out.sort_by(|a, b| b.created.cmp(&a.created));
+  out
+}
+
+fn read_meta(dir: &Path) -> Result<CaseMeta, String> {
+  let s = fs::read_to_string(dir.join("case.json")).map_err(|e| e.to_string())?;
+  let mut meta: CaseMeta = serde_json::from_str(&s).map_err(|e| e.to_string())?;
+  if meta.name.is_empty() {
+    meta.name = dir.file_name().unwrap_or_default().to_string_lossy().into();
+  }
+  Ok(meta)
+}
+
+pub fn write_meta(dir: &Path, meta: &CaseMeta) -> Result<(), String> {
+  let json = serde_json::to_string_pretty(meta).map_err(|e| e.to_string())?;
+  fs::write(dir.join("case.json"), json).map_err(|e| e.to_string())
+}
+
+pub fn render_template(tpl: &str, title: &str, case: &str, date: &str) -> String {
+  tpl.replace("{{title}}", title)
+     .replace("{{case}}", case)
+     .replace("{{date}}", date)
+}
+
+pub fn create(
+  cases_root: &Path,
+  name: &str,
+  kind: &str,
+  description: &str,
+  targets: &[String],
+) -> Result<CaseMeta, String> {
+  let dir = case_dir(cases_root, name)?;
+  if dir.exists() {
+    return Err(format!("case already exists: {name}"));
+  }
+  for t in targets {
+    validate_name(t)?;
+  }
+  fs::create_dir_all(dir.join("notes")).map_err(|e| e.to_string())?;
+  fs::create_dir_all(dir.join("images")).map_err(|e| e.to_string())?;
+  let now = chrono::Local::now();
+  let date = now.format("%d/%m/%Y").to_string();
+  let meta = CaseMeta {
+    name: name.into(),
+    kind: kind.into(),
+    created: now.to_rfc3339(),
+    description: description.into(),
+    vars: BTreeMap::new(),
+  };
+  write_meta(&dir, &meta)?;
+  fs::write(
+    dir.join("notes").join("00-overview.md"),
+    render_template(OVERVIEW_TEMPLATE, name, name, &date),
+  )
+  .map_err(|e| e.to_string())?;
+  for t in targets {
+    fs::write(
+      dir.join("notes").join(format!("{t}.md")),
+    render_template(TARGET_TEMPLATE, t, name, &date),
+    )
+    .map_err(|e| e.to_string())?;
+  }
+  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]]"#).map_err(|e| e.to_string())?;
+  Ok(meta)
+}
+
+pub fn load(vault: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
+  let dir = case_dir(cases_root, name)?;
+  let meta = read_meta(&dir)?;
+  Ok(CaseData {
+    meta,
+    dir: to_rel(vault, &dir),
+    notes: list_notes(vault, &dir.join("notes")),
+  })
+}
+
+pub fn list_notes(vault: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
+  let mut notes: Vec<NoteEntry> = walkdir::WalkDir::new(notes_dir)
+    .into_iter()
+    .flatten()
+    .filter(|e| e.file_type().is_file())
+    .filter(|e| e.path().extension().is_some_and(|x| x == "md"))
+    .map(|e| NoteEntry {
+      name: to_rel(notes_dir, e.path()).trim_end_matches(".md").to_string(),
+      path: to_rel(vault, e.path()),
+    })
+    .collect();
+  notes.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+  notes
+}
+
+pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool) -> Result<PathBuf, String> {
+  validate_name(title)?;
+  let dir = case_dir(cases_root, case)?;
+  let path = dir.join("notes").join(format!("{title}.md"));
+  if path.exists() {
+    return Err(format!("note already exists: {title}"));
+  }
+  let date = chrono::Local::now().format("%d/%m/%Y").to_string();
+  let body = if from_template {
+    render_template(TARGET_TEMPLATE, title, case, &date)
+  } else {
+    format!("# {title}\n\n")
+  };
+  fs::write(&path, body).map_err(|e| e.to_string())?;
+  Ok(path)
+}
+
+pub fn read_json(dir: &Path, file: &str, fallback: Value) -> Value {
+  fs::read_to_string(dir.join(file))
+    .ok()
+    .and_then(|s| serde_json::from_str(&s).ok())
+    .unwrap_or(fallback)
+}
+
+pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), String> {
+  let json = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+  let tmp = dir.join(format!("{file}.tmp"));
+  fs::write(&tmp, json).map_err(|e| e.to_string())?;
+  fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
+}
