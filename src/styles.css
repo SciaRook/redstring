@@ -1,0 +1,14 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #14161b;
+  color: #e6e6e6;
+}
+
+.app {
+  padding: 2rem
+}
