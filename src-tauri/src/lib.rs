@@ -1,6 +1,8 @@
 mod cases;
+mod files;
 mod settings;
 
+use base64::Engine;
 use cases::{CaseData, CaseMeta};
 use serde_json::Value;
 use settings::Settings;
@@ -63,6 +65,22 @@ fn read_note(state: State<AppState>, path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn write_note(state: State<AppState>, path: String, content: String) -> Result<(), String> {
+  let p = cur(&state).resolve(&path)?;
+  files::write_atomic(&p, content.as_bytes())
+}
+
+#[tauri::command]
+fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<String, String> {
+  let s = cur(&state);
+  let dir = cases::case_dir(&s.cases_path(), &case)?;
+  let (meta, b64) = data_url.split_once(',').ok_or("invalid data url")?;
+  let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
+  let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
+  files::save_image(&dir, &bytes, ext)
+}
+
+#[tauri::command]
 fn read_canvas(state: State<AppState>, case: String) -> Result<Value, String> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   Ok(cases::read_json(&dir, "canvas.json", serde_json::json!({"nodes": [], "edges": []})))
@@ -116,6 +134,12 @@ fn write_case_doc(state: State<AppState>, case: String, name: String, value: Val
   cases::write_json(&dir, file, &value)
 }
 
+#[tauri::command]
+fn name_index(state: State<AppState>) -> Value {
+  let idx = files::build_name_index(&cur(&state).vault());
+  serde_json::json!({"files": idx.files, "notes": idx.notes})
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let settings = settings::load();
@@ -124,8 +148,8 @@ pub fn run() {
     .manage(AppState { settings: Mutex::new(settings) })
     .invoke_handler(tauri::generate_handler![
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
-      read_note, read_canvas, write_canvas, read_session, write_session, save_case_meta,
-      read_case_doc, write_case_doc
+      read_note, write_note, save_image, read_canvas, write_canvas, read_session,
+      write_session, save_case_meta, read_case_doc, write_case_doc, name_index
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");
