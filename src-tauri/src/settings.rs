@@ -102,3 +102,16 @@ pub fn to_rel(base: &Path, full: &Path) -> String {
     .to_string_lossy()
     .replace('\\', "/")
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn safe_join_rejects_escape() {
+    let base = Path::new("vault");
+    assert!(safe_join(base, "notes/a.md").is_ok());
+    assert!(safe_join(base, "../secret").is_err());
+    assert!(safe_join(base, "a/../../b").is_err());
+  }
+}
