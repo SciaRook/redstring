@@ -48,3 +48,46 @@ Durable data lives in two places:
 - Scan import reads files on disk only.
 - Command generators produce text, never executing it.
 - Reference sync shells out to git against public repos only.
+
+---
+
+# Data model
+
+## Cases
+
+A case is a folder at `<root>/Cases/<name>`:
+
+- `case.json` - kind (lab, exam, network, htb), created date, and case variables such as LHOST, LPORT, domain.
+- `canvas.json` - the network diagram: nodes, edges, viewport.
+- `notes/*.md` - one note per target plus an overview
+- `images/` - pasted screenshots, saved as `Pasted image <timestamp>.png`.
+- `.session.json` - open tabs, active tab, scroll and cursor, canvas viewport.
+
+Later, case-level structured data will be beside these as plain JSON to keep it diffable and friendly to Obdisian: `creds.json`, `findings.json`, `objectives.json`, `activity.json`. Credentials, findings, hosts and ports are the shared spine the dashboard and report both read. This choice will most probably outlast the exam lifetime of development.
+
+## Module layout
+
+Backend, `src-tauri/src`:
+
+- `lib.rs` - command registration and app setup.
+- `settings.rs` - storage root, case dir, index roots, LHOST, safe path joins.
+- `cases.rs` - create, list and open cases, session read and write.
+- `files.rs` - note read and write, image paste, wikilink, and image resolution.
+- `index.rs` - FTS5 indexer, file watcher and query, splits notes into heading sections
+- `rules.rs` - load bundled and user YAML rule packs, port-to-rule service map.
+- `export.rs` - markdown bundle, pandoc PDF, canvas export.
+- later: `scan.rs`, `intel.rs`, `archive.rs`, `refs.rs` for the v2 features
+
+Frontend, `src/`:
+
+- `store/` - Zustand stores: app, cases, canvas, intel, activity.
+- `lib/` - `template.ts` (variable engine), `api.ts` (command bindings), `markdown.ts`
+- `features/` - one folder per area: canvas, cases, commands, editor, search, report, settings, and later payloads, intel, dashboard
+
+## Rule engine
+
+Command rules are YAML. Bundled packs compile into the binary from `rules/*.yaml`. User-defined rules go into `<root>/RedString/rules/` and override a bundled rule by `id`.
+
+A rule holds a command template with `{{variable}}` placeholders. Variables resolve in order: rule inputs the user edits, then canvas nodes assigned by role (attacker, pivot, target, dc), then case variables, then global settings. The engine supports defaults (`{{x|default:$LHOST}}`), a few filters (upper, b64, urlencode, pwsh_b64), and `when` conditions, so rules that do not apply to a host are greyed out with the reason shown. Each rule cites the `source` note it came from, so I can jump back in my notes to where the commands are explained.
+
+<!-- TODO: Eventually I will need to convert the official notes into a summarized format that can be bundled with the app as an internal wiki, since I can't actually link to notes that other users may/may not have -->
