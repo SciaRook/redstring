@@ -181,3 +181,29 @@ pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), String> {
   fs::write(&tmp, json).map_err(|e| e.to_string())?;
   fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn create_and_load_roundtrip() {
+    let tmp = tempfile::tempdir().unwrap();
+    let vault = tmp.path();
+    let cases = vault.join("Cases");
+    create(&cases, "Test-Ch19", "lab", "", &["CONFLUENCE01".into()]).unwrap();
+    let data = load(vault, &cases, "Test-Ch19").unwrap();
+    assert_eq!(data.meta.kind, "lab");
+    assert_eq!(data.dir, "Cases/Test-Ch19");
+    let names: Vec<_> = data.notes.iter().map(|n| n.name.as_str()).collect();
+    assert_eq!(names, vec!["00-overview", "CONFLUENCE01"]);
+    assert!(create(&cases, "Test-Ch19", "lab", "", &[]).is_err());
+    assert!(create(&cases, "../x", "lab", "", &[]).is_err());
+
+    let dir = case_dir(&cases, "Test-Ch19").unwrap();
+    write_json(&dir, ".session.json", &serde_json::json!({"activeTab": "canvas"})).unwrap();
+    let s = read_json(&dir, ".session.json", Value::Null);
+    assert_eq!(s["activeTab"], "canvas");
+    assert_eq!(list(&cases).len(), 1);
+  }
+}
