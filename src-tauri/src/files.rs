@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub fn skip_dir(name: &str) -> bool {
-  name.starts_with('^') || name == "node_modules"
+  name.starts_with('.') || name == "node_modules"
 }
 
 #[derive(Default, serde::Serialize)]
@@ -84,4 +84,29 @@ pub fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
   let tmp = path.with_extension("rs-tmp");
   fs::write(&tmp, content).map_err(|e| e.to_string())?;
   fs::rename(&tmp, path).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn resolves_wikilinks_and_attachments() {
+    let tmp = tempfile::tempdir().unwrap();
+    let v = tmp.path();
+    fs::create_dir_all(v.join("Images")).unwrap();
+    fs::create_dir_all(v.join("OffSec Pen-200")).unwrap();
+    fs::create_dir_all(v.join(".obsidian")).unwrap();
+    fs::write(v.join("Images/Pasted image 1.png"), b"x").unwrap();
+    fs::write(v.join("OffSec Pen-200/14. Fixing Exploits.md"), "# a").unwrap();
+    fs::write(v.join(".obsidian/hidden.md"), "# h").unwrap();
+    let idx = build_name_index(v);
+    assert_eq!(
+      resolve_note(&idx, "14. Fixing Exploits#Cross-Compiling|alias").as_deref(),
+      Some("OffSec Pen-200/14. Fixing Exploits.md")
+    );
+    assert!(resolve_note(&idx, "hidden").is_none());
+    let img = resolve_attachment(&idx, None, v, "Pasted image 1.png|300").unwrap();
+    assert!(img.ends_with("Images/Pasted image 1.png"));
+  }
 }
