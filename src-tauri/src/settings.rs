@@ -1,0 +1,104 @@
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Component, Path, PathBuf};
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Settings {
+  pub vault_root: String,
+  pub cases_dir: String,
+  pub attachments_dir: String,
+  pub index_roots: Vec<String>,
+  pub user_rules_dir: String,
+  pub lhost: String,
+  pub lport: String,
+  pub pandoc_path: String,
+  pub oscp_id: String,
+  pub author: String,
+  pub email: String,
+  pub last_case: String,
+}
+
+impl Default for Settings {
+  fn default() -> Self {
+    let vault = dirs::document_dir()
+      .map(|d| d.join("CS").join("Training"))
+      .unwrap_or_default();
+    Self {
+      vault_root: vault.to_string_lossy().into_owned(),
+      cases_dir: "Cases".into(),
+      attachments_dir: "Images".into(),
+      index_roots: vec![],
+      user_rules_dir: "RedString/rules".into(),
+      lhost: "192.168.45.1".into(),
+      lport: "4444".into(),
+      pandoc_path: "pandoc".into(),
+      oscp_id: "OS-XXXXX".into(),
+      author: String::new(),
+      email: String::new(),
+      last_case: String::new(),
+    }
+  }
+}
+
+pub fn config_dir() -> PathBuf {
+  dirs::config_dir().unwrap_or_default().join("RedString")
+}
+
+fn settings_file() -> PathBuf {
+  config_dir().join("settings.json")
+}
+
+pub fn load() -> Settings {
+  fs::read_to_string(settings_file())
+    .ok()
+    .and_then(|s| serde_json::from_str(&s).ok())
+    .unwrap_or_default()
+}
+
+pub fn save(s: &Settings) -> Result<(), String> {
+  fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
+  let json = serde_json::to_string_pretty(s).map_err(|e| e.to_string())?;
+  fs::write(settings_file(), json).map_err(|e| e.to_string())
+}
+
+impl Settings {
+  pub fn vault(&self) -> PathBuf {
+    PathBuf::from(&self.vault_root)
+  }
+
+  pub fn cases_path(&self) -> PathBuf {
+    self.vault().join(&self.cases_dir)
+  }
+
+  #[allow(dead_code)]
+  pub fn attachments_path(&self) -> PathBuf {
+    self.vault().join(&self.attachments_dir)
+  }
+
+  pub fn user_rules_path(&self) -> PathBuf {
+    self.vault().join(&self.user_rules_dir)
+  }
+
+  pub fn resolve(&self, rel: &str) -> Result<PathBuf, String> {
+    safe_join(&self.vault(), rel)
+  }
+}
+
+pub fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
+  let rel_path = Path::new(rel);
+  for c in rel_path.components() {
+    match c {
+      Component::Normal(_) | Component::CurDir => {}
+      _ => return Err(format!("path escapes base directory: {rel}")),
+    }
+  }
+  Ok(base.join(rel_path))
+}
+
+pub fn to_rel(base: &Path, full: &Path) -> String {
+  full.strip_prefix(base)
+    .unwrap_or(full)
+    .to_string_lossy()
+    .replace('\\', "/")
+}
