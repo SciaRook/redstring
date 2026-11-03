@@ -137,7 +137,7 @@ impl Index {
   fn init(conn: Connection) -> Result<Self, String> {
     conn.execute_batch(
       "PRAGMA journal_mode=WAL;
-            CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mntime INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime INTEGER NOT NULL);
             CREATE VIRTUAL TABLE IF NOT EXISTS sections USING fts5(
               path UNINDEXED, title, heading, body, code, kind UNINDEXED, line UNINDEXED,
               tokenize = 'unicode61 remove_diacritics 2'
@@ -213,7 +213,7 @@ impl Index {
       self.remove_file(rel)?;
       stats.removed += 1;
     }
-    stats.total += 1;
+    stats.total = seen.len();
     Ok(stats)
   }
 
@@ -266,5 +266,55 @@ impl Index {
       .query_map([path], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
       .map_err(|e| e.to_string())?;
     Ok(rows.flatten().collect())
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  const DOC: &str = "intro text\n# Tunnels\n## SSH dynamic\nuse proxychains\n```\n# add proxy here...\nsocks5 127.0.0.1 9999\n```\n## Plink\nplink.exe -R\n";
+
+  #[test]
+  fn chunk_ignores_headings_in_fences() {
+    let s = chunk(DOC);
+    let heads: Vec<_> = s.iter().map(|x| x.heading.as_str()).collect();
+    assert_eq!(heads, vec!["", "Tunnels", "Tunnels > SSH dynamic", "Tunnels > Plink"]);
+    assert!(s[2].code.contains("# add proxy here"));
+    assert!(s[2].code.contains("socks5 127.0.0.1 9999"));
+    assert_eq!(s[2].line, 3);
+    assert_eq!(s[3].line, 9);
+  }
+
+  #[test]
+  fn search_body_and_code() {
+    let tmp = tempfile::tempdir().unwrap();
+    let v = tmp.path();
+    fs::create_dir_all(v.join("Cases/X/notes")).unwrap();
+    fs::write(v.join("19. Tunnels.md"), DOC).unwrap();
+    fs::write(v.join("Cases/X/notes/box.md"), "# box\nproxychains nmap\n").unwrap();
+    let mut idx = Index::memory().unwrap();
+    let st = idx.sync(v, &[], "Cases").unwrap();
+    assert_eq!((st.indexed, st.total), (2, 2));
+    assert_eq!(idx.sync(v, &[], "Cases").unwrap().indexed, 0);
+
+    let all = idx.search("proxychains", "all", 10).unwrap();
+    assert_eq!(all.len(), 2);
+    let cases = idx.search("proxychains", "case", 10).unwrap();
+    assert_eq!(cases[0].path, "Cases/X/notes/box.md");
+    let code = idx.search("socks5", "code", 10).unwrap();
+    assert_eq!(code.len(), 1);
+    assert!(code[0].in_code);
+    assert_eq!(code[0].heading, "Tunnels > SSH dynamic");
+    assert!(idx.search("plink.exe", "all", 10).unwrap()[0].snippet.contains('\u{2}'));
+
+    fs::remove_file(v.join("Cases/X/notes/box.md")).unwrap();
+    assert_eq!(idx.sync(v, &[], "Cases").unwrap().removed, 1);
+  }
+
+  #[test]
+  fn query_sanitizing() {
+    assert_eq!(fts_query("ssh -L"), "\"ssh\"* \"L\"*");
+    assert_eq!(fts_query("\"); DROP"), "\"DROP\"*");
   }
 }
