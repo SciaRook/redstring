@@ -1,0 +1,270 @@
+use crate::files::skip_dir;
+use crate::settings::to_rel;
+use rusqlite::{Connection, params};
+use serde::Serialize;
+use std::collections::HashSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Section {
+  pub heading: String,
+  pub body: String,
+  pub code: String,
+  pub line: usize,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct Hit {
+  pub path: String,
+  pub title: String,
+  pub heading: String,
+  pub line: i64,
+  pub snippet: String,
+  pub kind: String,
+  pub in_code: bool,
+}
+
+#[derive(Serialize, Debug, Clone, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncStats {
+  pub indexed: usize,
+  pub removed: usize,
+  pub total: usize,
+}
+
+fn fence_marker(line: &str) -> Option<(char, usize)> {
+  let t = line.trim_start();
+  let c = t.chars().next()?;
+  if c != '`' && c != '~' {
+    return None;
+  }
+  let n = t.chars().take_while(|&x| x == c).count();
+  (n >= 3).then_some((c, n))
+}
+
+fn heading_of(line: &str) -> Option<(usize, String)> {
+  let level = line.chars().take_while(|&c| c == '#').count();
+  if level == 0 || level > 6 {
+    return None;
+  }
+  let rest = &line[level..];
+  if !rest.starts_with(' ') {
+    return None;
+  }
+  let text = rest.trim().trim_end_matches('#').trim();
+  (!text.is_empty()).then(|| (level, text.to_string()))
+}
+
+pub fn chunk(content: &str) -> Vec<Section> {
+  let mut out = vec![];
+  let mut stack: Vec<(usize, String)> = vec![];
+  let mut cur = Section { heading: String::new(), body: String::new(), code: String::new(), line: 1 };
+  let mut fence: Option<(char, usize)> = None;
+
+  for (i, line) in content.lines().enumerate() {
+    if let Some((c, n)) = fence {
+      if fence_marker(line).is_some_and(|(c2, n2)| c2 == c && n2 >= n) && line.trim().chars().all(|x| x == c) {
+        fence = None;
+      } else {
+        cur.code.push_str(line);
+        cur.code.push('\n');
+      }
+      continue;
+    }
+    if let Some(m) = fence_marker(line) {
+      fence = Some(m);
+      continue;
+    }
+    if let Some((level, text)) = heading_of(line) {
+      if !cur.heading.is_empty() || !cur.body.trim().is_empty() || !cur.code.trim().is_empty() {
+        out.push(cur);
+      }
+      stack.retain(|(l, _)| *l < level);
+      stack.push((level, text));
+      let heading = stack.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" > ");
+      cur = Section { heading, body: String::new(), code: String::new(), line: i + 1 };
+      continue;
+    }
+    cur.body.push_str(line);
+    cur.body.push('\n');
+  }
+  if !cur.body.trim().is_empty() || !cur.code.trim().is_empty() || !cur.heading.is_empty() {
+    out.push(cur);
+  }
+  out
+}
+
+pub fn fts_query(q: &str) -> String {
+  q.split_whitespace()
+    .map(|t| t.chars().filter(|c| c.is_alphanumeric() || *c == '_' || *c == '.' || *c == '-').collect::<String>())
+    .flat_map(|t| t.split(['-', '.']).map(str::to_string).collect::<Vec<_>>())
+    .filter(|t| !t.is_empty())
+    .map(|t| format!("\"{t}\"*"))
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+pub struct Index {
+  conn: Connection,
+}
+
+fn mtime(p: &Path) -> i64 {
+  fs::metadata(p)
+    .and_then(|m| m.modified())
+    .ok()
+    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+    .map(|d| d.as_millis() as i64)
+    .unwrap_or(0)
+}
+
+impl Index {
+  pub fn open(path: &Path) -> Result<Self, String> {
+    if let Some(parent) = path.parent() {
+      fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let conn = Connection::open(path).map_err(|e| e.to_string())?;
+    Self::init(conn)
+  }
+
+  #[cfg_attr(not(test), allow(dead_code))]
+  pub fn memory() -> Result<Self, String> {
+    Self::init(Connection::open_in_memory().map_err(|e| e.to_string())?)
+  }
+
+  fn init(conn: Connection) -> Result<Self, String> {
+    conn.execute_batch(
+      "PRAGMA journal_mode=WAL;
+            CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mntime INTEGER NOT NULL);
+            CREATE VIRTUAL TABLE IF NOT EXISTS sections USING fts5(
+              path UNINDEXED, title, heading, body, code, kind UNINDEXED, line UNINDEXED,
+              tokenize = 'unicode61 remove_diacritics 2'
+            );",
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(Self { conn })
+  }
+
+  pub fn index_file(&mut self, vault: &Path, full: &Path, cases_dir: &str) -> Result<(), String> {
+    let rel = to_rel(vault, full);
+    let content = fs::read_to_string(full).map_err(|e| e.to_string())?;
+    let title = full.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    let kind = if rel.starts_with(&format!("{cases_dir}/")) { "case" } else { "note" };
+    let tx = self.conn.transaction().map_err(|e| e.to_string())?;
+    tx.execute("DELETE FROM sections WHERE path = ?1", [&rel]).map_err(|e| e.to_string())?;
+    for s in chunk(&content) {
+      tx.execute(
+        "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![rel, title, s.heading, s.body, s.code, kind, s.line as i64],
+      )
+      .map_err(|e| e.to_string())?;
+    }
+    tx.execute(
+      "INSERT INTO files(path, mtime) VALUES (?1, ?2) ON CONFLICT(path) DO UPDATE SET mtime = excluded.mtime",
+      params![rel, mtime(full)],
+    )
+    .map_err(|e| e.to_string())?;
+    tx.commit().map_err(|e| e.to_string())
+  }
+
+  pub fn remove_file(&mut self, rel: &str) -> Result<(), String> {
+    self.conn.execute("DELETE FROM sections WHERE path = ?1", [rel]).map_err(|e| e.to_string())?;
+    self.conn.execute("DELETE FROM files WHERE path = ?1", [rel]).map_err(|e| e.to_string())?;
+    Ok(())
+  }
+
+  pub fn sync(&mut self, vault: &Path, roots: &[String], cases_dir: &str) -> Result<SyncStats, String> {
+    let roots: Vec<PathBuf> = if roots.is_empty() {
+      vec![vault.to_path_buf()]
+    } else {
+      roots.iter().map(|r| vault.join(r)).collect()
+    };
+    let known: Vec<(String, i64)> = {
+      let mut stmt = self.conn.prepare("SELECT path, mtime FROM files").map_err(|e| e.to_string())?;
+      stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .collect()
+    };
+    let known_map: std::collections::HashMap<_, _> = known.into_iter().collect();
+    let mut seen = HashSet::new();
+    let mut stats = SyncStats::default();
+    for root in roots {
+      let walker = walkdir::WalkDir::new(&root)
+        .into_iter()
+        .filter_entry(|e| e.depth() == 0 || !skip_dir(&e.file_name().to_string_lossy()));
+      for e in walker.flatten() {
+        if !e.file_type().is_file() || e.path().extension().is_none_or(|x| x != "md") {
+          continue;
+        }
+        let rel = to_rel(vault, e.path());
+        if !seen.insert(rel.clone()) {
+          continue;
+        }
+        if known_map.get(&rel) != Some(&mtime(e.path())) {
+          self.index_file(vault, e.path(), cases_dir)?;
+          stats.indexed += 1;
+        }
+      }
+    }
+    for rel in known_map.keys().filter(|k| !seen.contains(*k)) {
+      self.remove_file(rel)?;
+      stats.removed += 1;
+    }
+    stats.total += 1;
+    Ok(stats)
+  }
+
+  pub fn search(&self, q: &str, filter: &str, limit: usize) -> Result<Vec<Hit>, String> {
+    let expr = fts_query(q);
+    if expr.is_empty() {
+      return Ok(vec![]);
+    }
+    let expr = if filter == "code" { format!("{{code}} : ({expr})") } else { expr };
+    let kind_clause = match filter {
+      "note" => "AND kind = 'note'",
+      "case" => "AND kind = 'case'",
+      "reference" => "AND kind = 'reference'",
+      "vault" => "AND kind IN ('note', 'case')",
+      _ => "",
+    };
+    let sql = format!(
+      "SELECT path, title, heading, line, kind,
+        snippet(sections, 3, char(2), char(3), '...', 14),
+        snippet(sections, 4, char(2), char(3), '...', 14)
+      FROM sections WHERE sections MATCH ?1 {kind_clause}
+      ORDER BY bm25(sections, 0.0, 10.0, 5.0, 1.0, 1.5) LIMIT ?2"
+    );
+    let mut stmt = self.conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = stmt
+      .query_map(params![expr, limit as i64], |r| {
+        let body: String = r.get(5)?;
+        let code: String = r.get(6)?;
+        let in_code = filter == "code" || (!body.contains('\u{2}') && code.contains('\u{2}'));
+        Ok(Hit {
+          path: r.get(0)?,
+          title: r.get(1)?,
+          heading: r.get(2)?,
+          line: r.get::<_, i64>(3)?,
+          kind: r.get(4)?,
+          snippet: if in_code { code } else { body },
+          in_code,
+        })
+      })
+      .map_err(|e| e.to_string())?;
+    Ok(rows.flatten().collect())
+  }
+
+  pub fn code_blocks(&self, path: &str) -> Result<Vec<(String, String ,i64)>, String> {
+    let mut stmt = self
+      .conn
+      .prepare("SELECT heading, code, line FROM sections WHERE path = ?1 AND code != '' ORDER BY CAST(line AS INTEGER)")
+      .map_err(|e| e.to_string())?;
+    let rows = stmt
+      .query_map([path], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+      .map_err(|e| e.to_string())?;
+    Ok(rows.flatten().collect())
+  }
+}

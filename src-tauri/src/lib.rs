@@ -1,16 +1,24 @@
 mod cases;
 mod files;
+mod index;
 mod settings;
 
 use base64::Engine;
 use cases::{CaseData, CaseMeta};
+use index::{Hit, Index, SyncStats};
 use serde_json::Value;
 use settings::Settings;
+use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{Emitter, Manager, State};
 
 struct AppState {
   settings: Mutex<Settings>,
+  index: Mutex<Index>,
+}
+
+fn index_db_path() -> PathBuf {
+  settings::config_dir().join("index.db")
 }
 
 fn cur(s: &State<AppState>) -> Settings {
@@ -140,16 +148,92 @@ fn name_index(state: State<AppState>) -> Value {
   serde_json::json!({"files": idx.files, "notes": idx.notes})
 }
 
+#[tauri::command]
+fn sync_index(state: State<AppState>) -> Result<SyncStats, String> {
+  let s = cur(&state);
+  let mut idx = state.index.lock().unwrap();
+  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir)
+}
+
+#[tauri::command]
+fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, String> {
+  state.index.lock().unwrap().search(&query, &filter, limit.unwrap_or(60))
+}
+
+#[tauri::command]
+fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, String> {
+  let blocks = state.index.lock().unwrap().code_blocks(&path)?;
+  Ok(blocks
+    .into_iter()
+    .map(|(h, c, l)| serde_json::json!({"heading": h, "code": c, "line": l}))
+    .collect())
+}
+
+fn start_watcher(app: tauri::AppHandle) {
+  use notify::{RecursiveMode, Watcher};
+  let s = {
+    let st: State<AppState> = app.state();
+    cur(&st)
+  };
+  let (tx, rx) = std::sync::mpsc::channel();
+  let mut watcher = match notify::recommended_watcher(move |res| {
+    let _ = tx.send(res);
+  }) {
+    Ok(w) => w,
+    Err(_) => return,
+  };
+  let root = s.vault();
+  if watcher.watch(&root, RecursiveMode::Recursive).is_err() {
+    return;
+  }
+  std::thread::spawn(move || {
+    let _keep = watcher;
+    let mut last = std::time::Instant::now();
+    loop {
+      match rx.recv_timeout(std::time::Duration::from_secs(2)) {
+        Ok(Ok(ev)) => {
+          let md = ev.paths.iter().any(|p| p.extension().is_some_and(|x| x == "md"));
+          if md && last.elapsed() > std::time::Duration::from_millis(800) {
+            last = std::time::Instant::now();
+            let st: State<AppState> = app.state();
+            let s = cur(&st);
+            if let Ok(stats) = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir) {
+              if stats.indexed + stats.removed > 0 {
+                let _ = app.emit("index-updated", &stats);
+              }
+            }
+          }
+        }
+        Ok(Err(_)) => {}
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+        Err(_) => break,
+      }
+    }
+  });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let settings = settings::load();
+  let index = Index::open(&index_db_path()).expect("open index db");
   tauri::Builder::default()
     .plugin(tauri_plugin_opener::init())
-    .manage(AppState { settings: Mutex::new(settings) })
+    .manage(AppState { settings: Mutex::new (settings), index: Mutex::new(index) })
+    .setup(|app| {
+      let handle = app.handle().clone();
+      let st: State<AppState> = handle.state();
+      let s = cur(&st);
+      if s.vault().is_dir() {
+        let _ = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir);
+        start_watcher(handle);
+      }
+      Ok(())
+    })
     .invoke_handler(tauri::generate_handler![
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
-      write_session, save_case_meta, read_case_doc, write_case_doc, name_index
+      write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
+      sync_index, search, note_code_blocks
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");
