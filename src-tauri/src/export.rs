@@ -123,3 +123,29 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
     Err(String::from_utf8_lossy(&out.stderr).into_owned())
   }
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn converts_embed_and_links() {
+    let tmp = tempfile::tempdir().unwrap();
+    let v = tmp.path();
+    fs::create_dir_all(v.join("Cases/X/images")).unwrap();
+    fs::write(v.join("Cases/X/images/shot.png"), b"x").unwrap();
+    fs::write(v.join("Notes.md"), "# n").unwrap();
+    let idx = build_name_index(v);
+    let (out, media) = convert_links(
+      "see ![[shot.png|200]] and [[Notes#Heading|the notes]] plus [[Gone]]",
+      &idx,
+      v,
+      &v.join("Cases/X"),
+      "media/",
+    );
+    assert!(out.contains("![shot.png](media/shot.png)"));
+    assert!(out.contains("[the notes](Notes.md)"));
+    assert!(out.contains("plus Gone"));
+    assert_eq!(media.len(), 1);
+  }
+}
