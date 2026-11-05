@@ -1,4 +1,5 @@
 mod cases;
+mod export;
 mod files;
 mod index;
 mod rules;
@@ -176,6 +177,40 @@ fn load_rules(state: State<AppState>) -> RuleSet {
   rules::load(&cur(&state).user_rules_path())
 }
 
+#[tauri::command]
+fn export_report(
+  state: State<AppState>,
+  case: String,
+  markdown: String,
+  out_dir: String,
+  pdf: bool,
+  pdf_name: String,
+) -> Result<Value, String> {
+  let s = cur(&state);
+  let case_dir = cases::case_dir(&s.cases_path(), &case)?;
+  let out = PathBuf::from(&out_dir);
+  std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+  let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
+  let mut result = serde_json::json!({"markdown": md_path, "pdf": Value::Null});
+  if pdf {
+    let pdf_path = out.join(&pdf_name);
+    let template = s.resolve("RedString/templates/eisvogel.latex").ok();
+    export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &pdf_path, template.as_deref())?;
+    result["pdf"] = Value::String(pdf_path.to_string_lossy().into_owned());
+  }
+  Ok(result)
+}
+
+#[tauri::command]
+fn environment(state: State<AppState>) -> Value {
+  let s = cur(&state);
+  serde_json::json!({
+    "pandoc": &export::pandoc_available(&s.pandoc_path),
+    "vaultExists": s.vault().is_dir(),
+    "casesExists": s.cases_path().is_dir(),
+  })
+}
+
 fn start_watcher(app: tauri::AppHandle) {
   use notify::{RecursiveMode, Watcher};
   let s = {
@@ -240,7 +275,7 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules
+      sync_index, search, note_code_blocks, load_rules, export_report, environment
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

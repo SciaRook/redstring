@@ -1,0 +1,125 @@
+use crate::files::{build_name_index, resolve_attachment, resolve_note, NameIndex};
+use regex::Regex;
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+use std::sync::OnceLock;
+
+fn embed_re() -> &'static Regex {
+  static R: OnceLock<Regex> = OnceLock::new();
+  R.get_or_init(|| Regex::new(r"!\[\[([^\]]+)\]\]").unwrap())
+}
+
+fn link_re() -> &'static Regex {
+  static R: OnceLock<Regex> = OnceLock::new();
+  R.get_or_init(|| Regex::new(r"\[\[([^\]]+)\]\]").unwrap())
+}
+
+pub fn convert_links(
+  md: &str,
+  idx: &NameIndex,
+  vault: &Path,
+  case_dir: &Path,
+  media_prefix: &str,
+) -> (String, Vec<String>) {
+  let mut media = vec![];
+  let out = embed_re().replace_all(md, |c: &regex::Captures| {
+    let inner = &c[1];
+    let name = inner.split('|').next().unwrap_or(inner).trim();
+    match resolve_attachment(idx, Some(case_dir), vault, inner) {
+      Some(p) => {
+        let file = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        media.push(p.to_string_lossy().into_owned());
+        format!("![{file}]({media_prefix}{file})")
+      }
+      None => format!("`missing image: {name}`"),
+    }
+  });
+  let out = link_re().replace_all(&out, |c: &regex::Captures| {
+    let inner = &c[1];
+    let mut parts = inner.splitn(2, '|');
+    let target = parts.next().unwrap_or(inner);
+    let label = parts.next().unwrap_or(target.split('#').next().unwrap_or(target));
+    match resolve_note(idx, target) {
+      Some(rel) => format!("[{label}]({})", rel.replace(' ', "%20")),
+      None => label.to_string(),
+    }
+  });
+  (out.into_owned(), media)
+}
+
+pub fn build_bundle(
+  vault: &Path,
+  case_dir: &Path,
+  out_dir: &Path,
+  markdown: &str,
+) -> Result<String, String> {
+  let idx = build_name_index(vault);
+  fs::create_dir_all(out_dir.join("media")).map_err(|e| e.to_string())?;
+  let (converted, media) = convert_links(markdown, &idx, vault, case_dir, "media/");
+  for m in media {
+    let src = Path::new(&m);
+    if let Some(name) = src.file_name() {
+      let _ = fs::copy(src, out_dir.join("media").join(name));
+    }
+  }
+  let md_path = out_dir.join("report.md");
+  fs::write(&md_path, converted).map_err(|e| e.to_string())?;
+  Ok(md_path.to_string_lossy().into_owned())
+}
+
+fn runs(path: &Path) -> bool {
+  Command::new(path).arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+}
+
+pub fn resolve_pandoc(configured: &str) -> Option<std::path::PathBuf> {
+  let configured = configured.trim();
+  if !configured.is_empty() && configured != "pandoc" {
+    let p = Path::new(configured);
+    if p.is_file() && runs(p) {
+      return Some(p.to_path_buf());
+    }
+  }
+  if runs(Path::new("pandoc")) {
+    return Some(Path::new("pandoc").to_path_buf());
+  }
+  let mut candidates: Vec<std::path::PathBuf> = vec![];
+  if let Some(local) = dirs::data_local_dir() {
+    candidates.push(local.join("Pandoc").join("pandoc.exe"));
+  }
+  candidates.push(Path::new("C:/Program Files/Pandoc/pandoc.exe").to_path_buf());
+  candidates.push(Path::new("/usr/bin/pandoc").to_path_buf());
+  candidates.push(Path::new("/usr/local/bin/pandoc").to_path_buf());
+  candidates.into_iter().find(|p| p.is_file() && runs(p))
+}
+
+pub fn pandoc_available(pandoc: &str) -> bool {
+  resolve_pandoc(pandoc).is_some()
+}
+
+pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Option<&Path>) -> Result<(), String> {
+  let pandoc = resolve_pandoc(pandoc)
+    .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
+  let mut cmd = Command::new(pandoc);
+  cmd.arg(md_path)
+    .arg("-o")
+    .arg(pdf_path)
+    .arg("--pdf-engine=xelatex")
+    .arg("--from=markdown+raw_tex")
+    .arg("--toc")
+    .arg("-V")
+    .arg("colorlinks=true")
+    .arg("--resource-path")
+    .arg(md_path.parent().unwrap_or(Path::new(".")));
+  if let Some(t) = template {
+    if t.is_file() {
+      cmd.arg("--template").arg(t);
+    }
+  }
+  let out = cmd.output().map_err(|e| e.to_string())?;
+  if out.status.success() {
+    Ok(())
+  } else {
+    Err(String::from_utf8_lossy(&out.stderr).into_owned())
+  }
+}
