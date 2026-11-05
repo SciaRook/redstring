@@ -1,0 +1,123 @@
+import { invoke } from "@tauri-apps/api/core"
+
+export interface Settings {
+  vaultRoot: string
+  casesDir: string
+  attachmentsDir: string
+  indexRoots: string[]
+  userRulesDir: string
+  lhost: string
+  lport: string
+  pandocPath: string
+  oscpId: string
+  author: string
+  email: string
+  lastCase: string
+}
+
+export interface CaseMeta {
+  name: string
+  kind: string
+  created: string
+  description: string
+  vars: Record<string, string>
+}
+
+export interface NoteEntry {
+  name: string
+  path: string
+}
+
+export interface CaseData {
+  meta: CaseMeta
+  dir: string
+  notes: NoteEntry[]
+}
+
+export interface Hit {
+  path: string
+  title: string
+  heading: string
+  line: number
+  snippet: string
+  kind: string
+  inCode: boolean
+}
+
+export interface SyncStats {
+  indexed: number
+  removed: number
+  total: number
+}
+
+export interface Step {
+  on: string
+  label: string
+  cmd: string
+}
+
+export interface Tunnel {
+  tool: string
+  kind: string
+  from: string
+  to: string
+  listen: string
+  dest: string
+}
+
+export interface Rule {
+  id: string
+  category: string
+  title: string
+  description: string
+  roles: string
+  inputs: Record<string, string>
+  when: string
+  steps: Step[]
+  tunnel: Tunnel | null
+  source: string
+  tags: string[]
+  origin: string
+}
+
+export interface RuleSet {
+  rules: Rule[]
+  errors: string[]
+}
+
+export const api = {
+  getSettings: () => invoke<Settings>("get_settings"),
+  saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
+  listCases: () => invoke<CaseMeta[]>("list_cases"),
+  createCase: (name: string, kind: string, description: string, targets: string[]) =>
+    invoke<CaseMeta>("create_case", { name, kind, description, targets }),
+  loadCase: (name: string) => invoke<CaseData>("load_case", { name }),
+  addNote: (caseName: string, title: string, template: boolean) =>
+    invoke<string>("add_note", { case: caseName, title, template }),
+  readNote: (path: string) => invoke<string>("read_note", { path }),
+  writeNote: (path: string, content: string) => invoke<void>("write_note", { path, content }),
+  saveImage: (caseName: string, dataUrl: string) =>
+    invoke<string>("save_image", { case: caseName, dataUrl }),
+  readCanvas: (caseName: string) => invoke<any>("read_canvas", { case: caseName }),
+  writeCanvas: (caseName: string, canvas: any) => invoke<void>("write_canvas", { case: caseName, canvas }),
+  readSession: (caseName: string) => invoke<any>("read_session", { case: caseName }),
+  writeSession: (caseName: string, session: any) => invoke<void>("write_session", { case: caseName, session }),
+  saveCaseMeta: (meta: CaseMeta) => invoke<void>("save_case_meta", { meta }),
+  syncIndex: () => invoke<SyncStats>("sync_index"),
+  search: (query: string, filter: string, limit?: number) =>
+    invoke<Hit[]>("search", { query, filter, limit }),
+  noteCodeBlocks: (path: string) => invoke<{ heading: string; code: string; line: number }[]>("note_code_blocks", { path }),
+  readCaseDoc: <T,>(caseName: string, name: string) => invoke<T>("read_case_doc", { case: caseName, name }),
+  writeCaseDoc: (caseName: string, name: string, value: unknown) =>
+    invoke<void>("write_case_doc", { case: caseName, name, value }),
+  loadRules: () => invoke<RuleSet>("load_rules"),
+  exportReport: (caseName: string, markdown: string, outDir: string, pdf: boolean, pdfName: string) =>
+    invoke<{ markdown: string; pdf: string | null }>("export_report", {
+      case: caseName,
+      markdown,
+      outDir,
+      pdf,
+      pdfName,
+    }),
+  environment: () => invoke<{ pandoc: boolean; vaultExists: boolean; casesExists: boolean }>("environment"),
+}
