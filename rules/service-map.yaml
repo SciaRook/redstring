@@ -1,0 +1,161 @@
+- port: "21"
+  service: ftp
+  label: FTP
+  rules: [nmap-nse-script, searchsploit-search]
+  checklist:
+    - Try anonymous login, user anonymous pass anything
+    - Check for writable directories
+    - nmap --script ftp-anon,ftp-vsftpd-backdoor
+
+- port: "22" 
+  service: ssh
+  label: SSH
+  rules: [hydra-ssh, ssh-with-key]
+  checklist:
+    - Note the version for known CVEs
+    - Try found credentials and private keys
+    - Check for user enumeration on old OpenSSH
+
+- port: "25"
+  service: smtp
+  label: SMTP
+  rules: [nc-smtp-vrfy, nmap-nse-script]
+  checklist:
+    - VRFY and EXPN user enumeration
+    - Capture the banner and version
+    - Check for open relay
+
+- port: "53"
+  service: dns
+  label: DNS
+  rules: [dnsrecon-std, dnsenum, host-forward-bruteforce]
+  checklist:
+    - Attempt zone transfer with dig axfr
+    - Brute force subdomains
+    - Reverse lookups across the range
+
+- port: "80"
+  service: http
+  label: HTTP
+  rules: [nmap-web-version, gobuster-dir, curl-headers, curl-robots, nmap-http-enum]
+  checklist:
+    - Fingerprint with whatweb and headers
+    - Directory and file brute force
+    - Review robots.txt and source comments
+    - Check default and admin credentials
+  
+- port: "443"
+  service: https
+  label: HTTPS
+  rules: [nmap-web-version, gobuster-dir, curl-headers]
+  checklist:
+    - Inspect the TLS certificate for hostnames
+    - Directory brute force over https
+    - Fingerprint the app and version
+
+- port: "88"
+  service: kerberos
+  label: Kerberos
+  rules: [ad-kerbrute-userenum, ad-asreproast, ad-kerberoast]
+  checklist:
+    - Enumerate users with kerbrute
+    - AS-REP roast accounts without pre-auth
+    - Kerberoast SPNs once you have any credential
+
+- port: "111"
+  service: rpcbind
+  label: RPC / NFS
+  rules: [nmap-nse-script]
+  checklist:
+    - showmount -e for NFS exports
+    - rpcinfo -p
+    - Mount exports and check permissions
+
+- port: "135"
+  service: msrpc
+  label: MSRPC
+  rules: [ad-wmiexec]
+  checklist:
+    - rpcclient -U "" for null session
+    - Enumerate endpoints with impacket
+
+- port: "139"
+  service: netbios
+  label: NetBIOS
+  rules: [enum4linux, nbtscan]
+  checklist:
+    - nbtscan the subnet
+    - enum4linux-ng
+    - Null session share listing
+
+- port: "445"
+  service: smb
+  label: SMB
+  rules: [enum4linux, nmap-smb-os-discovery, ad-pth-nxc, ad-secretsdump]
+  checklist:
+    - List shares with smbclient -L and netexec
+    - Check for null and guest sessions
+    - Test found credentials, spray carefully
+    - Look for EternalBlue on old hosts
+
+- port: "161"
+  service: snmp
+  label: SNMP
+  rules: [onesixtyone, snmpwalk-full, snmpwalk-ascii]
+  checklist:
+    - Brute force community strings with onesixtyone
+    - Walk the full tree with public
+    - Extract users, processes and software
+
+- port: "389"
+  service: ldap
+  label: LDAP
+  rules: [ad-enum-ldapsearch, ad-bloodhound-collect]
+  checklist:
+    - Anonymous bind and base search
+    - Dump the naming context
+    - Collect with BloodHound once authenticated
+
+- port: "1433"
+  service: mssql
+  label: MSSQL
+  rules: [mssql-connect, mssql-xp-cmdshel-enable]
+  checklist:
+    - Authenticate with found or default sa credentials
+    - Enable xp_cmdshell if sysadmin
+    - Check for linked servers
+
+- port: "3306"
+  service: mysql
+  label: MySQL
+  rules: [mysql-connect, mysql-into-outfile-webshell]
+  checklist:
+    - Try root with empty or default password
+    - Read local files with LOAD_FILE
+    - Write a webshell with INTO OUTFILE
+
+- port: "3389"
+  service: rdp
+  label: RDP
+  rules: [ad-pth-nxc, netexec-spray]
+  checklist:
+    - Test credentials with xfreerdp
+    - Pass the hash where restricted admin is on
+    - Note the hostname and domain from the login screen
+
+- port: "5985"
+  service: winrm
+  label: WinRM
+  rules: [ad-evil-winrm, ad-pth-nxc]
+  checklist:
+    - evil-winrm with password or hash
+    - Confirm the user is in Remote Management Users
+
+- port: "5432"
+  service: postgresql
+  label: PostgreSQL
+  rules: [searchsploit-search]
+  checklist:
+    - Try postgres with default password
+    - List databases and tables
+    - Check for command execution via COPY

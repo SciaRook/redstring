@@ -1,11 +1,13 @@
 mod cases;
 mod files;
 mod index;
+mod rules;
 mod settings;
 
 use base64::Engine;
 use cases::{CaseData, CaseMeta};
 use index::{Hit, Index, SyncStats};
+use rules::RuleSet;
 use serde_json::Value;
 use settings::Settings;
 use std::path::PathBuf;
@@ -169,6 +171,11 @@ fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, 
     .collect())
 }
 
+#[tauri::command]
+fn load_rules(state: State<AppState>) -> RuleSet {
+  rules::load(&cur(&state).user_rules_path())
+}
+
 fn start_watcher(app: tauri::AppHandle) {
   use notify::{RecursiveMode, Watcher};
   let s = {
@@ -233,7 +240,7 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks
+      sync_index, search, note_code_blocks, load_rules
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

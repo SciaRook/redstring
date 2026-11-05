@@ -1,0 +1,404 @@
+# RedString rule pack
+# Enumeration/Info Gathering 
+#
+# Schema:
+#   id            unique kebab-case identifier
+#   category      the rule category, e.g. enumeration, web, sqli, shells, ...
+#   title         short name
+#   description   one plain sentence on when to use it
+#   roles         canvas roles the command references
+#   inputs        rule-specific editable variables with defaults
+#   command       command template
+#
+# Placeholders in command use {{name}}. Role names ({{target}} etc.) expand to the node IP
+
+# -----------------------------------------------------------------------
+# Passive - WHOIS
+# -----------------------------------------------------------------------
+- id: whois-domain
+  category: enumeration
+  title: WHOIS forward lookup
+  description: Query a WHOIS server for a domain's registration records (owner, name servers, dates).
+  roles: [target]
+  inputs: { domain: "megacorpone.com" }
+  command: whois {{domain}} -h {{target}}
+
+- id: whois-reverse-ip
+  category: enumeration
+  title: WHOIS reverse lookup
+  description: Query a WHOIS server for an IP address to learn who is behind it.
+  roles: [target]
+  inputs: { ip: "38.100.193.70" }
+  command: whois {{ip}} -h {{target}}
+
+# -----------------------------------------------------------------------
+# Passive - DNS
+# -----------------------------------------------------------------------
+- id: host-a-record
+  category: enumeration
+  title: host A record lookup
+  description: Resolve the default A record for a hostname.
+  roles: []
+  inputs: { host: "www.megacorpone.com" }
+  command: host {{host}}
+
+- id: host-record-type
+  category: enumeration
+  title: host record by type
+  description: Query a specific DNS record type (mx, txt, ns, etc.) for a domain.
+  roles: []
+  inputs: { type: "mx", domain: "megacorpone.com" }
+  command: host -t {{type}} {{domain}}
+
+- id: host-forward-bruteforce
+  category: enumeration
+  title: DNS forward brute-force (host loop)
+  description: Brute-force common subdomain names from a wordlist with a host loop.
+  roles: []
+  inputs: { wordlist: "list.txt", domain: "megacorpone.com" }
+  command: for ip in $(cat {{wordlist}}); do host $ip.{{domain}}; done
+
+- id: host-reverse-sweep
+  category: enumeration
+  title: DNS reverse sweep (host loop)
+  description: Reverse-resolve a range of IPs and filter out non-existent records.
+  roles: []
+  inputs: { netblock: "51.222.169", start: "200", end: "254" }
+  command: for ip in $(seq {{start}} {{end}}); do host {{netblock}}.$ip; done | grep -v "not found"
+
+- id: dnsrecon-std
+  category: enumeration
+  title: DNSRecon standard enumeration
+  description: Run standard DNS record enumeration against a domain.
+  roles: []
+  inputs: { domain: "megacorpone.com" }
+  command: dnsrecon -d {{domain}} -t std
+
+- id: dnsrecon-brute
+  category: enumeration
+  title: DNSRecon subdomain brute-force
+  description: Brute-force subdomains with DNSRecon using a wordlist.
+  roles: []
+  inputs: { domain: "megacorpone.com", wordlist: "~/list.txt" }
+  command: dnsrecon -d {{domain}} -D {{wordlist}} -t brt
+
+- id: dnsenum
+  category: enumeration
+  title: DNSenum enumeration
+  description: Automate DNS enumeration (records, zone transfer, subdomains) with DNSenum.
+  roles: []
+  inputs: { domain: "megacorpone.com" }
+  command: dnsenum {{domain}} --enum
+
+- id: gobuster-dns
+  category: enumeration
+  title: Gobuster DNS brute-force
+  description: Brute-force subdomains with Gobuster's DNS mode using a wordlist.
+  roles: []
+  inputs: { domain: "megacorpone.com", wordlist: "wordlist.txt", threads: "10" }
+  command: gobuster dns -d {{domain}} -w {{wordlist}} -t {{threads}}
+
+- id: nslookup-windows
+  category: enumeration
+  title: nslookup (Windows LOLBAS)
+  description: Resolve a host from a Windows client using the built-in nslookup
+  roles: [target]
+  inputs: { host: "mail.megacorptwo.com" }
+  command: nslookup {{host}} {{target}}
+
+- id: nslookup-txt-windows
+  category: enumeration
+  title: nslookup TXT query (Windows)
+  description: Query a specific DNS server for TXT records of a host from a Windows client.
+  roles: [target]
+  inputs: { host: "info.megacorptwo.com" }
+  command: nslookup -type=TXT {{host}} {{target}}
+
+# -----------------------------------------------------------------------
+# Active - port scanning (netcat)
+# -----------------------------------------------------------------------
+- id: nc-tcp-scan
+  category: enumeration
+  title: Netcat TCP connect scan
+  description: Rudimentary TCP port scan over a range using netcat zero-I/O mode.
+  roles: [target]
+  inputs: { ports: "1-100" }
+  command: nc -nvv -w 1 -z {{target}} {{ports}}
+
+- id: nc-udp-scan
+  category: enumeration
+  title: Netcat UDP scan
+  description: Rudimentary UDP port scan over a range using netcat.
+  roles: [target]
+  inputs: { ports: "120-123" }
+  command: nc -nv -u -z -w 1 {{target}} {{ports}}
+
+# -----------------------------------------------------------------------
+# Active - Nmap
+# -----------------------------------------------------------------------
+- id: nmap-default
+  category: enumeration
+  title: Nmap default scan
+  description: Default TCP scan of the 1000 most common ports on a host.
+  roles: [target]
+  inputs: {}
+  command: nmap {{target}}
+
+- id: nmap-syn
+  category: enumeration
+  title: Nmap SYN (stealth) scan
+  description: Half-open SYN scan; faster and avoids application-layer logging (needs root).
+  roles: [target]
+  inputs: {}
+  command: sudo nmap -sS {{target}}
+
+- id: nmap-connect
+  category: enumeration
+  title: Nmap TCP connect scan
+  description: Full three-way handshake scan; use when raw sockets are unavailable or scanning proxies.
+  roles: [target]
+  inputs: {}
+  command: nmap -sT {{target}}
+
+- id: nmap-udp
+  category: enumeration
+  title: Nmap UDP scan
+  description: Scan UDP ports (needs root); combine with a TCP scan for a fuller picture.
+  roles: [target]
+  inputs: {}
+  command: sudo nmap -sU {{target}}
+
+- id: nmap-udp-syn
+  category: enumeration
+  title: Nmap UDP + SYN scan
+  description: Run UDP and TCP SYN scans together to build a more complete service picture.
+  roles: [target]
+  inputs: {}
+  command: sudo nmap -sU -sS {{target}}
+
+- id: nmap-ping-sweep
+  category: enumeration
+  title: Nmap ping sweep
+  description: Host-discovery-only sweep to find live hosts across a range.
+  roles: []
+  inputs: { range: "192.168.50.1-253" }
+  command: nmap -sn {{range}}
+
+- id: nmap-ping-sweep-greppable
+  category: enumeration
+  title: Nmap ping sweep (greppable)
+  description: Ping sweep with greppable output, then extract the live hosts.
+  roles: []
+  inputs: { range: "192.168.50.1-253", outfile: "ping-sweep.txt" }
+  command: |
+    nmap -v -sn {{range}} -oG {{outfile}}
+    grep Up {{outfile}} | cut -d " " -f 2
+
+- id: nmap-port-sweep
+  category: enumeration
+  title: Nmap single-port Sweep
+  description: Sweep one TCP port across a range and list hosts with it open.
+  roles: []
+  inputs: { port: "80", range: "192.168.50.1-253", outfile: "web-sweep.txt" }
+  command: |
+    nmap -p {{port}} {{range}} -oG {{outfile}}
+    grep open {{outfile}} | cut -d " " -f 2
+
+- id: nmap-top-ports-sweep
+  category: enumeration
+  title: Nmap top-ports sweep
+  description: Scan the top N ports with traceroute across a range to conserve traffic/time.
+  roles: []
+  inputs: { count: "20", range: "192.168.50.1-253", outfile: "top-port-sweep.txt" }
+  command: nmap -sT -A --top-ports={{count}} {{range}} -oG {{outfile}}
+
+- id: nmap-os-fingerprint
+  category: enumeration
+  title: Nmap OS fingerprint
+  description: Guess the target OS from TCP/IP stack behaviour; --osscan-guess forces a best guess.
+  roles: [target]
+  inputs: {}
+  command: sudo nmap -O {{target}} --osscan-guess
+
+- id: nmap-service-scan
+  category: enumeration
+  title: Nmap service/version scan
+  description: Run a service and version scan with extra options (-A) to grab banners.
+  roles: [target]
+  inputs: {}
+  command: nmap -sT -A {{target}}
+
+- id: nmap-full-port-range
+  category: enumeration
+  title: Nmap specific port range
+  description: Scan an explicit port range, e.g. hunting services on high ports.
+  roles: [target]
+  inputs: { ports: "40000-65535" }
+  command: nmap -sT {{target}} -p{{ports}}
+
+- id: nmap-nse-script
+  category: enumeration
+  title: Nmap run NSE script
+  description: Run a specific NSE script (e.g. http-headers, http-title) against a target.
+  roles: [target]
+  inputs: { script: "http-title" }
+  command: nmap --script {{script}} {{target}}
+
+- id: nmap-nse-script-help
+  category: enumeration
+  title: Nmap NSE script help
+  description: Show usage and description for an NSE script before running it.
+  roles: []
+  inputs: { script: "http-title" }
+  command: nmap --script-help {{script}}
+
+- id: nmap-list-scripts
+  category: enumeration
+  title: List NSE scripts by keyword
+  description: List installed NSE scripts matching a keyword (e.g. http, smb).
+  roles: []
+  inputs: { keyword: "http" }
+  command: ls /usr/share/nmap/scripts | grep {{keyword}}
+
+# -----------------------------------------------------------------------
+# Active - Windows port scanning (LOLBAS)
+# -----------------------------------------------------------------------
+- id: windows-test-netconnection
+  category: enumeration
+  title: Test-NetConnection port check (Windows)
+  description: Check whether a single TCP port is open from a Windows host.
+  roles: [target]
+  inputs: { port: "445" }
+  command: Test-NetConnection -Port {{port}} {{target}}
+
+- id: windows-powershell-portscan
+  category: enumeration
+  title: PowerShell TCP port scan (Windows)
+  description: Loop a TcpClient connect over a port range from a Windows host without extra tools.
+  roles: [target]
+  inputs: { maxport: "1024" }
+  command: 1..{{maxport}} | % {echo ((New-Object Net.Sockets.TcpClient).Connect("{{target}}", $_)) "TCP port $_ is open"} 2>$null
+
+# -----------------------------------------------------------------------
+# Active - SMB / NetBIOS
+# -----------------------------------------------------------------------
+- id: nmap-smb-ports
+  category: enumeration
+  title: Nmap SMB/NetBIOS port sweep
+  description: Sweep ports 139 and 445 across a range to list SMB servers.
+  roles: []
+  inputs: { range: "192.168.50.1-254", outfile: "smb.txt" }
+  command: nmap -v -p 139,445 -oG {{outfile}} {{range}}
+
+- id: nbtscan
+  category: enumeration
+  title: nbtscan NetBIOS name query
+  description: Query the NetBIOS name service across a subnet (source UDP port 137).
+  roles: []
+  inputs: { range: "192.168.50.0/24" }
+  command: sudo nbtscan -r {{range}}
+
+- id: nmap-smb-os-discovery
+  category: enumeration
+  title: Nmap smb-os-discovery
+  description: Enumerate OS/domain details over SMB via NSE (needs SMBv1 on target).
+  roles: [target]
+  inputs: {}
+  command: nmap -v -p 139,445 --script smb-os-discovery {{target}}
+
+- id: net-view-windows
+  category: enumeration
+  title: net view shares (Windows)
+  description: List all shares on a host from a Windows client.
+  roles: [target]
+  inputs: { host: "dc01" }
+  command: net view \\{{host}} /all
+
+- id: enum4linux
+  category: enumeration
+  title: enum4linux full enumeration
+  description: Enumerate SMB users, shares and share comments on a target.
+  roles: [target]
+  inputs: {}
+  command: enum4linux -a {{target}}
+
+# -----------------------------------------------------------------------
+# Active - SMTP
+# -----------------------------------------------------------------------
+- id: nc-smtp-vrfy
+  category: enumeration
+  title: Netcat SMTP connect (VRFY users)
+  description: Connect to SMTP to run VRFY/EXPN and confirm valid mailbox users.
+  roles: [target]
+  inputs: {}
+  command: nc -nv {{target}} 25
+
+- id: telnet-smtp-windows
+  category: enumeration
+  title: Telnet SMTP (Windows)
+  description: Interact with SMTP from a Windows client using the Telnet client.
+  roles: [target]
+  inputs: {}
+  command: telnet {{target}} 25
+
+- id: enable-telnet-client-windows
+  category: enumeration
+  title: Enable Windows Telnet client
+  description: Install the built-in Telnet client (admin) to enable manual SMTP interaction.
+  roles: []
+  inputs: {}
+  command: dism /online /Enable-Feature /FeatureName:TelnetClient
+
+# -----------------------------------------------------------------------
+# Active - SNMP
+# -----------------------------------------------------------------------
+- id: nmap-snmp-scan
+  category: enumeration
+  title: Nmap SNMP port sweep
+  description: Find open SNMP (UDP 161) across a range, output ony open ports.
+  roles: []
+  inputs: { range: "192.168.50.1-254", outfile: "open-snmp.txt" }
+  command: sudo nmap -sU --open -p 161 {{range}} -oG {{outfile}}
+
+- id: onesixtyone
+  category: enumeration
+  title: onesixtyone community brute
+  description: Brute-force SNMP community strings across a list of hosts.
+  roles: []
+  inputs: { communityfile: "community", ipsfile: "ips" }
+  command: onesixtyone -c {{communityfile}} -i {{ipsfile}}
+
+- id: snmpwalk-full
+  category: enumeration
+  title: snmpwalk full MIB
+  description: Walk the full SNMP MIB tree using a known community string.
+  roles: [target]
+  inputs: { community: "public" }
+  command: snmpwalk -c {{community}} -v1 -t 10 {{target}}
+
+- id: snmpwalk-oid
+  category: enumeration
+  title: snmpwalk specific OID
+  description: Query a specific MIB sub-tree (e.g. users, processes, ports) by OID
+  roles: [target]
+  inputs: { community: "public", oid: "1.3.6.1.4.1.77.1.2.25" }
+  command: snmpwalk -c {{community}} -v1 {{target}} {{oid}}
+
+- id: snmpwalk-ascii
+  category: enumeration
+  title: snmpwalk with ASCII decode
+  description: Walk the MIB translating hex strings to ASCII (-Oa) for readable output.
+  roles: [target]
+  inputs: {}
+  command: snmpwalk -v1 -t 10 -Oa {{target}}
+
+# -----------------------------------------------------------------------
+# Vulnerability scanning
+# -----------------------------------------------------------------------
+- id: nessus-start-service
+  category: enumeration
+  title: Start Nessus service
+  description: Start the nessusd service, then browse to https://127.0.0.1:8834 to scan.
+  roles: []
+  inputs: {}
+  command: sudo systemctl start nessusd.service
