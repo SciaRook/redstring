@@ -167,3 +167,37 @@ pub fn load(user_dir: &Path) -> RuleSet {
   set.rules = all.into_iter().map(normalize).collect();
   set
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn bundled_rules_parse() {
+    let set = load(Path::new("does-not-exist"));
+    assert!(set.errors.is_empty(), "{:?}", set.errors);
+    assert!(set.rules.len() > 50);
+    let mut ids = std::collections::HashSet::new();
+    for r in &set.rules {
+      assert!(ids.insert(r.id.clone()), "duplicate id {}", r.id);
+      assert!(!r.steps.is_empty());
+    }
+  }
+
+  #[test]
+  fn user_rules_override_bundled() {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(
+      tmp.path().join("mine.yaml"),
+      "- id: ssh-local-forward\n  category: pivoting\n  title: Mine\n  command: echo {{x}}\n",
+    )
+    .unwrap();
+    fs::write(tmp.path().join("broken.yaml"), "- id: [").unwrap();
+    let set = load(tmp.path());
+    let r = set.rules.iter().find(|r| r.id == "ssh-local-forward").unwrap();
+    assert_eq!(r.title, "Mine");
+    assert_eq!(r.origin, "user");
+    assert_eq!(r.steps[0].on, "attacker");
+    assert_eq!(set.errors.len(), 1);
+  }
+}

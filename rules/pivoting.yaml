@@ -58,7 +58,7 @@
   title: Socat port forward
   description: Forward a local listening port to a remote service through a host running socat.
   roles: [pivot, target]
-  inputs: { lport: "2345", rport: "5423" }
+  inputs: { lport: "2345", rport: "5432" }
   run_on: pivot
   command: socat -ddd TCP-LISTEN:{{lport}},fork TCP:{{target.ip}}:{{rport}}
   tunnel: { tool: socat, kind: local, from: attacker, to: target, listen: "{{pivot.ip}}:{{lport}}", dest: "{{target.ip}}:{{rport}}" }
@@ -87,7 +87,7 @@
   steps:
     - on: pivot
       label: Add forward
-      cmd: netsh interface portproxy add v4tov4 listenport={{lport}} listenaddress={{pivot.ip}} connectport={{port}} connectaddress={{target.ip}}
+      cmd: netsh interface portproxy add v4tov4 listenport={{lport}} listenaddress={{pivot.ip}} connectport={{rport}} connectaddress={{target.ip}}
     - on: pivot
       label: Open firewall
       cmd: netsh advfirewall firewall add rule name="forward {{lport}}" protocol=TCP dir=in localip={{pivot.ip}} localport={{lport}} action=allow
@@ -142,10 +142,10 @@
     - on: attacker
       label: Proxy on Kali
       cmd: ./proxy -selfcert -laddr 0.0.0.0:{{listen_port}}
-    - on: pivot:
+    - on: pivot
       label: Agent on pivot
       cmd: ./agent -connect {{attacker.ip}}:{{listen_port}} -ignore-cert
-    - on: attacker:
+    - on: attacker
       label: Route subnet in ligolo session
       cmd: sudo ip route add {{subnet}} dev ligolo
   tunnel: { tool: ligolo-ng, kind: dynamic, from: attacker, to: pivot, listen: "ligolo iface", dest: "{{subnet}}" }
