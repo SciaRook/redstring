@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { useApp } from "./store/app"
 import { api } from "./lib/api"
+import SettingsPanel from "./features/settings/SettingsPanel"
 import { Plus, Settings as SettingsIcon, Search, FileText, FilePlus2 } from "lucide-react"
 
 export default function App() {
@@ -45,12 +46,7 @@ export default function App() {
 
   const renderView = () => {
     if (showSettings) {
-      return (
-        <div className="center">
-          <h2>Settings</h2>
-          <p className="hint">This menu isn't built yet.</p>
-        </div>
-      )
+      return <SettingsPanel />
     }
     if (!app.current) {
       return (
