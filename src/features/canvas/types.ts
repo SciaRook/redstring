@@ -1,0 +1,93 @@
+import type { Node, Edge } from "@xyflow/react"
+import type { Role } from "../../lib/template"
+
+export type HostType = 
+  | "attacker"
+  | "windows"
+  | "linux"
+  | "dc"
+  | "web"
+  | "db"
+  | "firewall"
+  | "router"
+  | "generic"
+  | "group"
+  | "note"
+  | "command"
+
+export type Status = "unscanned" | "enumerated" | "foothold" | "user" | "root"
+
+export interface Port {
+  port: string
+  service: string
+}
+
+export interface HostData {
+  label: string
+  type: HostType
+  role?: Role | ""
+  ip?: string
+  hostname?: string
+  os?: string
+  domain?: string
+  user?: string
+  pass?: string
+  hash?: string
+  lport?: string
+  status?: Status
+  ports?: Port[]
+  color?: string
+  note?: string
+  text?: string
+  checklist?: Record<string, boolean>
+  [k: string]: unknown
+}
+
+export type HostNode = Node<HostData>
+
+export type EdgeKind = "network" | "pivot" | "tunnel"
+export type EdgeStyle = "solid" | "dashed" | "dotted"
+
+export interface EdgeData {
+  label?: string
+  kind?: EdgeKind
+  style?: EdgeStyle
+  color?: string
+  tool?: string
+  tunnelKind?: string
+  listen?: string
+  dest?: string
+  active?: boolean
+  [k: string]: unknown
+}
+
+export type RedEdge = Edge<EdgeData>
+
+export const STATUS_COLOR: Record<Status, string> = {
+  unscanned: "#6b7684",
+  enumerated: "#4493f8",
+  foothold: "#d29922",
+  user: "#3fb950",
+  root: "#e23b3b",
+}
+
+export const TYPE_LABEL: Record<HostType, string> = {
+  attacker: "Attacker",
+  windows: "Windows",
+  linux: "Linux",
+  dc: "Domain Controller",
+  web: "Web App",
+  db: "Database",
+  firewall: "Firewall",
+  router: "Router",
+  generic: "Host",
+  group: "Subnet",
+  note: "Note",
+  command: "Command",
+}
+
+export function defaultOs(type: HostType): string {
+  if (type === "windows" || type === "dc") return "windows"
+  if (type === "linux" || type === "attacker") return "linux"
+  return ""
+}
