@@ -1,0 +1,189 @@
+import { create } from "zustand"
+import { invoke } from "@tauri-apps/api/core"
+import { api, CaseData, CaseMeta, Settings, RuleSet } from "../lib/api"
+
+export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search"
+
+export interface Tab {
+  id: string
+  kind: TabKind
+  title: string
+  path?: string
+}
+
+export interface NameIndex {
+  files: Record<string, string>
+  notes: Record<string, string>
+}
+
+export interface Session {
+  tabs: Tab[]
+  activeTab: string
+  cursors: Record<string, number>
+  canvasViewport?: { x: number; y: number; zoom: number }
+}
+
+interface AppStore {
+  settings: Settings | null
+  cases: CaseMeta[]
+  current: CaseData | null
+  tabs: Tab[]
+  activeTab: string
+  cursors: Record<string, number>
+  nameIndex: NameIndex
+  rules: RuleSet | null
+  env: { pandoc: boolean; vaultExists: boolean; casesExists: boolean } | null
+  paletteOpen: boolean
+  dirty: Set<string>
+
+  init: () => Promise<void>
+  saveSettings: (s: Settings) => Promise<void>
+  refreshCases: () => Promise<void>
+  openCase: (name: string) => Promise<void>
+  closeCase: () => Promise<void>
+  openTab: (tab: Tab) => void
+  closeTab: (id: string) => void
+  setActive: (id: string) => void
+  setCursor: (id: string, line: number) => void
+  reloadNotes: () => Promise<void>
+  markDirty: (id: string, dirty: boolean) => void
+  setPalette: (open: boolean) => void
+  persistSession: () => void
+}
+
+let sessionTimer: number | undefined
+
+export const useApp = create<AppStore>((set, get) => ({
+  settings: null,
+  cases: [],
+  current: null,
+  tabs: [],
+  activeTab: "",
+  cursors: {},
+  nameIndex: { files: {}, notes: {} },
+  rules: null,
+  env: null,
+  paletteOpen: false,
+  dirty: new Set(),
+
+  init: async() => {
+    const [settings, env, nameIndex, rules] = await Promise.all([
+      api.getSettings(),
+      api.environment(),
+      invoke<NameIndex>("name_index"),
+      api.loadRules(),
+    ])
+    set({ settings, env, nameIndex, rules })
+    await get().refreshCases()
+    if (settings.lastCase && get().cases.some((c) => c.name === settings.lastCase)) {
+      await get().openCase(settings.lastCase)
+    }
+  },
+
+  saveSettings: async(s) => {
+    await api.saveSettings(s)
+    const [env, nameIndex] = await Promise.all([api.environment(), invoke<NameIndex>("name_index")])
+    set({ settings: s, env, nameIndex })
+    await get().refreshCases()
+  },
+
+  refreshCases: async () => set({ cases: await api.listCases() }),
+
+  openCase: async (name) => {
+    const data = await api.loadCase(name)
+    const session = (await api.readSession(name)) as Session | null
+    let tabs: Tab[] = session?.tabs ?? []
+    const valid = new Set([
+      ...data.notes.map((n) => n.path),
+      "dashboard",
+      "canvas",
+      "commands",
+      "payloads",
+      "intel",
+      "report",
+    ])
+    tabs = tabs.filter((t) => t.kind !== "note" || (t.path && valid.has(t.path)))
+    if (tabs.length === 0) {
+      if (data.meta.kind === "exam" || data.meta.kind === "lab") {
+        tabs = [{ id: "dashboard", kind: "dashboard", title: "Dashboard" }]
+      } else {
+        const overview = data.notes.find((n) => n.name === "00-overview") ?? data.notes[0]
+        if (overview) tabs = [{ id: overview.path, kind: "note", title: overview.name, path: overview.path }]
+      }
+    }
+    const active = tabs.find((t) => t.id === session?.activeTab) ? session!.activeTab : tabs[0]?.id ?? ""
+    set({ current: data, tabs, activeTab: active, cursors: session?.cursors ?? {}, dirty: new Set() })
+    const s = get().settings
+    if (s) await api.saveSettings({ ...s, lastCase: name })
+    set({ settings: s ? { ...s, lastCase: name } : s })
+  },
+
+  closeCase: async () => {
+    get().persistSession()
+    set({ current: null, tabs: [], activeTab: "", cursors: {} })
+  },
+
+  openTab: (tab) => {
+    const { tabs } = get()
+    if (!tabs.some((t) => t.id === tab.id)) set({ tabs: [...tabs, tab] })
+    set({ activeTab: tab.id })
+    get().persistSession()
+  },
+
+  closeTab: (id) => {
+    const { tabs, activeTab } = get()
+    const next = tabs.filter((t) => t.id !== id)
+    const active = activeTab === id ? next[next.length - 1]?.id ?? "" : activeTab
+    set({ tabs: next, activeTab: active })
+    get().persistSession()
+  },
+
+  setActive: (id) => {
+    set({activeTab: id })
+    get().persistSession()
+  },
+
+  setCursor: (id, line) => set({ cursors: { ...get().cursors, [id]: line } }),
+
+  reloadNotes: async () => {
+    const { current } = get()
+    if (!current) return
+    const data = await api.loadCase(current.meta.name)
+    const nameIndex = await invoke<NameIndex>("name_index")
+    set({ current: data, nameIndex })
+  },
+
+  markDirty: (id, dirty) => {
+    const d = new Set(get().dirty)
+    if (dirty) d.add(id)
+    else d.delete(id)
+    set({ dirty: d })
+  },
+
+  setPalette: (open) => set({ paletteOpen: open }),
+
+  persistSession: () => {
+    const { current, tabs, activeTab, cursors } = get()
+    if (!current) return
+    if (sessionTimer) window.clearTimeout(sessionTimer)
+    sessionTimer = window.setTimeout(() => {
+      const session: Session = { tabs, activeTab, cursors }
+      void api.writeSession(current.meta.name, session)
+    }, 800)
+  },
+}))
+
+export function resolveImage(idx: NameIndex, caseDir: string, vaultRoot: string, name: string): string | null {
+  const base = name.split("|")[0].trim()
+  const file = base.split(/[\\/]/).pop()?.toLowerCase() ?? ""
+  const caseRel = `${caseDir}/images/${base}`.toLowerCase()
+  const rel = idx.files[file]
+  if (rel && rel.toLowerCase() === caseRel) return `${vaultRoot}/${rel}`
+  if (rel) return `${vaultRoot}/${rel}`
+  return `${vaultRoot}/${caseDir}/images/${base}`
+}
+
+export function resolveNote(idx: NameIndex, target: string): string | null {
+  const t = target.split(/[#|]/)[0].trim().toLowerCase().replace(/\.md$/, "")
+  return idx.notes[t] ?? null
+}
