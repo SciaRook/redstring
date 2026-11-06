@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react"
 import { useApp } from "./store/app"
 import { api } from "./lib/api"
 import SettingsPanel from "./features/settings/SettingsPanel"
+import NoteEditor from "./features/editor/NoteEditor"
 import { Plus, Settings as SettingsIcon, Search, FileText, FilePlus2 } from "lucide-react"
 
 export default function App() {
@@ -58,6 +59,7 @@ export default function App() {
     }
     const tab = app.tabs.find((t) => t.id === app.activeTab)
     if (!tab) return <div className="center">No tab open</div>
+    if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
     return (
       <div className="center">
         <h2>{tab.title}</h2>

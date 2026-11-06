@@ -201,6 +201,17 @@ pre,
   background: var(--bg-3);
 }
 
+.tab .dirty {
+  color: var(--accent);
+}
+
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+
 .center {
   flex: 1;
   display: flex;
@@ -209,6 +220,77 @@ pre,
   justify-content: center;
   gap: 14px;
   color: var(--text-dim);
+}
+
+.editor-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  min-height: 0;
+}
+
+.editor-wrap.single {
+  grid-template-columns: 1fr;
+}
+
+.cm-host {
+  min-width: 0;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+
+.preview {
+  overflow-y: auto;
+  padding: 18px 26px;
+  min-width: 0;
+}
+
+.preview img {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.preview pre {
+  background: var(--bg-1);
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+.preview table {
+  border-collapse: collapse;
+}
+
+.preview th,
+.preview td {
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+}
+
+.preview h1,
+.preview h2 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
+.preview a {
+  color: var(--blue);
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1;
 }
 
 .pill {
