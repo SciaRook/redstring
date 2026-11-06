@@ -260,6 +260,7 @@ pub fn run() {
   let index = Index::open(&index_db_path()).expect("open index db");
   tauri::Builder::default()
     .plugin(tauri_plugin_opener::init())
+    .plugin(tauri_plugin_dialog::init())
     .manage(AppState { settings: Mutex::new (settings), index: Mutex::new(index) })
     .setup(|app| {
       let handle = app.handle().clone();
