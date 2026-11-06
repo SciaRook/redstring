@@ -1,14 +1,235 @@
+@import "@xyflow/react/dist/style.css";
+@import "highlight.js/styles/github-dark.css";
+
 :root {
+  --bg: #0e1116;
+  --bg-1: #151a21;
+  --bg-2: #1b222c;
+  --bg-3: #232c38;
+  --line: #2b3542;
+  --text: #d7dee8;
+  --text-dim: #8b97a7;
+  --accent: #e23b3b;
+  --accent-dim: #7a2222;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --blue: #449ef8;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
 }
 
-body {
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
   margin: 0;
-  background: #14161b;
-  color: #e6e6e6;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--bg-3);
+}
+
+button.primary {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+button.primary:hover {
+  background: var(--accent);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 .app {
-  padding: 2rem
+  display: grid;
+  grid-template-columns: 240px, 1fr;
+  height: 100%;
+}
+
+.sidebar {
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.brand {
+  padding: 14px, 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.sidebar-section {
+  padding: 10px 12px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.case-list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 8px;
+}
+
+.case-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.case-item:hover {
+  background: var(--bg-2);
+}
+
+.case-item.active {
+  background: var(--bg-3);
+}
+
+.case-item .kind {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.sidebar-foot {
+  border-top: 1px solid var(--line);
+  padding: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tabbar {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  min-height: 38px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tab .x {
+  opacity: 0.5;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.tab .x:hover {
+  opacity: 1;
+  background: var(--bg-3);
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--text-dim);
+}
+
+.toast {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 8px;
+  z-index: 60;
+  max-width: 420px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.icon-btn {
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scroll {
+  overflow-y: auto;
 }

@@ -1,8 +1,173 @@
+import { useEffect, useState, useCallback } from "react"
+import { useApp } from "./store/app"
+import { api } from "./lib/api"
+import { Plus, Settings as SettingsIcon, Search, FileText, FilePlus2 } from "lucide-react"
+
 export default function App() {
+  const app = useApp()
+  const [showSettings, setShowSettings] = useState(false)
+  const [toast, setToast] = useState("")
+  const [newNote, setNewNote] = useState("")
+
+  useEffect(() => {
+    void app.init()
+  }, [])
+
+  const showToast = useCallback((m: string) => {
+    setToast(m)
+    window.setTimeout(() => setToast(""), 3500)
+  }, [])
+
+  const newCase = async () => {
+    const name = window.prompt("New case name")?.trim()
+    if (!name) return
+    try {
+      await api.createCase(name, "lab", "", [])
+      await app.refreshCases()
+      await app.openCase(name)
+      setShowSettings(false)
+    } catch (e) {
+      showToast(String(e))
+    }
+  }
+
+  const addNote = async () => {
+    if (!app.current || !newNote.trim()) return
+    try {
+      const path = await api.addNote(app.current.meta.name, newNote.trim(), true)
+      await app.reloadNotes()
+      app.openTab({ id: path, kind: "note", title: newNote.trim(), path })
+      setNewNote("")
+    } catch (e) {
+      showToast(String(e))
+    }
+  }
+
+  const renderView = () => {
+    if (showSettings) {
+      return (
+        <div className="center">
+          <h2>Settings</h2>
+          <p className="hint">This menu isn't built yet.</p>
+        </div>
+      )
+    }
+    if (!app.current) {
+      return (
+        <div className="center">
+          <h2>RedString</h2>
+          <p className="hint">Create or open a case from the left to begin.</p>
+        </div>
+      )
+    }
+    const tab = app.tabs.find((t) => t.id === app.activeTab)
+    if (!tab) return <div className="center">No tab open</div>
+    return (
+      <div className="center">
+        <h2>{tab.title}</h2>
+        <p className="hint">This view isn't built yet.</p>
+      </div>
+    )
+  }
+
   return (
-    <main className="app">
-      <h1>RedString</h1>
-      <p>Offline OSCP workspace. WIP.</p>
-    </main>
+    <div className="app">
+      <div className="sidebar">
+        <div className="brand">
+          <img src="/RedStringLogo.svg" className="brand-logo" alt="" />
+          RedString
+        </div>
+        <div className="sidebar-section">
+          Cases
+          <button className="icon-btn" style={{ padding: "2px 6px" }} onClick={newCase}>
+            <Plus size={13} />
+          </button>
+        </div>
+        <div className="case-list">
+          {app.cases.map((c) => (
+            <div
+              key={c.name}
+              className={`case-item ${app.current?.meta.name === c.name && !showSettings ? "active" : ""}`}
+              onClick={() => {
+                setShowSettings(false)
+                void app.openCase(c.name)
+              }}
+            >
+              <span>{c.name}</span>
+              <span className="kind">{c.kind}</span>
+            </div>
+          ))}
+          {app.cases.length === 0 && <div className="hint" style={{ padding: 10 }}>No cases yet.</div>}
+        </div>
+
+        {app.current && !showSettings && (
+          <>
+            <div className="sidebar-section">Notes</div>
+            <div className="case-list" style={{ flex: "0 1 auto", maxHeight: 220 }}>
+              {app.current.notes.map((n) => (
+                <div
+                  key={n.path}
+                  className={`case-item ${app.activeTab === n.path ? "active" : ""}`}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  onClick={() => app.openTab({ id: n.path, kind: "note", title: n.name, path: n.path })}
+                >
+                  <FileText size={13} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.name}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ padding: "4px 8px", display: "flex", gap: 6 }}>
+              <input
+                style={{ flex: 1, minWidth: 0 }}
+                placeholder="New note"
+                value={newNote}
+                onChange={(e) => setNewNote(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addNote()}
+              />
+              <button className="icon-btn" style={{ flex: "none" }} onClick={addNote}>
+                <FilePlus2 size={14} />
+              </button>
+            </div>
+          </>
+        )}
+
+        <div className="sidebar-foot">
+          <button className="icon-btn" style={{ flex: 1 }} onClick={() => app.setPalette(true)}>
+            <Search size={14} /> Search
+          </button>
+          <button
+            className={`icon-btn ${showSettings ? "primary" : ""}`}
+            style={{ flex: "none" }}
+            onClick={() => setShowSettings((v) => !v)}
+          >
+            <SettingsIcon size={14} />
+          </button>
+        </div>
+      </div>
+
+      <div className="main">
+        {app.current && !showSettings && (
+          <div className="tabbar">
+            {app.tabs.map((t) => (
+              <div key={t.id} className={`tab ${app.activeTab === t.id ? "active": ""}`} onClick={() => app.setActive(t.id)}>
+                <span>{t.title}</span>
+                <span
+                  className="x"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    app.closeTab(t.id)
+                  }}
+                >
+                  x
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        {renderView()}
+      </div>
+
+    {toast && <div className="toast">{toast}</div>}
+  </div>
   )
 }
