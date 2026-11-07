@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize, ser};
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
@@ -197,6 +197,20 @@ mod tests {
     for r in &set.rules {
       assert!(ids.insert(r.id.clone()), "duplicate id {}", r.id);
       assert!(!r.steps.is_empty());
+    }
+  }
+
+  #[test]
+  fn service_map_references_existing_rules() {
+    let set = load(Path::new("none"));
+    let ids: std::collections::HashSet<_> = set.rules.iter().map(|r| r.id.as_str()).collect();
+    let map = load_service_map();
+    assert!(map.len() > 10);
+    for entry in &map {
+      assert!(!entry.port.is_empty() && !entry.label.is_empty());
+      for rid in &entry.rules {
+        assert!(ids.contains(rid.as_str()), "service-map references missing rule {rid}");
+      }
     }
   }
 
