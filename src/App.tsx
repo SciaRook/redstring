@@ -77,7 +77,7 @@ export default function App() {
     if (!app.current) {
       return (
         <div className="center">
-          <h2>RedString</h2>
+          <h2><span className="brand-red" style={{ color: "#fb4242"}}>Red</span>string</h2>
           <p className="hint">Create or open a case from the left to begin.</p>
         </div>
       )
@@ -100,7 +100,7 @@ export default function App() {
       <div className="sidebar">
         <div className="brand">
           <img src="/RedStringLogo.svg" className="brand-logo" alt="" />
-          RedString
+          <span className="brand-red" style={{ color: "#fb4242"}}>Red</span>String
         </div>
         <div className="sidebar-section">
           Cases

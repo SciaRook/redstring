@@ -111,6 +111,10 @@ pre,
   object-fit: contain;
 }
 
+.brand-red {
+  display: contents;
+}
+
 .sidebar-section {
   padding: 10px 12px 4px;
   font-size: 11px;
