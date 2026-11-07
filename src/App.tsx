@@ -6,6 +6,7 @@ import { api } from "./lib/api"
 import SettingsPanel from "./features/settings/SettingsPanel"
 import NoteEditor from "./features/editor/NoteEditor"
 import NetworkCanvas from "./features/canvas/NetworkCanvas"
+import CommandPalette from "./features/search/CommandPalette"
 import { Plus, Settings as SettingsIcon, Search, Network, FileText, FilePlus2 } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
@@ -29,6 +30,10 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        app.setPalette(true)
+      }
       if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "y") && app.activeTab === "canvas") {
         e.preventDefault()
         if (e.shiftKey || e.key === "y") canvas.redo()
@@ -208,7 +213,7 @@ export default function App() {
         )}
         {renderView()}
       </div>
-
+    <CommandPalette />
     {toast && <div className="toast">{toast}</div>}
   </div>
   )
