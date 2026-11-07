@@ -8,6 +8,7 @@ import NoteEditor from "./features/editor/NoteEditor"
 import NetworkCanvas from "./features/canvas/NetworkCanvas"
 import CommandPalette from "./features/search/CommandPalette"
 import CommandGenerator from "./features/commands/CommandGenerator"
+import NewCaseDialog from "./features/cases/NewCaseDialog"
 import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2 } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
@@ -19,6 +20,7 @@ export default function App() {
   const app = useApp()
   const canvas = useCanvas()
   const [showSettings, setShowSettings] = useState(false)
+  const [showNew, setShowNew] = useState(false)
   const [toast, setToast] = useState("")
   const [newNote, setNewNote] = useState("")
 
@@ -50,19 +52,6 @@ export default function App() {
     setToast(m)
     window.setTimeout(() => setToast(""), 3500)
   }, [])
-
-  const newCase = async () => {
-    const name = window.prompt("New case name")?.trim()
-    if (!name) return
-    try {
-      await api.createCase(name, "lab", "", [])
-      await app.refreshCases()
-      await app.openCase(name)
-      setShowSettings(false)
-    } catch (e) {
-      showToast(String(e))
-    }
-  }
 
   const addNote = async () => {
     if (!app.current || !newNote.trim()) return
@@ -115,7 +104,7 @@ export default function App() {
         </div>
         <div className="sidebar-section">
           Cases
-          <button className="icon-btn" style={{ padding: "2px 6px" }} onClick={newCase}>
+          <button className="icon-btn" style={{ padding: "2px 6px" }} onClick={() => setShowNew(true)}>
             <Plus size={13} />
           </button>
         </div>
@@ -216,6 +205,7 @@ export default function App() {
         )}
         {renderView()}
       </div>
+      {showNew && <NewCaseDialog onClose={() => setShowNew(false)} />}
       <CommandPalette />
       {toast && <div className="toast">{toast}</div>}
     </div>
