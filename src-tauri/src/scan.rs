@@ -156,3 +156,45 @@ pub fn parse_file(path: &Path) -> Result<Vec<ScanHost>, String> {
   }
   parse_xml(&content)
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  const XML: &str = r#"<?xml version="1.0"?><nmaprun>
+      <host><status state="up"/><address addr="172.16.50.10" addrtype="ipv4"/>
+        <hostnames><hostname name="web01.corp.com"/></hostnames>
+        <ports>
+          <port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Apache httpd" version="2.4.52"/></port>
+          <port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds"/></port>
+          <port protocol="tcp" portid="23"><state state="closed"/><service name="telnet"/></port>
+        </ports>
+        <os><osmatch name="Microsoft Windows Server 2019"/></os>
+      </host>
+      <host><status state="down"/><address addr="172.16.50.11" addrtype="ipv4"/></host>
+    </nmaprun>"#;
+
+  #[test]
+  fn parses_nmap_xml() {
+    let hosts = parse_xml(XML).unwrap();
+    assert_eq!(hosts.len(), 1);
+    let h = &hosts[0];
+    assert_eq!(h.ip, "172.16.50.10");
+    assert_eq!(h.hostname, "web01.corp.com");
+    assert_eq!(h.os, "windows");
+    assert_eq!(h.ports.len(), 2);
+    assert_eq!(h.ports[0], ScanPort { port: "80".into(), proto: "tcp".into(), service: "http".into(), version: "Apache httpd 2.4.52".into() });
+    assert_eq!(h.ports[1].service, "microsoft-ds");
+  }
+
+  #[test]
+  fn parses_gnmap() {
+    let g = "Host: 10.10.10.5 (dc01.corp.com)\tPorts: 88/open/tcp//kerberos-sec///, 445/open/tcp//microsoft-ds///, 3389/closed/tcp//ms-wbt-server///\n";
+    let hosts = parse_gnmap(g);
+    assert_eq!(hosts.len(), 1);
+    assert_eq!(hosts[0].ip, "10.10.10.5");
+    assert_eq!(hosts[0].hostname, "dc01.corp.com");
+    assert_eq!(hosts[0].ports.len(), 2);
+    assert_eq!(hosts[0].ports[0].service, "kerberos-sec");
+  }
+}
