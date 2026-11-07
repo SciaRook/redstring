@@ -4,10 +4,7 @@ import { useCanvas, contextFrom } from "../../store/canvas";
 import { Rule } from "../../lib/api";
 import { render, evalWhen, Context } from "../../lib/template";
 import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
-
-function insertIntoNote(text: string) {
-  window.dispatchEvent(new CustomEvent("redstring:insert", { detail: text }))
-}
+import { insertIntoNote } from "../payloads/PayloadGenerator";
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {

@@ -8,13 +8,15 @@ import NoteEditor from "./features/editor/NoteEditor"
 import NetworkCanvas from "./features/canvas/NetworkCanvas"
 import CommandPalette from "./features/search/CommandPalette"
 import CommandGenerator from "./features/commands/CommandGenerator"
+import PayloadGenerator from "./features/payloads/PayloadGenerator"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2 } from "lucide-react"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
   { id: "canvas", title: "Canvas", icon: Network },
   { id: "commands", title: "Commands", icon: TermIcon },
+  { id: "payloads", title: "Payloads", icon: Skull },
   { id: "report", title: "Report", icon: FileText },
 ]
 
@@ -89,6 +91,7 @@ export default function App() {
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
     if (tab.kind === "canvas") return <NetworkCanvas />
     if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
+    if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
     if (tab.kind === "report") return <ReportBuilder onToast={showToast} />
     return (
       <div className="center">
