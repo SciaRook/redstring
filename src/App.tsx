@@ -9,14 +9,17 @@ import NetworkCanvas from "./features/canvas/NetworkCanvas"
 import CommandPalette from "./features/search/CommandPalette"
 import CommandGenerator from "./features/commands/CommandGenerator"
 import PayloadGenerator from "./features/payloads/PayloadGenerator"
+import IntelView from "./features/intel/IntelView"
+import { useIntel } from "./store/intel"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull } from "lucide-react"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
   { id: "canvas", title: "Canvas", icon: Network },
   { id: "commands", title: "Commands", icon: TermIcon },
   { id: "payloads", title: "Payloads", icon: Skull },
+  { id: "intel", title: "Intel", icon: KeyRound },
   { id: "report", title: "Report", icon: FileText },
 ]
 
@@ -33,7 +36,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (app.current) void canvas.load(app.current.meta.name)
+    if (app.current) {
+      void canvas.load(app.current.meta.name)
+      void useIntel.getState().load(app.current.meta.name)
+    }
   }, [app.current?.meta.name])
 
   useEffect(() => {
@@ -92,6 +98,7 @@ export default function App() {
     if (tab.kind === "canvas") return <NetworkCanvas />
     if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
     if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
+    if (tab.kind === "intel") return <IntelView />
     if (tab.kind === "report") return <ReportBuilder onToast={showToast} />
     return (
       <div className="center">

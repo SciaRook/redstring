@@ -1,0 +1,241 @@
+import { useMemo, useState } from "react"
+import { useIntel } from "../../store/intel"
+import { useCanvas } from "../../store/canvas"
+import {
+  Credential,
+  Finding,
+  SEVERITIES,
+  SECRET_TYPES,
+  FINDING_STATUSES,
+  SEVERITY_COLOR,
+  newId,
+} from "./types"
+import { Plus, Trash2, Download } from "lucide-react"
+
+function CredVault() {
+  const { creds, setCreds } = useIntel()
+  const { nodes } = useCanvas()
+  const hosts = nodes.filter((n) => n.data.ip).map((n) => ({ ip: n.data.ip!, label: n.data.label }))
+
+  const harvested = useMemo(() => {
+    const out: Credential[] = []
+    for (const n of nodes) {
+      const d = n.data
+      if (!d.user && !d.pass && !d.hash) continue
+      out.push({
+        id: `node-${n.id}`,
+        username: d.user ?? "",
+        secret: d.pass || d.hash || "",
+        type: d.hash && !d.pass ? "hash" : "password",
+        domain: d.domain ?? "",
+        source: d.label,
+        worksOn: d.ip ? [d.ip] : [],
+        notes: "from canvas node",
+      })
+    }
+    return out.filter((h) => !creds.some((c) => c.username === h.username && c.secret === h.secret))
+  }, [nodes, creds])
+
+  const up = (id: string, patch: Partial<Credential>) =>
+    setCreds(creds.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+
+  const toggleHost = (c: Credential, ip: string) => {
+    const worksOn = c.worksOn.includes(ip) ? c.worksOn.filter((h) => h !== ip) : [...c.worksOn, ip]
+    up(c.id, { worksOn })
+  }
+
+  return (
+    <div className="panel" style={{ flex: 1 }}>
+      <div className="row" style={{ alignItems: "center", marginBottom: 10 }}>
+        <strong style={{ flex: 1 }}>Credential vault</strong>
+        <button
+          className="primary"
+          style={{ flex: "none" }}
+          onClick={() =>
+            setCreds([
+              { id: newId("c"), username: "", secret: "", type: "password", domain: "", source: "", worksOn: [], notes: "" },
+              ...creds,
+            ])
+          }
+        >
+          <Plus size={13} /> Add credential
+        </button>
+      </div>
+
+      <table className="preview" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            {["User", "Secret", "Type", "Domain", "Source", "Works on", ""].map((h) => (
+              <th key={h} style={{ textAlign: "left", fontSize: 11, color: "var(--text-dim)", padding: 5 }}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {creds.map((c) => (
+            <tr key={c.id} style={{ borderTop: "1px solid var(--line)" }}>
+              <td style={{ padding: 4 }}>
+                <input className="mono" style={{ width: 110 }} value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
+              </td>
+              <td style={{ padding: 4 }}>
+                <input className="mono" style={{ width: 170 }} value={c.secret} onChange={(e) => up(c.id, { secret: e.target.value })} />
+              </td>
+              <td style={{ padding: 4 }}>
+                <select value={c.type} onChange={(e) => up(c.id, { type: e.target.value as Credential["type"] })}>
+                  {SECRET_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </td>
+              <td style={{ padding: 4 }}>
+                <input className="mono" style={{ width: 90 }} value={c.domain} onChange={(e) => up(c.id, { domain: e.target.value })} />
+              </td>
+              <td style={{ padding: 4 }}>
+                <input style={{ width: 110 }} value={c.source} onChange={(e) => up(c.id, { source: e.target.value })} />
+              </td>
+              <td style={{ padding: 4 }}>
+                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", maxWidth: 220 }}>
+                  {hosts.map((h) => (
+                    <span
+                      key={h.ip}
+                      className={`chip ${c.worksOn.includes(h.ip) ? "on" : ""}`}
+                      title={h.label}
+                      onClick={() => toggleHost(c, h.ip)}
+                    >
+                      {h.ip}
+                    </span>
+                  ))}
+                </div>
+              </td>
+              <td style={{ padding: 4 }}>
+                <button className="icon-btn" onClick={() => setCreds(creds.filter((x) => x.id !== c.id))}>
+                  <Trash2 size={13} />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {harvested.length > 0 && (
+        <>
+          <div className="sidebar-section" style={{ padding: "16px 0 6px" }}>From canvas nodes</div>
+          {harvested.map((h) => (
+            <div key={h.id} className="row" style={{ alignItems: "center", marginBottom: 4 }}>
+              <span className="mono" style={{ flex: 1 }}>
+                {h.domain ? `${h.domain}\\` : ""}
+                {h.username || "(no user)"} : {h.secret} <span className="tag">{h.source}</span>
+              </span>
+              <button
+                className="icon-btn"
+                style={{ flex: "none" }}
+                onClick={() => setCreds([{ ...h, id: newId("c") }, ...creds])}
+              >
+                <Download size={13} /> Add to vault
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
+function FindingsTable() {
+  const { findings, setFindings } = useIntel()
+  const { nodes } = useCanvas()
+  const hosts = nodes.filter((n) => n.data.ip || n.data.hostname).map((n) => n.data.hostname || n.data.ip!)
+  const up = (id: string, patch: Partial<Finding>) =>
+    setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
+  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+
+  return (
+    <div className="panel" style={{ flex: 1 }}>
+      <div className="row" style={{ alignItems: "center", marginBottom: 10 }}>
+        <strong style={{ flex: 1 }}>Findings</strong>
+        <button
+          className="primary"
+          style={{ flex: "none" }}
+          onClick={() =>
+            setFindings([
+              { id: newId("f"), title: "", severity: "medium", host: "", status: "open", description: "" },
+              ...findings,
+            ])
+          }
+        >
+          <Plus size={13} /> Add finding
+        </button>
+      </div>
+      {sorted.map((f) => (
+        <div key={f.id} className="rule-card">
+          <div className="rule-head">
+            <span className="ring" style={{ background: SEVERITY_COLOR[f.severity] }} />
+            <input
+              style={{ flex: 1, border: "none", background: "transparent", fontWeight: 600 }}
+              placeholder="Finding title"
+              value={f.title}
+              onChange={(e) => up(f.id, { title: e.target.value })}
+            />
+            <select value={f.severity} onChange={(e) => up(f.id, { severity: e.target.value as Finding["severity"] })}>
+              {SEVERITIES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <select value={f.status} onChange={(e) => up(f.id, { status: e.target.value as Finding["status"] })}>
+              {FINDING_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <input
+              list="intel-hosts"
+              style={{ width: 130 }}
+              placeholder="host"
+              value={f.host}
+              onChange={(e) => up(f.id, { host: e.target.value })}
+            />
+            <button className="icon-btn" style={{ flex: "none" }} onClick={() => setFindings(findings.filter((x) => x.id !== f.id))}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+          <div className="rule-body">
+            <textarea
+              rows={3}
+              placeholder="Description, impact and steps"
+              value={f.description}
+              onChange={(e) => up(f.id, { description: e.target.value })}
+            />
+          </div>
+        </div>
+      ))}
+      <datalist id="intel-hosts">
+        {hosts.map((h) => (
+          <option key={h} value={h} />
+        ))}
+      </datalist>
+    </div>
+  )
+}
+
+export default function IntelView() {
+  const [tab, setTab] = useState<"creds" | "findings">("creds")
+  return (
+    <div className="commands-view">
+      <div className="cat-list">
+        <div className={`cat ${tab === "creds" ? "on" : ""}`} onClick={() => setTab("creds")}>
+          Credentials
+        </div>
+        <div className={`cat ${tab === "findings" ? "on" : ""}`} onClick={() => setTab("findings")}>
+          Findings
+        </div>
+      </div>
+      {tab === "creds" ? <CredVault /> : <FindingsTable />}
+    </div>
+  )
+}
