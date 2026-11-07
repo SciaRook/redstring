@@ -83,7 +83,7 @@ pre,
 
 .app {
   display: grid;
-  grid-template-columns: 240px, 1fr;
+  grid-template-columns: 240px 1fr;
   height: 100%;
 }
 
@@ -96,7 +96,7 @@ pre,
 }
 
 .brand {
-  padding: 14px, 16px;
+  padding: 14px 16px;
   font-weight: 700;
   letter-spacing: 0.5px;
   display: flex;
