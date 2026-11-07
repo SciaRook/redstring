@@ -1,7 +1,9 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, ser};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+
+pub const SERVICE_MAP: &str = include_str!("../../rules/service-map.yaml");
 
 pub const BUNDLED: &[(&str, &str)] = &[
   ("enumeration.yaml", include_str!("../../rules/enumeration.yaml")),
@@ -113,6 +115,20 @@ fn normalize(r: Rule) -> RuleOut {
     tags: r.tags,
     origin: r.origin,
   }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ServiceEntry {
+  pub port: String,
+  pub service: String,
+  pub label: String,
+  pub rules: Vec<String>,
+  pub checklist: Vec<String>,
+}
+
+pub fn load_service_map() -> Vec<ServiceEntry> {
+  serde_yaml::from_str(SERVICE_MAP).unwrap_or_default()
 }
 
 pub fn parse(file: &str, text: &str, origin: &str) -> Result<Vec<Rule>, String> {

@@ -179,6 +179,11 @@ fn load_rules(state: State<AppState>) -> RuleSet {
 }
 
 #[tauri::command]
+fn service_map() -> Vec<rules::ServiceEntry> {
+  rules::load_service_map()
+}
+
+#[tauri::command]
 fn export_report(
   state: State<AppState>,
   case: String,
@@ -282,8 +287,8 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules, export_report, environment,
-      import_scan
+      sync_index, search, note_code_blocks, load_rules, service_map, export_report,
+      environment, import_scan
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

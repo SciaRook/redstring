@@ -119,7 +119,7 @@
 - port: "1433"
   service: mssql
   label: MSSQL
-  rules: [mssql-connect, mssql-xp-cmdshel-enable]
+  rules: [mssql-connect, mssql-xp-cmdshell-enable]
   checklist:
     - Authenticate with found or default sa credentials
     - Enable xp_cmdshell if sysadmin

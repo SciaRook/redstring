@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { invoke } from "@tauri-apps/api/core"
-import { api, CaseData, CaseMeta, Settings, RuleSet } from "../lib/api"
+import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry } from "../lib/api"
 
 export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search"
 
@@ -32,6 +32,7 @@ interface AppStore {
   cursors: Record<string, number>
   nameIndex: NameIndex
   rules: RuleSet | null
+  serviceMap: ServiceEntry[]
   env: { pandoc: boolean; vaultExists: boolean; casesExists: boolean } | null
   paletteOpen: boolean
   dirty: Set<string>
@@ -62,18 +63,20 @@ export const useApp = create<AppStore>((set, get) => ({
   cursors: {},
   nameIndex: { files: {}, notes: {} },
   rules: null,
+  serviceMap: [],
   env: null,
   paletteOpen: false,
   dirty: new Set(),
 
   init: async() => {
-    const [settings, env, nameIndex, rules] = await Promise.all([
+    const [settings, env, nameIndex, rules, serviceMap] = await Promise.all([
       api.getSettings(),
       api.environment(),
       invoke<NameIndex>("name_index"),
       api.loadRules(),
+      api.serviceMap(),
     ])
-    set({ settings, env, nameIndex, rules })
+    set({ settings, env, nameIndex, rules, serviceMap })
     await get().refreshCases()
     if (settings.lastCase && get().cases.some((c) => c.name === settings.lastCase)) {
       await get().openCase(settings.lastCase)

@@ -99,6 +99,14 @@ export interface ScanHost {
   ports: ScanPort[]
 }
 
+export interface ServiceEntry {
+  port: string
+  service: string
+  label: string
+  rules: string[]
+  checklist: string[]
+}
+
 export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
@@ -125,6 +133,7 @@ export const api = {
   writeCaseDoc: (caseName: string, name: string, value: unknown) =>
     invoke<void>("write_case_doc", { case: caseName, name, value }),
   loadRules: () => invoke<RuleSet>("load_rules"),
+  serviceMap: () => invoke<ServiceEntry[]>("service_map"),
   exportReport: (caseName: string, markdown: string, outDir: string, pdf: boolean, pdfName: string) =>
     invoke<{ markdown: string; pdf: string | null }>("export_report", {
       case: caseName,

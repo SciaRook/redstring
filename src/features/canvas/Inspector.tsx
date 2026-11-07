@@ -1,7 +1,66 @@
-import { useCanvas } from "../../store/canvas"
+import { useCanvas, nodeToVars } from "../../store/canvas"
+import { useApp } from "../../store/app"
 import { HostData, Status, TYPE_LABEL, EdgeKind, EdgeStyle } from "./types"
-import { ROLES } from "../../lib/template"
-import { Trash2 } from "lucide-react"
+import { ROLES, render, Context } from "../../lib/template"
+import { Trash2, Copy } from "lucide-react"
+
+function NextSteps({ id, data }: { id: string; data: HostData }) {
+  const { rules, serviceMap, settings } = useApp()
+  const { updateNode } = useCanvas()
+  const ports = data.ports ?? []
+  if (ports.length === 0) return null
+
+  const entries = serviceMap.filter((e) =>
+      ports.some((p) => p.port === e.port || (e.service && p.service.toLowerCase().includes(e.service)))
+  )
+  if (entries.length === 0) return null
+
+  const ctx: Context = {
+    inputs: {},
+    roles: { target: nodeToVars(data) },
+    vars: {},
+    settings: { lhost: settings?.lhost, lport: settings?.lport },
+  }
+  const ruleIds = [...new Set(entries.flatMap((e) => e.rules))]
+  const ruleList = (rules?.rules ?? []).filter((r) => ruleIds.includes(r.id))
+  const checklist = [...new Set(entries.flatMap((e) => e.checklist))]
+  const checked = data.checklist ?? {}
+
+  return (
+    <div className="field" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+      <label style={{ color: "var(--accent)", fontWeight: 600 }}>Next steps · {entries.map((e) => e.label).join(", ")}</label>
+      {checklist.map((item) => (
+        <label key={item} style={{ display: "flex", gap: 7, alignItems: "flex-start", fontSize: 12.5, cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={!!checked[item]}
+            onChange={(e) => updateNode(id, { checklist: { ...checked, [item]: e.target.checked } })}
+            style={{ flex: "none", marginTop: 2 }}
+          />
+          <span style={{ textDecoration: checked[item] ? "line-through" : "none", color: checked[item] ? "var(--text-dim)" : "var(--text)" }}>
+            {item}
+          </span>
+        </label>
+      ))}
+      {ruleList.map((r) => {
+        const cmd = render(r.steps[0]?.cmd ?? "", ctx).text
+        return (
+          <div key={r.id} className="cmd-line" style={{ fontSize: 11.5 }}>
+            <span className="step-label">{r.title}</span>
+            {cmd}
+            <button
+              className="icon-btn"
+              style={{ position: "absolute", top: 5, right: 5, padding: "1px 4px" }}
+              onClick={() => navigator.clipboard.writeText(cmd)}
+            >
+              <Copy size={11} />
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 const STATUSES: Status[] = ["unscanned", "enumerated", "foothold", "user", "root"]
 
@@ -102,6 +161,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
               }
             />
           </div>
+          <NextSteps id={id} data={data} />
         </>
       )}
       <Text label="Color" value={data.color} onChange={(v) => up({ color: v })} />
