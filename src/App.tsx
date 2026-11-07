@@ -1,12 +1,20 @@
 import { useEffect, useState, useCallback } from "react"
 import { useApp } from "./store/app"
+import { useCanvas } from "./store/canvas"
+import type { TabKind } from "./store/app"
 import { api } from "./lib/api"
 import SettingsPanel from "./features/settings/SettingsPanel"
 import NoteEditor from "./features/editor/NoteEditor"
-import { Plus, Settings as SettingsIcon, Search, FileText, FilePlus2 } from "lucide-react"
+import NetworkCanvas from "./features/canvas/NetworkCanvas"
+import { Plus, Settings as SettingsIcon, Search, Network, FileText, FilePlus2 } from "lucide-react"
+
+const FIXED: { id: string; title: string; icon: typeof Network }[] = [
+  { id: "canvas", title: "Canvas", icon: Network },
+]
 
 export default function App() {
   const app = useApp()
+  const canvas = useCanvas()
   const [showSettings, setShowSettings] = useState(false)
   const [toast, setToast] = useState("")
   const [newNote, setNewNote] = useState("")
@@ -14,6 +22,22 @@ export default function App() {
   useEffect(() => {
     void app.init()
   }, [])
+
+  useEffect(() => {
+    if (app.current) void canvas.load(app.current.meta.name)
+  }, [app.current?.meta.name])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "y") && app.activeTab === "canvas") {
+        e.preventDefault()
+        if (e.shiftKey || e.key === "y") canvas.redo()
+        else canvas.undo()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [app.activeTab])
 
   const showToast = useCallback((m: string) => {
     setToast(m)
@@ -45,6 +69,11 @@ export default function App() {
     }
   }
 
+  const openFixed = (id: string, title: string) => {
+    if (!app.current) return
+    app.openTab({ id, kind: id as TabKind, title })
+  }
+
   const renderView = () => {
     if (showSettings) {
       return <SettingsPanel />
@@ -60,6 +89,7 @@ export default function App() {
     const tab = app.tabs.find((t) => t.id === app.activeTab)
     if (!tab) return <div className="center">No tab open</div>
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
+    if (tab.kind === "canvas") return <NetworkCanvas />
     return (
       <div className="center">
         <h2>{tab.title}</h2>
@@ -100,6 +130,20 @@ export default function App() {
 
         {app.current && !showSettings && (
           <>
+            <div className="sidebar-section">Workspace</div>
+            <div style={{ padding: "0 8px" }}>
+              {FIXED.map((f) => (
+                <div
+                  key={f.id}
+                  className={`case-item ${app.activeTab === f.id ? "active" : ""}`}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  onClick={() => openFixed(f.id, f.title)}
+                >
+                  <f.icon size={14} />
+                  {f.title}
+                </div>
+              ))}
+            </div>
             <div className="sidebar-section">Notes</div>
             <div className="case-list" style={{ flex: "0 1 auto", maxHeight: 220 }}>
               {app.current.notes.map((n) => (

@@ -1,0 +1,161 @@
+import { useCallback, useMemo, useState } from "react"
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  addEdge,
+  applyNodeChanges,
+  applyEdgeChanges,
+  ReactFlowProvider,
+  useReactFlow,
+  Connection,
+  NodeChange,
+  EdgeChange,
+  MarkerType,
+} from "@xyflow/react"
+import { nodeTypes } from "./nodes"
+import Inspector from "./Inspector"
+import { useCanvas } from "../../store/canvas"
+import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL } from "./types"
+import { Undo2, Redo2, Cable, Plus } from "lucide-react"
+
+const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "note", "command"]
+
+let idSeq = Date.now()
+function newId() {
+  return `n${(idSeq++).toString(36)}`
+}
+
+function Flow() {
+  const { nodes, edges, setGraph, select, selectEdge, addNode, undo, redo, commit } = useCanvas()
+  const rf = useReactFlow()
+  const [showTunnels, setShowTunnels] = useState(true)
+  const [dragStart, setDragStart] = useState(false)
+
+  const styledEdges = useMemo<RedEdge[]>(
+    () =>
+      edges
+        .filter((e) => showTunnels || e.data?.kind !== "tunnel")
+        .map((e) => {
+          const d = e.data ?? {}
+          const tunnel = d.kind === "tunnel"
+          const color = d.color || (tunnel ? "#d29922" : d.kind === "pivot" ? "#e23b3b" : "#55606e")
+          const dash = d.style === "dashed" ? "6 4" : d.style === "dotted" ? "2 3" : tunnel ? "5 4" : undefined
+          const badge = tunnel
+            ? [d.tool, d.list && `→ ${d.listen}`].filter(Boolean).join(" ")
+            : d.label
+          return {
+            ...e,
+            label: badge,
+            animated: tunnel && !!d.active,
+            markerEnd: { type: MarkerType.ArrowClosed, color },
+            style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
+            labelStyle: { fill: "#d7dee8", fontSize: 11 },
+            labelBgStyle: { fill: "#1b222c" },
+          }
+        }),
+    [edges, showTunnels]
+  )
+
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      if (changes.some((c) => c.type === "position" && c.dragging) && !dragStart) {
+        commit()
+        setDragStart(true)
+      }
+      if (changes.every((c) => c.type !== "position" || !c.dragging)) setDragStart(false)
+      setGraph(applyNodeChanges(changes, nodes) as HostNode[], edges)
+    },
+    [nodes, edges, setGraph, commit, dragStart]
+  )
+
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => setGraph(nodes, applyEdgeChanges(changes, edges) as RedEdge[]),
+    [nodes, edges, setGraph]
+  )
+
+  const onConnect = useCallback(
+    (c: Connection) =>
+      setGraph(
+        nodes,
+        addEdge({ ...c, id: newId(), data: { kind: "network", style: "solid" } }, edges) as RedEdge[],
+        true
+      ),
+    [nodes, edges, setGraph]
+  )
+
+  const create = useCallback(
+    (type: HostType) => {
+      const c = rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+      const rfType = type === "note" ? "note" : type === "command" ? "command" : type === "group" ? "group" : "host"
+      addNode({
+        id: newId(),
+        type: rfType,
+        position: { x: c.x + Math.random() * 60, y: c.y + Math.random() * 60 },
+        data: { label: TYPE_LABEL[type], type, os: defaultOs(type), status: "unscanned" },
+      })
+    },
+    [rf, addNode]
+  )
+
+  return (
+    <div className="view">
+      <div className="main" style={{ flex: 1 }}>
+        <div className="toolbar">
+          <Plus size={14} />
+          {ADD_TYPES.map((t) => (
+            <button key={t} onClick={() => create(t)} style={{ padding: "4px 8px", fontSize: 12 }}>
+              {TYPE_LABEL[t]}
+            </button>
+          ))}
+          <span className="spacer" />
+          <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
+            <Cable size={14} /> {showTunnels ? "Hide tunnels" : "Show tunnels"}
+          </button>
+          <button className="icon-btn" onClick={undo}>
+            <Undo2 size={14} />
+          </button>
+          <button className="icon-btn" onClick={redo}>
+            <Redo2 size={14} />
+          </button>
+        </div>
+        <div className="canvas-host">
+          <ReactFlow
+            nodes={nodes}
+            edges={styledEdges}
+            nodeTypes={nodeTypes}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onNodeClick={(_, n) => select(n.id)}
+            onEdgeClick={(_, e) => selectEdge(e.id)}
+            onPaneClick={() => select(null)}
+            onPaneContextMenu={(e) => e.preventDefault()}
+            onDoubleClick={() => create("generic")}
+            deleteKeyCode={["Delete", "Backspace"]}
+            onNodesDelete={() => commit()}
+            fitView
+            minZoom={0.2}
+            snapToGrid
+            snapGrid={[15, 15]}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={16} color="#1b222c" />
+            <Controls />
+            <MiniMap pannable zoomable style={{ background: "#151a21" }} nodeColor="#2b3542" maskColor="rgba(0,0,0,0.5)" />
+          </ReactFlow>
+        </div>
+      </div>
+      <Inspector />
+    </div>
+  )
+}
+
+export default function NetworkCanvas() {
+  return (
+    <ReactFlowProvider>
+      <Flow />
+    </ReactFlowProvider>
+  )
+}
