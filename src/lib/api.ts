@@ -70,7 +70,7 @@ export interface Rule {
   category: string
   title: string
   description: string
-  roles: string
+  roles: string[]
   inputs: Record<string, string>
   when: string
   steps: Step[]

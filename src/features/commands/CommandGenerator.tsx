@@ -11,7 +11,7 @@ function insertIntoNote(text: string) {
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {
-    const node = ((ctx.roles as Record<String, { ip?: string } | undefined>)[r])
+    const node = (ctx.roles as Record<string, { ip?: string } | undefined>)[r]
     return !node || !node.ip
   })
 }
