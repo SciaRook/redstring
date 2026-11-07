@@ -7,10 +7,12 @@ import SettingsPanel from "./features/settings/SettingsPanel"
 import NoteEditor from "./features/editor/NoteEditor"
 import NetworkCanvas from "./features/canvas/NetworkCanvas"
 import CommandPalette from "./features/search/CommandPalette"
-import { Plus, Settings as SettingsIcon, Search, Network, FileText, FilePlus2 } from "lucide-react"
+import CommandGenerator from "./features/commands/CommandGenerator"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2 } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
   { id: "canvas", title: "Canvas", icon: Network },
+  { id: "commands", title: "Commands", icon: TermIcon }
 ]
 
 export default function App() {
@@ -95,6 +97,7 @@ export default function App() {
     if (!tab) return <div className="center">No tab open</div>
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
     if (tab.kind === "canvas") return <NetworkCanvas />
+    if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
     return (
       <div className="center">
         <h2>{tab.title}</h2>
@@ -213,8 +216,8 @@ export default function App() {
         )}
         {renderView()}
       </div>
-    <CommandPalette />
-    {toast && <div className="toast">{toast}</div>}
-  </div>
+      <CommandPalette />
+      {toast && <div className="toast">{toast}</div>}
+    </div>
   )
 }
