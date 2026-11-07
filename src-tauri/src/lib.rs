@@ -3,6 +3,7 @@ mod export;
 mod files;
 mod index;
 mod rules;
+mod scan;
 mod settings;
 
 use base64::Engine;
@@ -211,6 +212,11 @@ fn environment(state: State<AppState>) -> Value {
   })
 }
 
+#[tauri::command]
+fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, String> {
+  scan::parse_file(std::path::Path::new(&path))
+}
+
 fn start_watcher(app: tauri::AppHandle) {
   use notify::{RecursiveMode, Watcher};
   let s = {
@@ -276,7 +282,8 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules, export_report, environment
+      sync_index, search, note_code_blocks, load_rules, export_report, environment,
+      import_scan
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

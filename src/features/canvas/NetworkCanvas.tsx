@@ -17,8 +17,10 @@ import {
 import { nodeTypes } from "./nodes"
 import Inspector from "./Inspector"
 import { useCanvas } from "../../store/canvas"
+import { open } from "@tauri-apps/plugin-dialog"
+import { api } from "../../lib/api"
 import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL } from "./types"
-import { Undo2, Redo2, Cable, Plus } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
 
 const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "note", "command"]
 
@@ -28,10 +30,28 @@ function newId() {
 }
 
 function Flow() {
-  const { nodes, edges, setGraph, select, selectEdge, addNode, undo, redo, commit } = useCanvas()
+  const { nodes, edges, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
   const [dragStart, setDragStart] = useState(false)
+  const [note, setNote] = useState("")
+
+  const importScan = useCallback(async () => {
+    const path = await open({
+      multiple: false,
+      filters: [{ name: "Nmap scan", extensions: ["xml", "gnmap", "nmap"] }],
+    })
+    if (typeof path !== "string") return
+    try {
+      const hosts = await api.importScan(path)
+      const { added, updated } = mergeScan(hosts)
+      setNote(`Imported ${hosts.length} hosts: ${added} new, ${updated} updated`)
+      setTimeout(() => rf.fitView({ duration: 300 }), 50)
+    } catch (e) {
+      setNote(String(e))
+    }
+    setTimeout(() => setNote(""), 4000)
+  }, [mergeScan, rf])
 
   const styledEdges = useMemo<RedEdge[]>(
     () =>
@@ -43,7 +63,7 @@ function Flow() {
           const color = d.color || (tunnel ? "#d29922" : d.kind === "pivot" ? "#e23b3b" : "#55606e")
           const dash = d.style === "dashed" ? "6 4" : d.style === "dotted" ? "2 3" : tunnel ? "5 4" : undefined
           const badge = tunnel
-            ? [d.tool, d.list && `→ ${d.listen}`].filter(Boolean).join(" ")
+            ? [d.tool, d.listen && `→ ${d.listen}`].filter(Boolean).join(" ")
             : d.label
           return {
             ...e,
@@ -110,6 +130,10 @@ function Flow() {
             </button>
           ))}
           <span className="spacer" />
+          {note && <span className="pill ok">{note}</span>}
+          <button className="icon-btn" onClick={importScan}>
+            <FileInput size={14} /> Import scan
+          </button>
           <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
             <Cable size={14} /> {showTunnels ? "Hide tunnels" : "Show tunnels"}
           </button>

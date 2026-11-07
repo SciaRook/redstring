@@ -1,6 +1,6 @@
 import { create } from "zustand"
-import { api } from "../lib/api"
-import { HostData, HostNode, RedEdge } from "../features/canvas/types"
+import { api, ScanHost } from "../lib/api"
+import { HostData, HostNode, RedEdge, HostType, Port } from "../features/canvas/types"
 import type { Context, NodeVars, Role } from "../lib/template"
 
 interface Snapshot {
@@ -28,7 +28,15 @@ interface CanvasStore {
   selectEdge: (id: string | null) => void
   undo: () => void
   redo: () => void
+  mergeScan: (hosts: ScanHost[]) => { added: number; updated: number }
   persist: () => void
+}
+
+function hostTypeFor(os: string, ports: Port[]): HostType {
+  if (ports.some((p) => p.port === "88" || p.service.includes("kerberos")) && os === "windows") return "dc"
+  if (os === "windows") return "windows"
+  if (os === "linux") return "linux"
+  return "generic"
 }
 
 let saveTimer: number | undefined
@@ -120,6 +128,56 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     if (!next) return
     set({ past: [...past, { nodes, edges }], future: future.slice(1), nodes: next.nodes, edges: next.edges })
     get().persist()
+  },
+
+  mergeScan: (hosts) => {
+    get().commit()
+    const nodes = [...get().nodes]
+    let added = 0
+    let updated = 0
+    let col = 0
+    for (const h of hosts) {
+      const ports: Port[] = h.ports.map((p) => ({ port: p.port, service: p.version ? `${p.service} ${p.version}`.trim() : p.service }))
+      const idx = nodes.findIndex((n) => n.data.ip === h.ip)
+      if (idx >= 0) {
+        const existing = nodes[idx].data
+        const byPort = new Map<string, Port>()
+        for (const p of existing.ports ?? []) byPort.set(p.port, p)
+        for (const p of ports) byPort.set(p.port, p)
+        nodes[idx] = {
+          ...nodes[idx],
+          data: {
+            ...existing,
+            os: existing.os || h.os,
+            hostname: existing.hostname || h.hostname,
+            ports: [...byPort.values()].sort((a, b) => Number(a.port) - Number(b.port)),
+            status: existing.status === "unscanned" || !existing.status ? "enumerated" : existing.status,
+          },
+        }
+        updated++
+      } else {
+        const type = hostTypeFor(h.os, ports)
+        nodes.push({
+          id: `s${Date.now().toString(36)}${col}`,
+          type: "host",
+          position: { x: 120 + (col % 4) * 220, y: 120 + Math.floor(col / 4) * 150 },
+          data: {
+            label: h.hostname || h.ip,
+            type,
+            ip: h.ip,
+            hostname: h.hostname,
+            os: h.os,
+            ports,
+            status: "enumerated",
+          },
+        })
+        added++
+        col++
+      }
+    }
+    set({ nodes })
+    get().persist()
+    return { added, updated } 
   },
 
   persist: () => {

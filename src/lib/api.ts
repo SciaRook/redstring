@@ -85,6 +85,20 @@ export interface RuleSet {
   errors: string[]
 }
 
+export interface ScanPort {
+  port: string
+  proto: string
+  service: string
+  version: string
+}
+
+export interface ScanHost {
+  ip: string
+  hostname: string
+  os: string
+  ports: ScanPort[]
+}
+
 export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
@@ -120,4 +134,5 @@ export const api = {
       pdfName,
     }),
   environment: () => invoke<{ pandoc: boolean; vaultExists: boolean; casesExists: boolean }>("environment"),
+  importScan: (path: string) => invoke<ScanHost[]>("import_scan", { path }),
 }
