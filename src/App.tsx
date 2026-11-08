@@ -11,6 +11,7 @@ import CommandGenerator from "./features/commands/CommandGenerator"
 import PayloadGenerator from "./features/payloads/PayloadGenerator"
 import IntelView from "./features/intel/IntelView"
 import { useIntel } from "./store/intel"
+import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
 import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound } from "lucide-react"
@@ -39,6 +40,7 @@ export default function App() {
     if (app.current) {
       void canvas.load(app.current.meta.name)
       void useIntel.getState().load(app.current.meta.name)
+      void useActivity.getState().load(app.current.meta.name)
     }
   }, [app.current?.meta.name])
 

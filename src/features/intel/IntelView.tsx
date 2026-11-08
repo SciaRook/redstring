@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { useIntel } from "../../store/intel"
+import { useActivity } from "../../store/activity"
 import { useCanvas } from "../../store/canvas"
 import {
   Credential,
@@ -223,8 +224,57 @@ function FindingsTable() {
   )
 }
 
+function ActivityLog() {
+  const { entries, add, remove } = useActivity()
+  const [text, setText] = useState("")
+  const [kind, setKind] = useState("note")
+  const submit = () => {
+    add(text, kind)
+    setText("")
+  }
+  return (
+    <div className="panel" style={{ flex: 1 }}>
+      <strong>Activity log</strong>
+      <div className="row" style={{ margin: "10px 0" }}>
+        <select style={{ flex: "none", width: 110 }} value={kind} onChange={(e) => setKind(e.target.value)}>
+          {["note", "command", "cred", "flag", "exploit"].map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+        <input
+          style={{ flex: 1 }}
+          placeholder="Log a step, then Enter"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submit()}
+        />
+        <button className="primary" style={{ flex: "none" }} onClick={submit}>
+          Add
+        </button>
+      </div>
+      {entries.length === 0 && <div className="hint">Nothing logged yet.</div>}
+      {entries.map((e) => (
+        <div key={e.ts} className="row" style={{ alignItems: "baseline", padding: "3px 0", borderTop: "1px solid var(--bg-2)" }}>
+          <span className="mono hint" style={{ flex: "none", width: 140 }}>
+            {e.ts.replace("T", " ").slice(5, 19)}
+          </span>
+          <span className="tag" style={{ flex: "none" }}>
+            {e.kind}
+          </span>
+          <span style={{ flex: 1 }}>{e.text}</span>
+          <button className="icon-btn" style={{ flex: "none" }} onClick={() => remove(e.ts)}>
+            <Trash2 size={12} />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function IntelView() {
-  const [tab, setTab] = useState<"creds" | "findings">("creds")
+  const [tab, setTab] = useState<"creds" | "findings" | "activity">("creds")
   return (
     <div className="commands-view">
       <div className="cat-list">
@@ -234,8 +284,11 @@ export default function IntelView() {
         <div className={`cat ${tab === "findings" ? "on" : ""}`} onClick={() => setTab("findings")}>
           Findings
         </div>
+        <div className={`cat ${tab === "activity" ? "on" : ""}`} onClick={() => setTab("activity")}>
+          Activity log
+        </div>
       </div>
-      {tab === "creds" ? <CredVault /> : <FindingsTable />}
+      {tab === "creds" ? <CredVault /> : tab === "findings" ? <FindingsTable /> : <ActivityLog />}
     </div>
   )
 }

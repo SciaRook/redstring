@@ -1,0 +1,50 @@
+import { create } from "zustand"
+import { api } from "../lib/api"
+
+export interface LogEntry {
+  ts: string
+  kind: string
+  text: string
+}
+
+interface ActivityStore {
+  caseName: string
+  entries: LogEntry[]
+  load: (caseName: string) => Promise<void>
+  add: (text: string, kind?: string) => void
+  remove: (ts: string) => void
+}
+
+export const useActivity = create<ActivityStore>((set, get) => ({
+  caseName: "",
+  entries: [],
+
+  load: async (caseName) => {
+    const entries = await api.readCaseDoc<LogEntry[]>(caseName, "activity.json")
+    set({ caseName, entries: entries ?? [] })
+  },
+
+  add: (text, kind = "note") => {
+    const t = text.trim()
+    if (!t) return
+    const entries = [{ ts: new Date().toISOString(), kind, text: t }, ...get().entries]
+    set({ entries })
+    const { caseName } = get()
+    if (caseName) void api.writeCaseDoc(caseName, "activity.json", entries)
+  },
+
+  remove: (ts) => {
+    const entries = get().entries.filter((e) => e.ts !== ts)
+    set({ entries })
+    const { caseName } = get()
+    if (caseName) void api.writeCaseDoc(caseName, "activity.json", entries)
+  },
+}))
+
+export function activityMarkdown(entries: LogEntry[]): string {
+  if (entries.length === 0) return "_No activity recorded._"
+  const rows = [...entries]
+    .reverse()
+    .map((e) => `| ${e.ts.replace("T", " ").slice(0, 19)} | ${e.kind} | ${e.text.replace(/\|/g, "\\|")} |`)
+  return ["| Time (UTC) | Type | Entry |", "|---|---|---|", ...rows].join("\n")
+}
