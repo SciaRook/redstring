@@ -10,13 +10,15 @@ import CommandPalette from "./features/search/CommandPalette"
 import CommandGenerator from "./features/commands/CommandGenerator"
 import PayloadGenerator from "./features/payloads/PayloadGenerator"
 import IntelView from "./features/intel/IntelView"
+import Dashboard from "./features/dashboard/Dashboard"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound } from "lucide-react"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard } from "lucide-react"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
+  { id: "dashboard", title: "Dashboard", icon: LayoutDashboard },
   { id: "canvas", title: "Canvas", icon: Network },
   { id: "commands", title: "Commands", icon: TermIcon },
   { id: "payloads", title: "Payloads", icon: Skull },
@@ -97,6 +99,7 @@ export default function App() {
     const tab = app.tabs.find((t) => t.id === app.activeTab)
     if (!tab) return <div className="center">No tab open</div>
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
+    if (tab.kind === "dashboard") return <Dashboard />
     if (tab.kind === "canvas") return <NetworkCanvas />
     if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
     if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
