@@ -3,8 +3,11 @@ import { open } from "@tauri-apps/plugin-dialog"
 import { openPath } from "@tauri-apps/plugin-opener";
 import { api } from "../../lib/api";
 import { useApp, resolveImage, resolveNote } from "../../store/app";
+import { useCanvas } from "../../store/canvas";
+import { useIntel } from "../../store/intel";
+import { useActivity, activityMarkdown } from "../../store/activity";
 import { renderMarkdown } from "../../lib/markdown";
-import { frontMatter } from "./assemble";
+import { hostTable, findingsTable, credsAppendix, numberFigures, frontMatter } from "./assemble";
 
 interface Section {
   id: string,
@@ -48,6 +51,9 @@ const BOILER = (author: string, id: string, date: string): Section[] => [
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
   const { current, settings, nameIndex, env } = useApp()
+  const { nodes } = useCanvas()
+  const { creds, findings } = useIntel()
+  const { entries } = useActivity()
   const [sections, setSections] = useState<Section[]>([])
   const [active, setActive] = useState("")
   const [outDir, setOutDir] = useState("")
@@ -66,16 +72,26 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
         return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
       })
     ).then((targetSections) => {
-      const cleanup: Section = {
-        id: "cleanup",
-        title: "House Cleaning",
-        on: true,
-        body: "All uploaded tools and artifacts were removed from the targets after testing."
-      }
-      setSections([...boiler, ...targetSections, cleanup])
+      const auto: Section[] = [
+        { id: "auto-hosts", title: "Host Summary", on: true, body: "{{hosts}}" },
+        { id: "auto-findings", title: "Findings Summary", on: true, body: "{{findings}}" },
+      ]
+      const appendix: Section[] = [
+        { id: "auto-creds", title: "Appendix: Credentials", on: true, body: "{{creds}}" },
+        { id: "auto-activity", title: "Appendix: Activity Log", on: false, body: "{{activity}}" },
+        { id: "cleanup", title: "House Cleaning", on: true, body: "All uploaded tools and artifacts were removed from the targets after testing." },
+      ]
+      setSections([...boiler.slice(0, 4), ...auto, ...boiler.slice(4), ...targetSections, ...appendix])
       setActive(boiler[0].id)
     })
   }, [current?.meta.name, settings?.oscpId])
+
+  const expand = (body: string) =>
+    body
+      .replace("{{hosts}}", hostTable(nodes))
+      .replace("{{findings}}", findingsTable(findings))
+      .replace("{{creds}}", credsAppendix(creds))
+      .replace("{{activity}}", activityMarkdown(entries))
 
   const markdown = useMemo(() => {
     if (!current || !settings) return ""
@@ -83,10 +99,10 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     const fm = frontMatter(`${settings.oscpId} Exam Report`, settings.author || settings.oscpId, date)
     const body = sections
       .filter((s) => s.on)
-      .map((s) => `## ${s.title}\n\n${s.body}\n`)
+      .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
       .join("\n")
-    return fm + body
-  }, [sections, current, settings])
+    return fm + numberFigures(body)
+  }, [sections, current, settings, nodes, creds, findings, entries])
 
   const preview = useMemo(() => {
     if (!settings || !current) return ""
