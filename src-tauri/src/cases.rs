@@ -122,7 +122,7 @@ pub fn create(
     )
     .map_err(|e| e.to_string())?;
   }
-  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]]"#).map_err(|e| e.to_string())?;
+  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]}"#).map_err(|e| e.to_string())?;
   Ok(meta)
 }
 
@@ -225,5 +225,16 @@ mod tests {
     assert_eq!(list(&cases).len(), 0);
     assert!(delete(&cases, "Gone").is_err());
     assert!(delete(&cases, "../x").is_err());
+  }
+
+  #[test]
+  fn create_seeds_valid_canvas() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cases = tmp.path().join("Cases");
+    create(&cases, "Fresh", "lab", "", &[]).unwrap();
+    let raw = fs::read_to_string(cases.join("Fresh").join("canvas.json")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert!(v["nodes"].as_array().unwrap().is_empty());
+    assert!(v["edges"].as_array().unwrap().is_empty());
   }
 }
