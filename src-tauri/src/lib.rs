@@ -1,3 +1,4 @@
+mod archive;
 mod cases;
 mod export;
 mod files;
@@ -222,6 +223,26 @@ fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, String> {
   scan::parse_file(std::path::Path::new(&path))
 }
 
+#[tauri::command]
+fn snapshot_case(state: State<AppState>, case: String) -> Result<archive::Snapshot, String> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+  archive::snapshot(&dir)
+}
+
+#[tauri::command]
+fn list_snapshots(state: State<AppState>, case: String) -> Result<Vec<archive::Snapshot>, String> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+  Ok(archive::list(&dir))
+}
+
+#[tauri::command]
+fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result<String, String> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+  let dest = std::path::Path::new(&dest_dir).join(format!("{case}.zip"));
+  archive::zip_dir(&dir, &dest)?;
+  Ok(dest.to_string_lossy().into_owned())
+}
+
 fn start_watcher(app: tauri::AppHandle) {
   use notify::{RecursiveMode, Watcher};
   let s = {
@@ -288,7 +309,7 @@ pub fn run() {
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
       sync_index, search, note_code_blocks, load_rules, service_map, export_report,
-      environment, import_scan
+      environment, import_scan, snapshot_case, list_snapshots, export_case
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

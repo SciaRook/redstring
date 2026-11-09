@@ -99,6 +99,13 @@ export interface ScanHost {
   ports: ScanPort[]
 }
 
+export interface Snapshot {
+  name: string
+  path: string
+  size: number
+  modified: number
+}
+
 export interface ServiceEntry {
   port: string
   service: string
@@ -144,4 +151,7 @@ export const api = {
     }),
   environment: () => invoke<{ pandoc: boolean; vaultExists: boolean; casesExists: boolean }>("environment"),
   importScan: (path: string) => invoke<ScanHost[]>("import_scan", { path }),
+  snapshotCase: (caseName: string) => invoke<Snapshot>("snapshot_case", { case: caseName }),
+  listSnapshots: (caseName: string) => invoke<Snapshot[]>("list_snapshots", { case: caseName }),
+  exportCase: (caseName: string, destDir: string) => invoke<string>("export_case", { case: caseName, destDir }),
 }

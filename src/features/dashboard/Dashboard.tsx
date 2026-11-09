@@ -4,7 +4,8 @@ import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
 import { STATUS_COLOR, Status } from "../canvas/types"
-import { Flag, Camera, ShieldCheck } from "lucide-react"
+import { open } from "@tauri-apps/plugin-dialog"
+import { Flag, Camera, ShieldCheck, Archive, FolderOutput } from "lucide-react"
 
 interface MachineObj {
   points: number
@@ -38,6 +39,40 @@ export default function Dashboard() {
   const { findings } = useIntel()
   const [obj, setObj] = useState<Objectives>(DEFAULT)
   const [loaded, setLoaded] = useState(false)
+  const [snapCount, setSnapCount] = useState(0)
+  const [msg, setMsg] = useState("")
+
+  useEffect(() => {
+    if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
+  }, [current?.meta.name])
+
+  const flash = (m: string) => {
+    setMsg(m)
+    setTimeout(() => setMsg(""), 4000)
+  }
+
+  const doSnapshot = async () => {
+    if (!current) return
+    try {
+      const s = await api.snapshotCase(current.meta.name)
+      setSnapCount((c) => c + 1)
+      flash(`Snapshot saved: ${s.name}`)
+    } catch (e) {
+      flash(String(e))
+    }
+  }
+
+  const doExport = async () => {
+    if (!current) return
+    const dest = await open({ directory: true })
+    if (typeof dest !== "string") return
+    try {
+      const path = await api.exportCase(current.meta.name, dest)
+      flash(`Exported to ${path}`)
+    } catch (e) {
+      flash(String(e))
+    }
+  }
 
   useEffect(() => {
     if (!current) return
@@ -74,6 +109,13 @@ export default function Dashboard() {
         <h2 style={{ margin: 0, flex: "none" }}>{current.meta.name}</h2>
         <span className="pill">{current.meta.kind}</span>
         <span className="spacer" />
+        {msg && <span className="pill ok">{msg}</span>}
+        <button className="icon-btn" style={{ flex: "none" }} onClick={doSnapshot}>
+          <Archive size={13} /> Snapshot{snapCount > 0 ? ` (${snapCount})` : ""}
+        </button>
+        <button className="icon-btn" style={{ flex: "none" }} onClick={doExport}>
+          <FolderOutput size={13} /> Export
+        </button>
         <label className="hint">Target</label>
         <input
           type="number"
