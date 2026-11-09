@@ -16,7 +16,8 @@ import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard } from "lucide-react"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2 } from "lucide-react"
+import { ask } from "@tauri-apps/plugin-dialog"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
   { id: "dashboard", title: "Dashboard", icon: LayoutDashboard },
@@ -80,6 +81,20 @@ export default function App() {
     }
   }
 
+  const deleteCase = async (name: string) => {
+    const ok = await ask(`Delete case "${name}"? This permanently removes its notes, canvas, credentials and findings from disk.`, {
+      title: "Delete case",
+      kind: "warning",
+    })
+    if (!ok) return
+    try {
+      await app.deleteCase(name)
+      showToast(`Deleted ${name}`)
+    } catch (e) {
+      showToast(String(e))
+    }
+  }
+
   const openFixed = (id: string, title: string) => {
     if (!app.current) return
     app.openTab({ id, kind: id as TabKind, title })
@@ -133,13 +148,27 @@ export default function App() {
             <div
               key={c.name}
               className={`case-item ${app.current?.meta.name === c.name && !showSettings ? "active" : ""}`}
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
               onClick={() => {
                 setShowSettings(false)
                 void app.openCase(c.name)
               }}
             >
-              <span>{c.name}</span>
-              <span className="kind">{c.kind}</span>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 }}>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span>
+                <span className="kind">{c.kind}</span>
+              </div>
+              <button
+                className="icon-btn"
+                title="Delete case"
+                style={{ flex: "none" }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  void deleteCase(c.name)
+                }}
+              >
+                <Trash2 size={13} />
+              </button>
             </div>
           ))}
           {app.cases.length === 0 && <div className="hint" style={{ padding: 10 }}>No cases yet.</div>}

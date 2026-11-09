@@ -126,6 +126,14 @@ pub fn create(
   Ok(meta)
 }
 
+pub fn delete(cases_root: &Path, name: &str) -> Result<(), String> {
+  let dir = case_dir(cases_root, name)?;
+  if !dir.is_dir() {
+    return Err(format!("case not found: {name}"));
+  }
+  fs::remove_dir_all(&dir).map_err(|e| e.to_string())
+}
+
 pub fn load(vault: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
   let dir = case_dir(cases_root, name)?;
   let meta = read_meta(&dir)?;
