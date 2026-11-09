@@ -214,4 +214,16 @@ mod tests {
     assert_eq!(s["activeTab"], "canvas");
     assert_eq!(list(&cases).len(), 1);
   }
+
+  #[test]
+  fn delete_removes_case() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cases = tmp.path().join("Cases");
+    create(&cases, "Gone", "lab", "", &[]).unwrap();
+    assert_eq!(list(&cases).len(), 1);
+    delete(&cases, "Gone").unwrap();
+    assert_eq!(list(&cases).len(), 0);
+    assert!(delete(&cases, "Gone").is_err());
+    assert!(delete(&cases, "../x").is_err());
+  }
 }
