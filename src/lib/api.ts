@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core"
 export interface Settings {
   vaultRoot: string
   casesDir: string
+  dataDir: string
   attachmentsDir: string
   indexRoots: string[]
   userRulesDir: string

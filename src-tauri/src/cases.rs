@@ -134,17 +134,17 @@ pub fn delete(cases_root: &Path, name: &str) -> Result<(), String> {
   fs::remove_dir_all(&dir).map_err(|e| e.to_string())
 }
 
-pub fn load(vault: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
+pub fn load(base: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
   let dir = case_dir(cases_root, name)?;
   let meta = read_meta(&dir)?;
   Ok(CaseData {
     meta,
-    dir: to_rel(vault, &dir),
-    notes: list_notes(vault, &dir.join("notes")),
+    dir: to_rel(base, &dir),
+    notes: list_notes(base, &dir.join("notes")),
   })
 }
 
-pub fn list_notes(vault: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
+pub fn list_notes(base: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
   let mut notes: Vec<NoteEntry> = walkdir::WalkDir::new(notes_dir)
     .into_iter()
     .flatten()
@@ -152,7 +152,7 @@ pub fn list_notes(vault: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
     .filter(|e| e.path().extension().is_some_and(|x| x == "md"))
     .map(|e| NoteEntry {
       name: to_rel(notes_dir, e.path()).trim_end_matches(".md").to_string(),
-      path: to_rel(vault, e.path()),
+      path: to_rel(base, e.path()),
     })
     .collect();
   notes.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));

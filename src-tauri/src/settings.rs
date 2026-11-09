@@ -7,6 +7,7 @@ use std::path::{Component, Path, PathBuf};
 pub struct Settings {
   pub vault_root: String,
   pub cases_dir: String,
+  pub data_dir: String,
   pub attachments_dir: String,
   pub index_roots: Vec<String>,
   pub user_rules_dir: String,
@@ -27,6 +28,7 @@ impl Default for Settings {
     Self {
       vault_root: vault.to_string_lossy().into_owned(),
       cases_dir: "Cases".into(),
+      data_dir: String::new(),
       attachments_dir: "Images".into(),
       index_roots: vec![],
       user_rules_dir: "RedString/rules".into(),
@@ -67,8 +69,28 @@ impl Settings {
     PathBuf::from(&self.vault_root)
   }
 
+  pub fn data_root(&self) -> PathBuf {
+    if self.data_dir.trim().is_empty() {
+      self.vault().join(&self.cases_dir)
+    } else {
+      PathBuf::from(&self.data_dir)
+    }
+  }
+
+  pub fn storage_base(&self) -> PathBuf {
+    if self.data_dir.trim().is_empty() {
+      self.vault()
+    } else {
+      self.data_root()
+    }
+  }
+
   pub fn cases_path(&self) -> PathBuf {
-    self.vault().join(&self.cases_dir)
+    self.data_root()
+  }
+
+  pub fn resolve(&self, rel: &str) -> Result<PathBuf, String> {
+    safe_join(&&self.storage_base(), rel)
   }
 
   #[allow(dead_code)]
@@ -78,10 +100,6 @@ impl Settings {
 
   pub fn user_rules_path(&self) -> PathBuf {
     self.vault().join(&self.user_rules_dir)
-  }
-
-  pub fn resolve(&self, rel: &str) -> Result<PathBuf, String> {
-    safe_join(&self.vault(), rel)
   }
 }
 

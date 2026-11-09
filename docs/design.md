@@ -84,6 +84,10 @@ Frontend, `src/`:
 - `lib/` - `template.ts` (variable engine), `api.ts` (command bindings), `markdown.ts`
 - `features/` - one folder per area: canvas, cases, commands, editor, search, report, settings, and later payloads, intel, dashboard
 
+## Storage roots
+
+Cases live under a data root. By default the data root is `<vaultRoot>/<casesDir>`, and case note paths are relative to the vault, so an Obsidian vault and RedString share one tree. Setting `dataDir` moves the data root to a standalone folder independent of any vault, and case paths are then relative to that root. The vault remains an optional overlay used for cross-note wikilinks, the global search, and image resolution. These will move to a dedicated vault plugin later.
+
 ## Rule engine
 
 Command rules are YAML. Bundled packs compile into the binary from `rules/*.yaml`. User-defined rules go into `<root>/RedString/rules/` and override a bundled rule by `id`.

@@ -62,7 +62,7 @@ fn create_case(
 #[tauri::command]
 fn load_case(state: State<AppState>, name: String) -> Result<CaseData, String> {
   let s = cur(&state);
-  cases::load(&s.vault(), &s.cases_path(), &name)
+  cases::load(&s.storage_base(), &s.cases_path(), &name)
 }
 
 #[tauri::command]
@@ -74,7 +74,7 @@ fn delete_case(state: State<AppState>, name: String) -> Result<(), String> {
 fn add_note(state: State<AppState>, case: String, title: String, template: bool) -> Result<String, String> {
   let s = cur(&state);
   let p = cases::add_note(&s.cases_path(), &case, &title, template)?;
-  Ok(settings::to_rel(&s.vault(), &p))
+  Ok(settings::to_rel(&s.storage_base(), &p))
 }
 
 #[tauri::command]

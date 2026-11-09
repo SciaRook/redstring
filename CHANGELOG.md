@@ -12,4 +12,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Package metadata: description, license, repository and homepage fields.
 - Proper product name "RedString".
 Delete a case from the sidebartr.
-- 
+- Optional data directory to store casses independently of an obsidian vault

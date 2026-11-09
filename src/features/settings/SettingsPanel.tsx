@@ -119,6 +119,10 @@ export default function SettingsPanel() {
         <span className={`pill ${env?.pandoc ? "ok": "warn"}`}>pandoc {env?.pandoc ? "found" : "missing"}</span>
       </div>
       <Row label="Vault root" value={draft.vaultRoot} onChange={(v) => up({ vaultRoot: v })} pick={() => pickDir("vaultRoot")} />
+      <Row label="Data directory (optional)" value={draft.dataDir} onChange={(v) => up({ dataDir: v })} pick={() => pickDir("dataDir")} />
+      <div className="hint">
+        Where cases are stored. Empty keeps them inside the vault (current behaviour). Set a path to store cases independently of any Obsidian vault. Global search and in-note image previews for out-of-vault cases will be implemented with the vault plugin.
+      </div>
       <div className="row">
         <Row label="Cases dir (in vault)" value={draft.casesDir} onChange={(v) => up({ casesDir: v })} />
         <Row label="Attachments dir" value={draft.attachmentsDir} onChange={(v) => up({ attachmentsDir: v })} />
