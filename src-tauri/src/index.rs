@@ -175,6 +175,49 @@ impl Index {
     Ok(())
   }
 
+  pub fn clear_reference(&mut self, id: &str) -> Result<(), String> {
+    self.conn
+      .execute("DELETE FROM sections WHERE path LIKE ?1", [format!("@ref/{id}/%")])
+      .map_err(|e| e.to_string())?;
+    Ok(())
+  }
+
+  pub fn index_reference(&mut self, ref_root: &std::path::Path, id: &str) -> Result<usize, String> {
+    self.clear_reference(id)?;
+    let dir = ref_root.join(id);
+    let tx = self.conn.transaction().map_err(|e| e.to_string())?;
+    let mut count = 0;
+    for e in walkdir::WalkDir::new(&dir)
+      .into_iter()
+      .filter_entry(|e| e.depth() == 0 || !e.file_name().to_string_lossy().starts_with('.'))
+      .flatten()
+    {
+      if !e.file_type().is_file() {
+        continue;
+      }
+      let ext = e.path().extension().and_then(|x| x.to_str()).unwrap_or("");
+      if ext != "md" && ext != "markdown" {
+        continue;
+      }
+      let Ok(content) = fs::read_to_string(e.path()) else {
+        continue;
+      };
+      let rel = to_rel(&dir, e.path());
+      let path = format!("@ref/{id}/{rel}");
+      let title = e.path().file_stem().unwrap_or_default().to_string_lossy().into_owned();
+      for s in chunk(&content) {
+        tx.execute(
+          "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, 'reference', ?6)",
+          params![path, title, s.heading, s.body, s.code, s.line as i64],
+        )
+        .map_err(|e| e.to_string())?;
+      }
+      count += 1;
+    }
+    tx.commit().map_err(|e| e.to_string())?;
+    Ok(count)
+  }
+
   pub fn sync(&mut self, vault: &Path, roots: &[String], cases_dir: &str) -> Result<SyncStats, String> {
     let roots: Vec<PathBuf> = if roots.is_empty() {
       vec![vault.to_path_buf()]

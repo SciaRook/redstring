@@ -3,6 +3,7 @@ mod cases;
 mod export;
 mod files;
 mod index;
+mod refs;
 mod rules;
 mod scan;
 mod settings;
@@ -243,6 +244,34 @@ fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result
   Ok(dest.to_string_lossy().into_owned())
 }
 
+#[tauri::command]
+fn reference_sources() -> Vec<refs::SourceStatus> {
+  refs::status()
+}
+
+#[tauri::command]
+fn sync_reference(state: State<AppState>, id: String) -> Result<usize, String> {
+  let count = refs::sync(&id)?;
+  state.index.lock().unwrap().index_reference(&refs::reference_root(), &id)?;
+  Ok(count)
+}
+
+#[tauri::command]
+fn remove_reference(state: State<AppState>, id: String) -> Result<(), String> {
+  refs::remove(&id)?;
+  state.index.lock().unwrap().clear_reference(&id)
+}
+
+#[tauri::command]
+fn read_reference(path: String) -> Result<String, String> {
+  let rel = path.strip_prefix("@ref/").ok_or("not a reference path")?;
+  if rel.contains("..") {
+    return Err("invalid reference path".into());
+  }
+  let full = refs::reference_root().join(rel);
+  std::fs::read_to_string(full).map_err(|e| e.to_string())
+}
+
 fn start_watcher(app: tauri::AppHandle) {
   use notify::{RecursiveMode, Watcher};
   let s = {
@@ -298,8 +327,15 @@ pub fn run() {
       let handle = app.handle().clone();
       let st: State<AppState> = handle.state();
       let s = cur(&st);
-      if s.vault().is_dir() {
+      let vault_ok = s.vault().is_dir();
+      if vault_ok {
         let _ = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir);
+      }
+      let ref_root = refs::reference_root();
+      for src in refs::status().into_iter().filter(|s| s.synced) {
+        let _ = st.index.lock().unwrap().index_reference(&ref_root, &src.id);
+      }
+      if vault_ok {
         start_watcher(handle);
       }
       Ok(())
@@ -309,7 +345,8 @@ pub fn run() {
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
       sync_index, search, note_code_blocks, load_rules, service_map, export_report,
-      environment, import_scan, snapshot_case, list_snapshots, export_case
+      environment, import_scan, snapshot_case, list_snapshots, export_case,
+      reference_sources, sync_reference, remove_reference, read_reference
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

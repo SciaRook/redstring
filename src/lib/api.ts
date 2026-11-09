@@ -114,6 +114,15 @@ export interface ServiceEntry {
   checklist: string[]
 }
 
+export interface ReferenceSource {
+  id: string
+  name: string
+  url: string
+  license: string
+  synced: boolean
+  files: number
+}
+
 export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
@@ -154,4 +163,8 @@ export const api = {
   snapshotCase: (caseName: string) => invoke<Snapshot>("snapshot_case", { case: caseName }),
   listSnapshots: (caseName: string) => invoke<Snapshot[]>("list_snapshots", { case: caseName }),
   exportCase: (caseName: string, destDir: string) => invoke<string>("export_case", { case: caseName, destDir }),
+  referenceSources: () => invoke<ReferenceSource[]>("reference_sources"),
+  syncReference: (id: string) => invoke<number>("sync_reference", { id }),
+  removeReference: (id: string) => invoke<void>("remove_reference", { id }),
+  readReference: (path: string) => invoke<string>("read_reference", { path }),
 }
