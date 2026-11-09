@@ -1,9 +1,11 @@
 [package]
 name = "redstring"
 version = "0.1.0"
-description = "A Tauri App"
+description = "Local-first offline workbench for security engagement notes, network mapping, command generation and reporting."
 authors = ["TheOriginalBob0705"]
 edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/TheOriginalBob0705/redstring"
 
 # See more keys and their definitionss at https://docs.rust-lang.org/cargo/reference/manifest.html
 

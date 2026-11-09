@@ -2,6 +2,16 @@
   "name": "redstring",
   "private": true,
   "version": "0.1.0",
+  "description": "Local-first offline workbench for security engagement notes, network mapping, command generation and reporting.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheOriginalBob0705/redstring.git"
+  },
+  "homepage": "https://github.com/TheOriginalBob0705/redstring/#readme",
+  "bugs": {
+    "url": "https://github.com/TheOriginalBob0705/redstring/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
