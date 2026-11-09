@@ -92,3 +92,33 @@ pub fn list(case_dir: &Path) -> Vec<Snapshot> {
   out.sort_by(|a, b| b.name.cmp(&a.name));
   out
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn snapshot_roundtrip() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = tmp.path().join("case");
+    fs::create_dir_all(case.join("notes")).unwrap();
+    fs::write(case.join("case.json"), "{}").unwrap();
+    fs::write(case.join("notes/a.md"), "# a").unwrap();
+
+    let snap = snapshot(&case).unwrap();
+    assert!(snap.name.ends_with(".zip"));
+    assert!(Path::new(&snap.path).is_file());
+    assert_eq!(list(&case).len(), 1);
+
+    let f = File::open(&snap.path).unwrap();
+    let mut zip = zip::ZipArchive::new(f).unwrap();
+    let mut names: Vec<String> = vec![];
+    for i in 0..zip.len() {
+      let f = zip.by_index(i).unwrap();
+      names.push(f.name().unwrap_or_default().to_string());
+    }
+    assert!(names.iter().any(|n| n == "case.json"));
+    assert!(names.iter().any(|n| n == "notes/a.md"));
+    assert!(!names.iter().any(|n| n.contains(".snapshots")));
+  }
+}
