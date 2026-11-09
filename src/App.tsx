@@ -11,6 +11,7 @@ import CommandGenerator from "./features/commands/CommandGenerator"
 import PayloadGenerator from "./features/payloads/PayloadGenerator"
 import IntelView from "./features/intel/IntelView"
 import Dashboard from "./features/dashboard/Dashboard"
+import ReferenceViewer from "./features/search/ReferenceViewer"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
@@ -99,6 +100,7 @@ export default function App() {
     const tab = app.tabs.find((t) => t.id === app.activeTab)
     if (!tab) return <div className="center">No tab open</div>
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
+    if (tab.kind === "reference" && tab.path) return <ReferenceViewer key={tab.path} path={tab.path} />
     if (tab.kind === "dashboard") return <Dashboard />
     if (tab.kind === "canvas") return <NetworkCanvas />
     if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />

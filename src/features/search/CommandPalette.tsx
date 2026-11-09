@@ -3,7 +3,7 @@ import { openUrl } from "@tauri-apps/plugin-opener"
 import { api, Hit } from "../../lib/api";
 import { useApp } from "../../store/app";
 
-const FILTERS = ["all", "note", "case", "code"] as const
+const FILTERS = ["all", "note", "case", "code", "reference"] as const
 
 function highlight(snippet: string) {
   const parts = snippet.split(/[\u0002\u0003]/)
@@ -46,8 +46,12 @@ export default function CommandPalette() {
 
   const open = useCallback(
     (hit: Hit) => {
-      openTab({ id: hit.path, kind: "note", title: hit.title, path: hit.path })
-      useApp.getState().setCursor(hit.path, hit.line)
+      if (hit.path.startsWith("@ref/")) {
+        openTab({ id: hit.path, kind: "reference", title: hit.title, path: hit.path })
+      } else {
+        openTab({ id: hit.path, kind: "note", title: hit.title, path: hit.path })
+        useApp.getState().setCursor(hit.path, hit.line)
+      }
       setPalette(false)
     },
     [openTab, setPalette]
@@ -55,7 +59,7 @@ export default function CommandPalette() {
 
   const openInObsidian = useCallback(
     (hit: Hit) => {
-      if (!settings) return
+      if (!settings || hit.path.startsWith("@ref/")) return
       const vault = settings.vaultRoot.split(/[\\/]/).pop() ?? ""
       const file = encodeURIComponent(hit.path)
       void openUrl(`obsidian://open?vault=${encodeURIComponent(vault)}&file=${file}`)
