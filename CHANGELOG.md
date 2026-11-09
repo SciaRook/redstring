@@ -7,14 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-09
+
 ### Added
 - Apache 2.0 license.
-- Package metadata: description, license, repository and homepage fields.
-- Proper product name "RedString".
-Delete a case from the sidebartr.
-- Optional data directory to store casses independently of an obsidian vault
+- Package metadata: description, license, repository, homepage and bugs fields.
+- Product name "RedString".
+Delete a case from the sidebar.
+- Optional data directory to store cases independently of an obsidian vault
 
 
 ### Fixed
-- New caes now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
+- New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
+
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/TheOriginalBob0705/redstring/releases/tag/v0.2.0
