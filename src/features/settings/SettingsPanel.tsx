@@ -1,8 +1,74 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { open } from "@tauri-apps/plugin-dialog"
 import { useApp } from "../../store/app"
-import { Settings } from "../../lib/api"
-import { FolderOpen } from "lucide-react"
+import { api, Settings, ReferenceSource } from "../../lib/api"
+import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
+
+function ReferenceManager() {
+  const [sources, setSources] = useState<ReferenceSource[]>([])
+  const [busy, setBusy] = useState("")
+  const [msg, setMsg] = useState("")
+
+  const refresh = () => api.referenceSources().then(setSources)
+  useEffect(() => {
+    void refresh()
+  }, [])
+
+  const sync = async (id: string) => {
+    setBusy(id)
+    setMsg("")
+    try {
+      const n = await api.syncReference(id)
+      setMsg(`${id}: indexed ${n} files`)
+      await refresh()
+    } catch (e) {
+      setMsg(String(e))
+    }
+    setBusy("")
+  }
+
+  const remove = async (id: string) => {
+    setBusy(id)
+    try {
+      await api.removeReference(id)
+      await refresh()
+    } catch (e) {
+      setMsg(String(e))
+    }
+    setBusy("")
+  }
+
+  return (
+    <div style={{ marginTop: 20 }}>
+      <h3>Reference library</h3>
+      <div className="hint" style={{ marginBottom: 10 }}>
+        Clone open source pentest references to your machine and search them offline with Ctrl+K. Content is fetched on
+        demand and never shipped with the app. Each source keeps its own license, shown below. Sync before an exam, while
+        online.
+      </div>
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: 8 }}>{msg}</div>}
+      {sources.map((s) => (
+        <div key={s.id} className="row" style={{ alignItems: "center", padding: "7px 0", borderTop: "1px solid var(--line)" }}>
+          <div style={{ flex: 1 }}>
+            <div>
+              <strong>{s.name}</strong> {s.synced && <span className="pill ok">{s.files} files</span>}
+            </div>
+            <div className="hint mono">{s.url}</div>
+            <div className="hint">{s.license}</div>
+          </div>
+          <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => sync(s.id)}>
+            <RefreshCw size={13} /> {busy === s.id ? "Working" : s.synced ? "Update" : "Sync"}
+          </button>
+          {s.synced && (
+            <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => remove(s.id)}>
+              <Trash2 size={13} />
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function Row({
   label,
@@ -91,6 +157,7 @@ export default function SettingsPanel() {
           Save settings
         </button>
       </div>
+      <ReferenceManager />
     </div>
   )
 }
