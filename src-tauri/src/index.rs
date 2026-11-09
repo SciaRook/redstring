@@ -360,4 +360,24 @@ mod tests {
     assert_eq!(fts_query("ssh -L"), "\"ssh\"* \"L\"*");
     assert_eq!(fts_query("\"); DROP"), "\"DROP\"*");
   }
+
+  #[test]
+  fn reference_indexing() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    fs::create_dir_all(root.join("payloads/sql")).unwrap();
+    fs::create_dir_all(root.join("payloads/.git")).unwrap();
+    fs::write(root.join("payloads/sql/mssql.md"), "# MSSQL\nxp_cmdshell payload\n").unwrap();
+    fs::write(root.join("payloads/.git/config"), "ignored\n").unwrap();
+    let mut idx = Index::memory().unwrap();
+    let n = idx.index_reference(root, "payloads").unwrap();
+    assert_eq!(n, 1);
+    let hits = idx.search("xp_cmdshell", "reference", 10).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].kind, "reference");
+    assert_eq!(hits[0].path, "@ref/payloads/sql/mssql.md");
+    assert!(idx.search("xp_cmdshell", "note", 10).unwrap().is_empty());
+    idx.clear_reference("payloads").unwrap();
+    assert!(idx.search("xp_cmdshell", "reference", 10).unwrap().is_empty());
+  }
 }

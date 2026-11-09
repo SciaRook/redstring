@@ -140,3 +140,19 @@ pub fn remove(id: &str) -> Result<(), String> {
   }
   Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn sources_have_unique_ids_and_status() {
+    let mut ids = std::collections::HashSet::new();
+    for s in SOURCES {
+      assert!(ids.insert(s.id));
+      assert!(!s.url.is_empty() && !s.license.is_empty());
+    }
+    let st = status();
+    assert_eq!(st.len(), SOURCES.len());
+  }
+}
