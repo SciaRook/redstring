@@ -17,3 +17,4 @@ Delete a case from the sidebartr.
 
 ### Fixed
 - New caes now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
+- Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.

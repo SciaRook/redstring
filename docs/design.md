@@ -86,7 +86,7 @@ Frontend, `src/`:
 
 ## Storage roots
 
-Cases live under a data root. By default the data root is `<vaultRoot>/<casesDir>`, and case note paths are relative to the vault, so an Obsidian vault and RedString share one tree. Setting `dataDir` moves the data root to a standalone folder independent of any vault, and case paths are then relative to that root. The vault remains an optional overlay used for cross-note wikilinks, the global search, and image resolution. These will move to a dedicated vault plugin later.
+Cases live under a data root. On a fresh install the data root defaults to the app's own data directory (`<config>/RedString/Cases`). Leaving `dataDir` empty insstead makes the data root `<vaultRoot>/<casesDir>`, with case note paths relative to the vault so an Obsidian vault and RedString share one tree. Either way, case paths are relative to the storage base.
 
 ## Rule engine
 

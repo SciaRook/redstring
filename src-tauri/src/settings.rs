@@ -22,13 +22,11 @@ pub struct Settings {
 
 impl Default for Settings {
   fn default() -> Self {
-    let vault = dirs::document_dir()
-      .map(|d| d.join("CS").join("Training"))
-      .unwrap_or_default();
+    let data = config_dir().join("Cases");
     Self {
-      vault_root: vault.to_string_lossy().into_owned(),
+      vault_root: String::new(),
       cases_dir: "Cases".into(),
-      data_dir: String::new(),
+      data_dir: data.to_string_lossy().into_owned(),
       attachments_dir: "Images".into(),
       index_roots: vec![],
       user_rules_dir: "RedString/rules".into(),
@@ -145,5 +143,13 @@ mod tests {
     s.data_dir = "D/root".into();
     assert_eq!(s.cases_path(), PathBuf::from("D/root"));
     assert_eq!(s.storage_base(), PathBuf::from("D/root"));
+  }
+
+  #[test]
+  fn default_has_no_personal_path() {
+    let s = Settings::default();
+    assert!(s.vault_root.is_empty());
+    assert!(!s.data_dir.trim().is_empty());
+    assert_eq!(s.cases_path(), PathBuf::from(&s.data_dir));
   }
 }
