@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### [0.4.0] - 2026-11-11
+
 ### Added
 - Light theme and a system/light/dark switcher in Settings.
 - Visible keyboard-focus rings throughout the UI.
@@ -15,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New-case and search dialogs are now proper modal dialogs: Escape closes them, focus stays within while open and returns to where it was on close.
 
 ### Fixed
+- Undo in a freshly opened note no longer erases the note.
 - Rendered markdown code blocks now follow the light/dark theme instead of staying dark.
 - New-case targets entered one per line are parsed correctly, and the validation message is properly styled.
 
@@ -51,6 +54,7 @@ Delete a case from the sidebar.
 - New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TheOriginalBob0705/redstring/releases/tag/v0.2.0
