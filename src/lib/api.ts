@@ -164,6 +164,7 @@ export const api = {
   snapshotCase: (caseName: string) => invoke<Snapshot>("snapshot_case", { case: caseName }),
   listSnapshots: (caseName: string) => invoke<Snapshot[]>("list_snapshots", { case: caseName }),
   exportCase: (caseName: string, destDir: string) => invoke<string>("export_case", { case: caseName, destDir }),
+  exportAll: (destDir: string) => invoke<string>("export_all", { destDir }),
   referenceSources: () => invoke<ReferenceSource[]>("reference_sources"),
   syncReference: (id: string) => invoke<number>("sync_reference", { id }),
   removeReference: (id: string) => invoke<void>("remove_reference", { id }),

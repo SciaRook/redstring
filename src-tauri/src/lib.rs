@@ -254,6 +254,18 @@ fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result
 }
 
 #[tauri::command]
+fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, String> {
+  let root = cur(&state).cases_path();
+  if !root.is_dir() {
+    return Err("no cases to export".into());
+  }
+  let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
+  let dest = std::path::Path::new(&dest_dir).join(format!("RedString-export-{stamp}.zip"));
+  archive::zip_dir(&root, &dest)?;
+  Ok(dest.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
 fn reference_sources() -> Vec<refs::SourceStatus> {
   refs::status()
 }
@@ -355,7 +367,7 @@ pub fn run() {
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
       sync_index, search, note_code_blocks, load_rules, service_map, export_report,
-      environment, import_scan, snapshot_case, list_snapshots, export_case,
+      environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
       reference_sources, sync_reference, remove_reference, read_reference
     ])
     .run(tauri::generate_context!())

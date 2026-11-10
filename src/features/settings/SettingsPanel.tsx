@@ -4,6 +4,38 @@ import { useApp } from "../../store/app"
 import { api, Settings, ReferenceSource } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 
+function DataPrivacy() {
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState("")
+
+  const exportAll = async () => {
+    const dir = await open({ directory: true })
+    if (typeof dir !== "string") return
+    setBusy(true)
+    setMsg("")
+    try {
+      const path = await api.exportAll(dir)
+      setMsg(`Exported all cases to ${path}`)
+    } catch (e) {
+      setMsg(String(e))
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div style={{ marginTop: 20 }}>
+      <h3>Data and privacy</h3>
+      <div className="hint" style={{ marginBottom: 10 }}>
+        Export a single zip of every case and all of its data, for a backup or a portable copy to take with you.
+      </div>
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: 8 }}>{msg}</div>}
+      <button className="icon-btn" disabled={busy} onClick={exportAll}>
+        <FolderOpen size={13} /> {busy ? "Exporting" : "Export all cases"}
+      </button>
+    </div>
+  )
+}
+
 function ReferenceManager() {
   const [sources, setSources] = useState<ReferenceSource[]>([])
   const [busy, setBusy] = useState("")
@@ -161,6 +193,7 @@ export default function SettingsPanel() {
           Save settings
         </button>
       </div>
+      <DataPrivacy />
       <ReferenceManager />
     </div>
   )

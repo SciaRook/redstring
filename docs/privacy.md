@@ -18,4 +18,4 @@ Only what you type. You may set an author name for your reports. It is optional 
 
 ## Removing your data
 
-Deleting a case from the sidebar removes its entire folder, along with every note, credential and finding, from your disk. Whole-library export and erasure are coming in future versions.
+Deleting a case from the sidebar removes its entire folder, along with every note, credential and finding, from your disk. From Settings, "Export all cases" writes a single zip file of every case so you can take a complete, portable copy of your data with you.
