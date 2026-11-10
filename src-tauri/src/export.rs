@@ -1,5 +1,6 @@
 use crate::files::{build_name_index, resolve_attachment, resolve_note, NameIndex};
 use regex::Regex;
+use tauri::utils::config;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -72,12 +73,23 @@ fn runs(path: &Path) -> bool {
   Command::new(path).arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
 }
 
+fn configured_path(configured: &str) -> Option<std::path::PathBuf> {
+  let c = configured.trim();
+  if c.is_empty() || c == "pandoc" {
+    return None;
+  }
+  let p = Path::new(c);
+  if p.is_absolute() && p.is_file() {
+    Some(p.to_path_buf())
+  } else {
+    None
+  }
+}
+
 pub fn resolve_pandoc(configured: &str) -> Option<std::path::PathBuf> {
-  let configured = configured.trim();
-  if !configured.is_empty() && configured != "pandoc" {
-    let p = Path::new(configured);
-    if p.is_file() && runs(p) {
-      return Some(p.to_path_buf());
+  if let Some(p) = configured_path(configured) {
+    if runs(&p) {
+      return Some(p);
     }
   }
   if runs(Path::new("pandoc")) {
@@ -147,5 +159,21 @@ mod tests {
     assert!(out.contains("[the notes](Notes.md)"));
     assert!(out.contains("plus Gone"));
     assert_eq!(media.len(), 1);
+  }
+
+  #[test]
+  fn configured_path_requires_absolute_existing_file() {
+    assert!(configured_path("").is_none());
+    assert!(configured_path("  ").is_none());
+    assert!(configured_path("pandoc").is_none());
+    assert!(configured_path("pandoc.exe").is_none());
+    assert!(configured_path("relative/pandoc").is_none());
+
+    let tmp = tempfile::tempdir().unwrap();
+    let bin = tmp.path().join("pandoc-bin");
+    std::fs::write(&bin, b"x").unwrap();
+    assert_eq!(configured_path(bin.to_str().unwrap()), Some(bin.clone()));
+
+    assert!(configured_path(tmp.path().join("missing").to_str().unwrap()).is_none());
   }
 }
