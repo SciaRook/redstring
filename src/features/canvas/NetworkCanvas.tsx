@@ -19,6 +19,7 @@ import Inspector from "./Inspector"
 import { useCanvas } from "../../store/canvas"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
+import { cssColor } from "../../lib/theme"
 import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL } from "./types"
 import { Undo2, Redo2, Cable, Plus, FileInput, PanelRightClose, PanelRight } from "lucide-react"
 
@@ -65,13 +66,16 @@ function Flow() {
   }, [mergeScan, rf])
 
   const styledEdges = useMemo<RedEdge[]>(
-    () =>
-      edges
+    () => {
+      const tunnelC = cssColor("--warn", "#d29922")
+      const pivotC = cssColor("--accent", "#e23b3b")
+      const defC = cssColor("--muted-2", "#55606e")
+      return edges
         .filter((e) => showTunnels || e.data?.kind !== "tunnel")
         .map((e) => {
           const d = e.data ?? {}
           const tunnel = d.kind === "tunnel"
-          const color = d.color || (tunnel ? "#d29922" : d.kind === "pivot" ? "#e23b3b" : "#55606e")
+          const color = d.color || (tunnel ? tunnelC : d.kind === "pivot" ? pivotC : defC)
           const dash = d.style === "dashed" ? "6 4" : d.style === "dotted" ? "2 3" : tunnel ? "5 4" : undefined
           const badge = tunnel
             ? [d.tool, d.listen && `→ ${d.listen}`].filter(Boolean).join(" ")
@@ -82,11 +86,11 @@ function Flow() {
             animated: tunnel && !!d.active,
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
-            labelStyle: { fill: "#d7dee8", fontSize: "0.786rem" },
-            labelBgStyle: { fill: "#1b222c" },
+            labelStyle: { fill: "var(--text)", fontSize: "0.786rem" },
+            labelBgStyle: { fill: "var(--bg-2)s" },
           }
-        }),
-    [edges, showTunnels]
+        })
+    }, [edges, showTunnels]
   )
 
   const onNodesChange = useCallback(
@@ -179,9 +183,9 @@ function Flow() {
             snapGrid={[15, 15]}
             proOptions={{ hideAttribution: true }}
           >
-            <Background gap={16} color="#1b222c" />
+            <Background gap={16} color={cssColor("--bg-2", "#1b222c")} />
             <Controls />
-            <MiniMap pannable zoomable style={{ background: "#151a21" }} nodeColor="#2b3542" maskColor="rgba(0,0,0,0.5)" />
+            <MiniMap pannable zoomable style={{ background: "var(--bg-1)" }} nodeColor={cssColor("--line", "#2b3542")} maskColor="rgba(0,0,0,0.5)" />
           </ReactFlow>
         </div>
       </div>
