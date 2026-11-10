@@ -21,7 +21,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
     setBusy(true)
     try {
       const list = targets
-        .split(/n[\n,]/)
+        .split(/[\n,]/)
         .map((t) => t.trim())
         .filter(Boolean)
       await api.createCase(name.trim(), kind, description, list)
@@ -67,7 +67,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
             placeholder={"CONFLUENCE01\nPGDATABASE01\nHRSHARES"}
           />
         </div>
-        {error && <div className="pil warn">{error}</div>}
+        {error && <div className="pill warn">{error}</div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button style={{ flex: "none" }} onClick={onClose}>
             Cancel
