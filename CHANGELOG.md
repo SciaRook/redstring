@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - In-note images now render when cases are stored outside an Obsidian vault.
+- The report export directory now defaults to the caes folder under the data root.
 
 ### Security
 - Enforce a strict Content Security Policy that restricts the webview to the application's own resources.

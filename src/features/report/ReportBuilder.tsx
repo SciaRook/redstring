@@ -63,7 +63,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     if (!current || !settings) return
     const date = new Date().toLocaleDateString("en-GB")
     const boiler = BOILER(settings.author || settings.oscpId, settings.oscpId, date)
-    setOutDir(`${settings.vaultRoot}/${current.dir}/report`)
+    setOutDir(`${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`)
     const targets = current.notes.filter((n) => n.name !== "00-overview")
     Promise.all(
       targets.map(async (n) => {
