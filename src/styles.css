@@ -34,6 +34,7 @@
   --node-note-bg: #2a2410;
   --node-note-border: #5a4d16;
   --on-accent: #ffffff;
+  --focus: var(--blue);
   color-scheme: dark;
 }
 
@@ -104,6 +105,11 @@ button.primary:hover {
   background: var(--accent);
 }
 
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 input,
 select,
 textarea {
@@ -120,6 +126,13 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
 }
 
 code,
@@ -776,5 +789,16 @@ pre,
   .editor-wrap,
   .report-cols {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

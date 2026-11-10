@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Light theme and a system/light/dark switcher in Settings.
+- Visible keyboard-focus ringss throughout the UI.
+- Reduced-motion support.
 
 ### Fixed
 - Rendered markdown code blocks now follow the light/dark theme instead of staying dark.
