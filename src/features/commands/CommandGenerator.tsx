@@ -103,11 +103,11 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
   return (
     <div className="commands-view">
       <div className="cat-list">
-        <div className="field" style={{ marginBottom: 8 }}>
+        <div className="field" style={{ marginBottom: "0.571rem" }}>
           <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: 8, top: 8, color: "var(--text-dim)" }} />
+            <Search size={13} style={{ position: "absolute", left: "0.571rem", top: "0.571rem", color: "var(--text-dim)" }} />
             <input
-              style={{ paddingLeft: 26, width: "100%" }}
+              style={{ paddingLeft: "1.857rem", width: "100%" }}
               placeholder="Filter commands"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -128,7 +128,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
       <div className="panel" style={{ flex: 1 }}>
         {!current && <div className="hint">Open a case and assign roles to canvas nodes to fill target and pivot variables.</div>}
         {rules?.errors.map((e, i) => (
-          <div key={i} className="pill warn" style={{ display: "block", marginBottom: 6 }}>
+          <div key={i} className="pill warn" style={{ display: "block", marginBottom: "0.429rem" }}>
             {e}
           </div>
         ))}
@@ -189,7 +189,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                       <span className={r.missing.length ? "cmd-missing" : ""}>{r.text}</span>
                       <button
                         className="icon-btn"
-                        style={{ position: "absolute", top: 6, right: 6, padding: "2px 5px" }}
+                        style={{ position: "absolute", top: "0.429rem", right: "0.429rem", padding: "0.143rem 0.357rem" }}
                         onClick={() => copy(r.text)}
                       >
                         <Copy size={12} />

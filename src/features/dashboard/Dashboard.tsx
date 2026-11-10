@@ -105,7 +105,7 @@ export default function Dashboard() {
 
   return (
     <div className="panel scroll" style={{ flex: 1 }}>
-      <div className="row" style={{ alignItems: "center", gap: 16 }}>
+      <div className="row" style={{ alignItems: "center", gap: "1.143rem" }}>
         <h2 style={{ margin: 0, flex: "none" }}>{current.meta.name}</h2>
         <span className="pill">{current.meta.kind}</span>
         <span className="spacer" />
@@ -119,15 +119,15 @@ export default function Dashboard() {
         <label className="hint">Target</label>
         <input
           type="number"
-          style={{ width: 70 }}
+          style={{ width: "5rem" }}
           value={obj.targetPoints}
           onChange={(e) => save({ ...obj, targetPoints: Number(e.target.value) || 0 })}
         />
       </div>
 
-      <div style={{ margin: "16px 0", background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: 10, padding: 16 }}>
+      <div style={{ margin: "1.143rem 0", background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "0.714rem", padding: "1.143rem" }}>
         <div className="row" style={{ alignItems: "baseline" }}>
-          <span style={{ fontSize: 34, fontWeight: 700, color: earned >= obj.targetPoints ? "var(--ok)" : "var(--text)" }}>
+          <span style={{ fontSize: "2.429rem", fontWeight: 700, color: earned >= obj.targetPoints ? "var(--ok)" : "var(--text)" }}>
             {earned}
           </span>
           <span className="hint">of {obj.targetPoints} points · {pct}%</span>
@@ -136,20 +136,20 @@ export default function Dashboard() {
             <Flag size={11} /> {proofCount} proof · {localCount} local
           </span>
         </div>
-        <div style={{ height: 10, background: "var(--bg-3)", borderRadius: 6, marginTop: 10, overflow: "hidden" }}>
+        <div style={{ height: "0.714rem", background: "var(--bg-3)", borderRadius: "0.429rem", marginTop: "0.714rem", overflow: "hidden" }}>
           <div style={{ width: `${pct}%`, height: "100%", background: earned >= obj.targetPoints ? "var(--ok)" : "var(--accent)" }} />
         </div>
       </div>
 
       {!loaded && <div className="hint">Loading...</div>}
 
-      <div className="sidebar-section" style={{ padding: "4px 0" }}>Machines</div>
+      <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>Machines</div>
       {machines.length === 0 && <div className="hint">Add host nodes on the canvas or import a scan to populate this.</div>}
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
             {["Host", "Status", "Points", "local.txt", "proof.txt", "Proof screenshot"].map((h) => (
-              <th key={h} style={{ textAlign: "left", fontSize: 11, color: "var(--text-dim)", padding: "6px 8px" }}>
+              <th key={h} style={{ textAlign: "left", fontSize: "0.786rem", color: "var(--text-dim)", padding: "0.429rem 0.571rem" }}>
                 {h}
               </th>
             ))}
@@ -160,23 +160,23 @@ export default function Dashboard() {
             const mm = m(n.id)
             return (
               <tr key={n.id} style={{ borderTop: "1px solid var(--line)" }}>
-                <td style={{ padding: "6px 8px" }}>
+                <td style={{ padding: "0.429rem 0.571rem" }}>
                   {n.data.label} <span className="mono hint">{n.data.ip}</span>
                 </td>
-                <td style={{ padding: "6px 8px" }}>
+                <td style={{ padding: "0.429rem 0.571rem" }}>
                   <span className="ring" style={{ background: STATUS_COLOR[(n.data.status as Status) ?? "unscanned"], display: "inline-block" }} />{" "}
                   {n.data.status ?? "unscanned"}
                 </td>
-                <td style={{ padding: "6px 8px" }}>
-                  <input type="number" style={{ width: 60 }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />
+                <td style={{ padding: "0.429rem 0.571rem" }}>
+                  <input type="number" style={{ width: "4.286rem" }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />
                 </td>
-                <td style={{ padding: "6px 8px" }}>
+                <td style={{ padding: "0.429rem 0.571rem" }}>
                   <input type="checkbox" checked={mm.local} onChange={(e) => setM(n.id, { local: e.target.checked })} />
                 </td>
-                <td style={{ padding: "6px 8px" }}>
+                <td style={{ padding: "0.429rem 0.571rem" }}>
                   <input type="checkbox" checked={mm.proof} onChange={(e) => setM(n.id, { proof: e.target.checked })} />
                 </td>
-                <td style={{ padding: "6px 8px" }}>
+                <td style={{ padding: "0.429rem 0.571rem" }}>
                   <input type="checkbox" checked={mm.screenshot} onChange={(e) => setM(n.id, { screenshot: e.target.checked })} />
                 </td>
               </tr>
@@ -186,35 +186,35 @@ export default function Dashboard() {
       </table>
 
       {shotMissing.length > 0 && (
-        <div className="pill warn" style={{ display: "block", marginTop: 10 }}>
+        <div className="pill warn" style={{ display: "block", marginTop: "0.714rem" }}>
           <Camera size={11} /> Missing proof screenshot with ip a / ipconfig on: {shotMissing.map((n) => n.data.label).join(", ")}
         </div>
       )}
 
-      <div className="row" style={{ gap: 20, marginTop: 20, alignItems: "flex-start" }}>
+      <div className="row" style={{ gap: "1.429rem", marginTop: "1.429rem", alignItems: "flex-start" }}>
         <div style={{ flex: 1 }}>
-          <div className="sidebar-section" style={{ padding: "4px 0" }}>
+          <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>
             <span>
               <ShieldCheck size={12} /> Report completeness · {reportPct}%
             </span>
           </div>
           {REPORT_ITEMS.map((item) => (
-            <label key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "3px 0", fontSize: 13, cursor: "pointer" }}>
+            <label key={item} style={{ display: "flex", gap: "0.571rem", alignItems: "flex-start", padding: "0.214rem 0", fontSize: "0.929rem", cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={!!obj.reportDone[item]}
                 onChange={(e) => save({ ...obj, reportDone: { ...obj.reportDone, [item]: e.target.checked } })}
-                style={{ flex: "none", marginTop: 2 }}
+                style={{ flex: "none", marginTop: "0.143rem" }}
               />
               <span style={{ color: obj.reportDone[item] ? "var(--text-dim)" : "var(--text)" }}>{item}</span>
             </label>
           ))}
         </div>
         <div style={{ flex: 1 }}>
-          <div className="sidebar-section" style={{ padding: "4px 0" }}>Findings ({findings.length})</div>
+          <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>Findings ({findings.length})</div>
           {findings.length === 0 && <div className="hint">Log findings in the Intel tab.</div>}
           {findings.map((f) => (
-            <div key={f.id} className="row" style={{ alignItems: "center", padding: "2px 0" }}>
+            <div key={f.id} className="row" style={{ alignItems: "center", padding: "0.143rem 0" }}>
               <span className="pill" style={{ flex: "none" }}>{f.severity}</span>
               <span style={{ flex: 1 }}>{f.title || "(untitled)"}</span>
               <span className="hint">{f.status}</span>

@@ -71,7 +71,7 @@ function Flow() {
             animated: tunnel && !!d.active,
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
-            labelStyle: { fill: "#d7dee8", fontSize: 11 },
+            labelStyle: { fill: "#d7dee8", fontSize: "0.786rem" },
             labelBgStyle: { fill: "#1b222c" },
           }
         }),
@@ -125,7 +125,7 @@ function Flow() {
         <div className="toolbar">
           <Plus size={14} />
           {ADD_TYPES.map((t) => (
-            <button key={t} onClick={() => create(t)} style={{ padding: "4px 8px", fontSize: 12 }}>
+            <button key={t} onClick={() => create(t)} style={{ padding: "0.286rem 0.571rem", fontSize: "0.857rem" }}>
               {TYPE_LABEL[t]}
             </button>
           ))}

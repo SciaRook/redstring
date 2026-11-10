@@ -47,7 +47,7 @@ function CredVault() {
 
   return (
     <div className="panel" style={{ flex: 1 }}>
-      <div className="row" style={{ alignItems: "center", marginBottom: 10 }}>
+      <div className="row" style={{ alignItems: "center", marginBottom: "0.714rem" }}>
         <strong style={{ flex: 1 }}>Credential vault</strong>
         <button
           className="primary"
@@ -67,7 +67,7 @@ function CredVault() {
         <thead>
           <tr>
             {["User", "Secret", "Type", "Domain", "Source", "Works on", ""].map((h) => (
-              <th key={h} style={{ textAlign: "left", fontSize: 11, color: "var(--text-dim)", padding: 5 }}>
+              <th key={h} style={{ textAlign: "left", fontSize: "0.786rem", color: "var(--text-dim)", padding: "0.357rem" }}>
                 {h}
               </th>
             ))}
@@ -76,13 +76,13 @@ function CredVault() {
         <tbody>
           {creds.map((c) => (
             <tr key={c.id} style={{ borderTop: "1px solid var(--line)" }}>
-              <td style={{ padding: 4 }}>
-                <input className="mono" style={{ width: 110 }} value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
+              <td style={{ padding: "0.286rem" }}>
+                <input className="mono" style={{ width: "7.857rem" }} value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
               </td>
-              <td style={{ padding: 4 }}>
-                <input className="mono" style={{ width: 170 }} value={c.secret} onChange={(e) => up(c.id, { secret: e.target.value })} />
+              <td style={{ padding: "0.286rem" }}>
+                <input className="mono" style={{ width: "12.143rem" }} value={c.secret} onChange={(e) => up(c.id, { secret: e.target.value })} />
               </td>
-              <td style={{ padding: 4 }}>
+              <td style={{ padding: "0.286rem" }}>
                 <select value={c.type} onChange={(e) => up(c.id, { type: e.target.value as Credential["type"] })}>
                   {SECRET_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -91,14 +91,14 @@ function CredVault() {
                   ))}
                 </select>
               </td>
-              <td style={{ padding: 4 }}>
-                <input className="mono" style={{ width: 90 }} value={c.domain} onChange={(e) => up(c.id, { domain: e.target.value })} />
+              <td style={{ padding: "0.286rem" }}>
+                <input className="mono" style={{ width: "6.429rem" }} value={c.domain} onChange={(e) => up(c.id, { domain: e.target.value })} />
               </td>
-              <td style={{ padding: 4 }}>
-                <input style={{ width: 110 }} value={c.source} onChange={(e) => up(c.id, { source: e.target.value })} />
+              <td style={{ padding: "0.286rem" }}>
+                <input style={{ width: "7.857rem" }} value={c.source} onChange={(e) => up(c.id, { source: e.target.value })} />
               </td>
-              <td style={{ padding: 4 }}>
-                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", maxWidth: 220 }}>
+              <td style={{ padding: "0.286rem" }}>
+                <div style={{ display: "flex", gap: "0.286rem", flexWrap: "wrap", maxWidth: "15.714rem" }}>
                   {hosts.map((h) => (
                     <span
                       key={h.ip}
@@ -111,7 +111,7 @@ function CredVault() {
                   ))}
                 </div>
               </td>
-              <td style={{ padding: 4 }}>
+              <td style={{ padding: "0.286rem" }}>
                 <button className="icon-btn" onClick={() => setCreds(creds.filter((x) => x.id !== c.id))}>
                   <Trash2 size={13} />
                 </button>
@@ -123,9 +123,9 @@ function CredVault() {
 
       {harvested.length > 0 && (
         <>
-          <div className="sidebar-section" style={{ padding: "16px 0 6px" }}>From canvas nodes</div>
+          <div className="sidebar-section" style={{ padding: "1.143rem 0 0.429rem" }}>From canvas nodes</div>
           {harvested.map((h) => (
-            <div key={h.id} className="row" style={{ alignItems: "center", marginBottom: 4 }}>
+            <div key={h.id} className="row" style={{ alignItems: "center", marginBottom: "0.286rem" }}>
               <span className="mono" style={{ flex: 1 }}>
                 {h.domain ? `${h.domain}\\` : ""}
                 {h.username || "(no user)"} : {h.secret} <span className="tag">{h.source}</span>
@@ -155,7 +155,7 @@ function FindingsTable() {
 
   return (
     <div className="panel" style={{ flex: 1 }}>
-      <div className="row" style={{ alignItems: "center", marginBottom: 10 }}>
+      <div className="row" style={{ alignItems: "center", marginBottom: "0.714rem" }}>
         <strong style={{ flex: 1 }}>Findings</strong>
         <button
           className="primary"
@@ -196,7 +196,7 @@ function FindingsTable() {
             </select>
             <input
               list="intel-hosts"
-              style={{ width: 130 }}
+              style={{ width: "9.286rem" }}
               placeholder="host"
               value={f.host}
               onChange={(e) => up(f.id, { host: e.target.value })}
@@ -235,8 +235,8 @@ function ActivityLog() {
   return (
     <div className="panel" style={{ flex: 1 }}>
       <strong>Activity log</strong>
-      <div className="row" style={{ margin: "10px 0" }}>
-        <select style={{ flex: "none", width: 110 }} value={kind} onChange={(e) => setKind(e.target.value)}>
+      <div className="row" style={{ margin: "0.714rem 0" }}>
+        <select style={{ flex: "none", width: "7.857rem" }} value={kind} onChange={(e) => setKind(e.target.value)}>
           {["note", "command", "cred", "flag", "exploit"].map((k) => (
             <option key={k} value={k}>
               {k}
@@ -256,8 +256,8 @@ function ActivityLog() {
       </div>
       {entries.length === 0 && <div className="hint">Nothing logged yet.</div>}
       {entries.map((e) => (
-        <div key={e.ts} className="row" style={{ alignItems: "baseline", padding: "3px 0", borderTop: "1px solid var(--bg-2)" }}>
-          <span className="mono hint" style={{ flex: "none", width: 140 }}>
+        <div key={e.ts} className="row" style={{ alignItems: "baseline", padding: "0.214rem 0", borderTop: "1px solid var(--bg-2)" }}>
+          <span className="mono hint" style={{ flex: "none", width: "10rem" }}>
             {e.ts.replace("T", " ").slice(5, 19)}
           </span>
           <span className="tag" style={{ flex: "none" }}>

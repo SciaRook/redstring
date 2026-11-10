@@ -40,16 +40,16 @@ function DataPrivacy() {
   }
 
   return (
-    <div style={{ marginTop: 20 }}>
+    <div style={{ marginTop: "1.429rem" }}>
       <h3>Data and privacy</h3>
-      <div className="hint" style={{ marginBottom: 10 }}>
+      <div className="hint" style={{ marginBottom: "0.714rem" }}>
         Export a single zip of every case and all of its data, for a backup or a portable copy to take with you.
       </div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: 8 }}>{msg}</div>}
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "0.571rem" }}>{msg}</div>}
       <button className="icon-btn" disabled={busy} onClick={exportAll}>
         <FolderOpen size={13} /> {busy ? "Exporting" : "Export all cases"}
       </button>
-      <button className="icon-btn" style={{ marginLeft: 8 }} disabled={busy} onClick={deleteAll}>
+      <button className="icon-btn" style={{ marginLeft: "0.571rem" }} disabled={busy} onClick={deleteAll}>
         <Trash2 size={13} /> Delete all cases
       </button>
     </div>
@@ -91,16 +91,16 @@ function ReferenceManager() {
   }
 
   return (
-    <div style={{ marginTop: 20 }}>
+    <div style={{ marginTop: "1.429rem" }}>
       <h3>Reference library</h3>
-      <div className="hint" style={{ marginBottom: 10 }}>
+      <div className="hint" style={{ marginBottom: "0.714rem" }}>
         Clone open source pentest references to your machine and search them offline with Ctrl+K. Content is fetched on
         demand and never shipped with the app. Each source keeps its own license, shown below. Sync before an exam, while
         online.
       </div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: 8 }}>{msg}</div>}
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "0.571rem" }}>{msg}</div>}
       {sources.map((s) => (
-        <div key={s.id} className="row" style={{ alignItems: "center", padding: "7px 0", borderTop: "1px solid var(--line)" }}>
+        <div key={s.id} className="row" style={{ alignItems: "center", padding: "0.5rem 0", borderTop: "1px solid var(--line)" }}>
           <div style={{ flex: 1 }}>
             <div>
               <strong>{s.name}</strong> {s.synced && <span className="pill ok">{s.files} files</span>}
@@ -162,9 +162,9 @@ export default function SettingsPanel() {
   }
 
   return (
-    <div className="panel" style={{ maxWidth: 680 }}>
+    <div className="panel" style={{ maxWidth: "48.571rem" }}>
       <h2>Settings</h2>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row" style={{ marginBottom: "0.857rem" }}>
         <span className={`pill ${env?.vaultExists ? "ok" : "warn"}`}>
           vault {env?.vaultExists ? "found" : "missing"}
         </span>
@@ -199,7 +199,7 @@ export default function SettingsPanel() {
           pandoc is needed for PDF export. Install with winget install JohnMacFarlane.Pandoc
         </div>
       )}
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+      <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.857rem" }}>
         {savedMsg && <span className="pill ok" style={{ flex: "none" }}>saved</span>}
         <button
           className="primary"

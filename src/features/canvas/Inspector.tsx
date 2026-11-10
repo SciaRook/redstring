@@ -27,15 +27,15 @@ function NextSteps({ id, data }: { id: string; data: HostData }) {
   const checked = data.checklist ?? {}
 
   return (
-    <div className="field" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+    <div className="field" style={{ borderTop: "1px solid var(--line)", paddingTop: "0.714rem" }}>
       <label style={{ color: "var(--accent)", fontWeight: 600 }}>Next steps · {entries.map((e) => e.label).join(", ")}</label>
       {checklist.map((item) => (
-        <label key={item} style={{ display: "flex", gap: 7, alignItems: "flex-start", fontSize: 12.5, cursor: "pointer" }}>
+        <label key={item} style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.893rem", cursor: "pointer" }}>
           <input
             type="checkbox"
             checked={!!checked[item]}
             onChange={(e) => updateNode(id, { checklist: { ...checked, [item]: e.target.checked } })}
-            style={{ flex: "none", marginTop: 2 }}
+            style={{ flex: "none", marginTop: "0.143rem" }}
           />
           <span style={{ textDecoration: checked[item] ? "line-through" : "none", color: checked[item] ? "var(--text-dim)" : "var(--text)" }}>
             {item}
@@ -45,12 +45,12 @@ function NextSteps({ id, data }: { id: string; data: HostData }) {
       {ruleList.map((r) => {
         const cmd = render(r.steps[0]?.cmd ?? "", ctx).text
         return (
-          <div key={r.id} className="cmd-line" style={{ fontSize: 11.5 }}>
+          <div key={r.id} className="cmd-line" style={{ fontSize: "0.821rem" }}>
             <span className="step-label">{r.title}</span>
             {cmd}
             <button
               className="icon-btn"
-              style={{ position: "absolute", top: 5, right: 5, padding: "1px 4px" }}
+              style={{ position: "absolute", top: "0.357rem", right: "0.357rem", padding: "1px 0.286rem" }}
               onClick={() => navigator.clipboard.writeText(cmd)}
             >
               <Copy size={11} />
@@ -234,7 +234,7 @@ function EdgeInspector({ id }: { id: string }) {
           </div>
           <Text label="Listen" value={d.listen} onChange={(v) => up({ listen: v })} mono />
           <Text label="Dest" value={d.dest} onChange={(v) => up({ dest: v })} mono />
-          <label className="field" style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+          <label className="field" style={{ flexDirection: "row", gap: "0.571rem", alignItems: "center" }}>
             <input type="checkbox" checked={!!d.active} onChange={(e) => up({ active: e.target.checked })} style={{ flex: "none" }} />
             <span>Active</span>
           </label>

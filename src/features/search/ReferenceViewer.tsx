@@ -31,7 +31,7 @@ export default function ReferenceViewer({ path }: { path: string }) {
     <div className="main" style={{ flex: 1 }}>
       <div className="toolbar">
         <span className="pill">reference</span>
-        <span className="mono" style={{ color: "var(--text-dim)", fontSize: 12 }}>
+        <span className="mono" style={{ color: "var(--text-dim)", fontSize: "0.857rem" }}>
           {source}
         </span>
         <span className="spacer" />

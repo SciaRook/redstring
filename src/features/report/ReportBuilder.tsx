@@ -155,10 +155,10 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
                 style={{ flex: "none" }}
               />
               <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</span>
-              <button className="icon-btn" style={{ flex: "none", padding: "0 4px" }} onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
+              <button className="icon-btn" style={{ flex: "none", padding: "0 0.286rem" }} onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
                 ↑
               </button>
-              <button className="icon-btn" style={{ flex: "none", padding: "0 4px" }} onClick={(e) => { e.stopPropagation(); move(i, 1) }}>
+              <button className="icon-btn" style={{ flex: "none", padding: "0 0.286rem" }} onClick={(e) => { e.stopPropagation(); move(i, 1) }}>
                 ↓
               </button>
             </div>
@@ -199,7 +199,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
             <div className="cm-host" style={{ padding: 0 }}>
               {activeSection && (
                 <textarea
-                  style={{ width: "100%", height: "100%", border: "none", borderRadius: 0, resize: "none", padding: 14}}
+                  style={{ width: "100%", height: "100%", border: "none", borderRadius: 0, resize: "none", padding: "1rem"}}
                   className="mono"
                   value={activeSection.body}
                   onChange={(e) =>

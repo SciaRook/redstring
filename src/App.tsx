@@ -139,7 +139,7 @@ export default function App() {
         </div>
         <div className="sidebar-section">
           Cases
-          <button className="icon-btn" style={{ padding: "2px 6px" }} onClick={() => setShowNew(true)}>
+          <button className="icon-btn" style={{ padding: "0.143rem 0.429rem" }} onClick={() => setShowNew(true)}>
             <Plus size={13} />
           </button>
         </div>
@@ -148,13 +148,13 @@ export default function App() {
             <div
               key={c.name}
               className={`case-item ${app.current?.meta.name === c.name && !showSettings ? "active" : ""}`}
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+              style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
               onClick={() => {
                 setShowSettings(false)
                 void app.openCase(c.name)
               }}
             >
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.143rem", flex: 1, minWidth: 0 }}>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span>
                 <span className="kind">{c.kind}</span>
               </div>
@@ -171,18 +171,18 @@ export default function App() {
               </button>
             </div>
           ))}
-          {app.cases.length === 0 && <div className="hint" style={{ padding: 10 }}>No cases yet.</div>}
+          {app.cases.length === 0 && <div className="hint" style={{ padding: "0.714rem" }}>No cases yet.</div>}
         </div>
 
         {app.current && !showSettings && (
           <>
             <div className="sidebar-section">Workspace</div>
-            <div style={{ padding: "0 8px" }}>
+            <div style={{ padding: "0 0.571rem" }}>
               {FIXED.map((f) => (
                 <div
                   key={f.id}
                   className={`case-item ${app.activeTab === f.id ? "active" : ""}`}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
                   onClick={() => openFixed(f.id, f.title)}
                 >
                   <f.icon size={14} />
@@ -191,12 +191,12 @@ export default function App() {
               ))}
             </div>
             <div className="sidebar-section">Notes</div>
-            <div className="case-list" style={{ flex: "0 1 auto", maxHeight: 220 }}>
+            <div className="case-list" style={{ flex: "0 1 auto", maxHeight: "15.714rem" }}>
               {app.current.notes.map((n) => (
                 <div
                   key={n.path}
                   className={`case-item ${app.activeTab === n.path ? "active" : ""}`}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
                   onClick={() => app.openTab({ id: n.path, kind: "note", title: n.name, path: n.path })}
                 >
                   <FileText size={13} />
@@ -204,7 +204,7 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div style={{ padding: "4px 8px", display: "flex", gap: 6 }}>
+            <div style={{ padding: "0.286rem 0.571rem", display: "flex", gap: "0.429rem" }}>
               <input
                 style={{ flex: 1, minWidth: 0 }}
                 placeholder="New note"

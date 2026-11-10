@@ -10,8 +10,8 @@ import { Eye, Columns, Save } from "lucide-react"
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "#0e1116", color: "#d7dee8", height: "100%", fontSize: "13.5px" },
-    ".cm-content": { fontFamily: "var(--mono)", padding: "12px 14px" },
+    "&": { backgroundColor: "#0e1116", color: "#d7dee8", height: "100%", fontSize: "0.964rem" },
+    ".cm-content": { fontFamily: "var(--mono)", padding: "0.857rem 1rem" },
     ".cm-gutters": { backgroundColor: "#0e1116", color: "#55606e", border: "none" },
     ".cm-activeLine": { backgroundColor: "#151a21" },
     "&.cm-focused": { outline: "none" },
@@ -123,7 +123,7 @@ export default function NoteEditor({ path }: { path: string }) {
   return (
     <div className="main" style={{ flex: 1 }}>
       <div className="toolbar">
-        <span className="mono" style={{ color: "var(--text-dim)", fontSize: 12 }}>
+        <span className="mono" style={{ color: "var(--text-dim)", fontSize: "0.857rem" }}>
           {path}
         </span>
         <span className="spacer" />

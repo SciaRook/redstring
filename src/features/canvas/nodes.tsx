@@ -66,11 +66,11 @@ function GroupNodeView({ data, selected }: NodeProps) {
         width: "100%",
         height: "100%",
         border: `1px dashed ${d.color || "#3a4656"}`,
-        borderRadius: 10,
+        borderRadius: "0.714rem",
         background: "rgba(68,147,248,0.05)"
       }}
     >
-      <div style={{ padding: "4px 8px", fontSize: 11, color: "var(--text-dim)" }}>
+      <div style={{ padding: "0.286rem 0.571rem", fontSize: "0.786rem", color: "var(--text-dim)" }}>
         {d.label} {d.ip && <span className="mono">{d.ip}</span>}
       </div>
     </div>
@@ -82,7 +82,7 @@ function NoteNodeView({ data, selected }: NodeProps) {
   return (
     <div
       className={`rf-node ${selected ? "sel" : ""}`}
-      style={{ background: "#2a2410", borderColor: "#5a4d16", maxWidth: 220 }}
+      style={{ background: "#2a2410", borderColor: "#5a4d16", maxWidth: "15.714rem" }}
     >
       <Handle type="target" position={Position.Left} />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
@@ -96,7 +96,7 @@ function NoteNodeView({ data, selected }: NodeProps) {
 function CommandNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
   return (
-    <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: 260 }}>
+    <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
       <Handle type="target" position={Position.Left} />
       <div className="n-head">
         <SquareTerminal size={14} />

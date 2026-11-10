@@ -72,11 +72,11 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
         <div className="toolbar">
           <div className="field" style={{ flex: "none" }}>
             <label>LHOST</label>
-            <input className="mono" style={{ width: 150 }} value={lhost} onChange={(e) => setLhost(e.target.value)} />
+            <input className="mono" style={{ width: "10.714rem" }} value={lhost} onChange={(e) => setLhost(e.target.value)} />
           </div>
           <div className="field" style={{ flex: "none" }}>
             <label>LPORT</label>
-            <input className="mono" style={{ width: 90 }} value={lport} onChange={(e) => setLport(e.target.value)} />
+            <input className="mono" style={{ width: "6.429rem" }} value={lport} onChange={(e) => setLport(e.target.value)} />
           </div>
           <div className="field" style={{ flex: "none" }}>
             <label>Encoding (reverse shells)</label>
@@ -100,12 +100,12 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
           </div>
           <span className="spacer" />
           <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: 8, top: 9, color: "var(--text-dim)" }} />
-            <input style={{ paddingLeft: 26 }} placeholder="Filter" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <Search size={13} style={{ position: "absolute", left: "0.571rem", top: "0.643rem", color: "var(--text-dim)" }} />
+            <input style={{ paddingLeft: "1.857rem" }} placeholder="Filter" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
         <div className="panel" style={{ flex: 1 }}>
-          {attacker && <div className="hint" style={{ marginBottom: 8 }}>LHOST prefilled from attacker node {attacker.data.label}</div>}
+          {attacker && <div className="hint" style={{ marginBottom: "0.571rem" }}>LHOST prefilled from attacker node {attacker.data.label}</div>}
           {list.map((p) => {
             const text = out(p)
             return (
@@ -115,13 +115,13 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
                   <span className="tag">{p.platform}</span>
                   {p.encodable && enc !== "raw" && <span className="tag user">{enc}</span>}
                   <span className="spacer" />
-                  <button className="icon-btn" style={{ padding: "2px 6px" }} onClick={() => copy(text)}>
+                  <button className="icon-btn" style={{ padding: "0.143rem 0.429rem" }} onClick={() => copy(text)}>
                     <Copy size={12} /> Copy
                   </button>
                   {activeIsNote && (
                     <button
                       className="icon-btn"
-                      style={{ padding: "2px 6px" }}
+                      style={{ padding: "0.143rem 0.429rem" }}
                       onClick={() => {
                         insertIntoNote("```\n" + text + "\n```\n")
                         onToast("Inserted into note")
