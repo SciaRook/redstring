@@ -282,6 +282,12 @@ pre,
   opacity: 0.5;
   border-radius: 0.286rem;
   padding: 0 0.286rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .tab .x:hover {
