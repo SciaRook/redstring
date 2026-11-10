@@ -129,6 +129,8 @@ mod tests {
     assert!(safe_join(base, "notes/a.md").is_ok());
     assert!(safe_join(base, "../secret").is_err());
     assert!(safe_join(base, "a/../../b").is_err());
+    assert!(safe_join(base, "/etc/passwd").is_err());
+    assert!(safe_join(base, "C:/Windows/win.ini").is_err());
   }
 
   #[test]

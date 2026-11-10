@@ -210,7 +210,7 @@ fn export_report(
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
   let mut result = serde_json::json!({"markdown": md_path, "pdf": Value::Null});
   if pdf {
-    let pdf_path = out.join(&pdf_name);
+    let pdf_path = settings::safe_join(&out, &pdf_name)?;
     let template = s.resolve("RedString/templates/eisvogel.latex").ok();
     export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &pdf_path, template.as_deref())?;
     result["pdf"] = Value::String(pdf_path.to_string_lossy().into_owned());
@@ -274,10 +274,7 @@ fn remove_reference(state: State<AppState>, id: String) -> Result<(), String> {
 #[tauri::command]
 fn read_reference(path: String) -> Result<String, String> {
   let rel = path.strip_prefix("@ref/").ok_or("not a reference path")?;
-  if rel.contains("..") {
-    return Err("invalid reference path".into());
-  }
-  let full = refs::reference_root().join(rel);
+  let full = settings::safe_join(&refs::reference_root(), rel)?;
   std::fs::read_to_string(full).map_err(|e| e.to_string())
 }
 
