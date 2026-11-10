@@ -1,7 +1,7 @@
 {
   "name": "redstring",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local-first offline workbench for security engagement notes, network mapping, command generation and reporting.",
   "license": "Apache-2.0",
   "repository": {

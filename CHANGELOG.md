@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-10
+
 ### Added
 - Export all cases to a single zip file via Settings.
 - Delete all cases via Settings.
@@ -40,5 +42,6 @@ Delete a case from the sidebar.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TheOriginalBob0705/redstring/releases/tag/v0.2.0
