@@ -37,8 +37,12 @@ fn get_settings(state: State<AppState>) -> Settings {
 }
 
 #[tauri::command]
-fn save_settings(state: State<AppState>, value: Settings) -> Result<(), String> {
+fn save_settings(app: tauri::AppHandle, state: State<AppState>, value: Settings) -> Result<(), String> {
   settings::save(&value)?;
+  let base = value.storage_base();
+  if !base.as_os_str().is_empty() {
+    let _ = app.asset_protocol_scope().allow_directory(&base, true);
+  }
   *state.settings.lock().unwrap() = value;
   Ok(())
 }
@@ -332,6 +336,10 @@ pub fn run() {
       let handle = app.handle().clone();
       let st: State<AppState> = handle.state();
       let s = cur(&st);
+      let base = s.storage_base();
+      if !base.as_os_str().is_empty() {
+        let _ = app.asset_protocol_scope().allow_directory(&base, true);
+      }
       let vault_ok = s.vault().is_dir();
       if vault_ok {
         let _ = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir);

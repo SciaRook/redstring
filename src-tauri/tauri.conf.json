@@ -24,8 +24,7 @@
       "assetProtocol": {
         "enable": true,
         "scope": {
-          "allow": ["$HOME/**", "$DOCUMENT/**"],
-          "requireLiteralLeadingDot": false
+          "allow": []
         }
       }
     }

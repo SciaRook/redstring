@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - Enforce a strict Content Security Policy that restricts the webview to the application's own resources.
+- Confined the asset protocol to the active data root. The webview can no longer read arbitrary files under the home or documents directory.
 
 ## [0.2.0] - 2026-11-09
 
