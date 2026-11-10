@@ -107,7 +107,7 @@ export default function App() {
     if (!app.current) {
       return (
         <div className="center">
-          <h2><span className="brand-red" style={{ color: "#fb4242"}}>Red</span>string</h2>
+          <h2><span className="brand-red" style={{ color: "#fb4242"}}>Red</span>String</h2>
           <p className="hint">Create or open a case from the left to begin.</p>
         </div>
       )
