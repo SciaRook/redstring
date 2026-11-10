@@ -4,7 +4,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { languages } from "@codemirror/language-data"
 import { EditorView } from "@codemirror/view"
 import { api } from "../../lib/api"
-import { useApp, resolveImage, resolveNote } from "../../store/app"
+import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app"
 import { renderMarkdown } from "../../lib/markdown"
 import { Eye, Columns, Save } from "lucide-react"
 
@@ -113,7 +113,7 @@ export default function NoteEditor({ path }: { path: string }) {
     ? renderMarkdown(value, {
         vaultRoot: settings.vaultRoot,
         caseDir: current?.dir ?? "",
-        resolveImage: (n) => (current ? resolveImage(nameIndex, current.dir, settings.vaultRoot, n) : null),
+        resolveImage: (n) => (current ? resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), n) : null),
         resolveNote: (t) => resolveNote(nameIndex, t),
       })
     : ""

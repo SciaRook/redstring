@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog"
 import { openPath } from "@tauri-apps/plugin-opener";
 import { api } from "../../lib/api";
-import { useApp, resolveImage, resolveNote } from "../../store/app";
+import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
 import { useIntel } from "../../store/intel";
 import { useActivity, activityMarkdown } from "../../store/activity";
@@ -110,7 +110,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     return renderMarkdown(visible, {
       vaultRoot: settings.vaultRoot,
       caseDir: current.dir,
-      resolveImage: (n) => resolveImage(nameIndex, current.dir, settings.vaultRoot, n),
+      resolveImage: (n) => resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), n),
       resolveNote: (t) => resolveNote(nameIndex, t),
     })
   }, [markdown, settings, current, nameIndex])

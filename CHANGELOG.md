@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- In-note images now render when cases are stored outside an Obsidian vault.
+
 ### Security
 - Enforce a strict Content Security Policy that restricts the webview to the application's own resources.
 

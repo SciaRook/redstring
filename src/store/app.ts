@@ -192,14 +192,18 @@ export const useApp = create<AppStore>((set, get) => ({
   },
 }))
 
-export function resolveImage(idx: NameIndex, caseDir: string, vaultRoot: string, name: string): string | null {
+export function storageBase(vaultRoot: string, dataDir: string): string {
+  return dataDir.trim() ? dataDir : vaultRoot
+}
+
+export function resolveImage(idx: NameIndex, caseDir: string, storageBase: string, name: string): string | null {
   const base = name.split("|")[0].trim()
   const file = base.split(/[\\/]/).pop()?.toLowerCase() ?? ""
   const caseRel = `${caseDir}/images/${base}`.toLowerCase()
   const rel = idx.files[file]
-  if (rel && rel.toLowerCase() === caseRel) return `${vaultRoot}/${rel}`
-  if (rel) return `${vaultRoot}/${rel}`
-  return `${vaultRoot}/${caseDir}/images/${base}`
+  if (rel && rel.toLowerCase() === caseRel) return `${storageBase}/${rel}`
+  if (rel) return `${storageBase}/${rel}`
+  return `${storageBase}/${caseDir}/images/${base}`
 }
 
 export function resolveNote(idx: NameIndex, target: string): string | null {
