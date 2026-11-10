@@ -42,6 +42,7 @@ interface AppStore {
   refreshCases: () => Promise<void>
   openCase: (name: string) => Promise<void>
   deleteCase: (name: string) => Promise<void>
+  deleteAllCases: () => Promise<number>
   closeCase: () => Promise<void>
   openTab: (tab: Tab) => void
   closeTab: (id: string) => void
@@ -135,6 +136,20 @@ export const useApp = create<AppStore>((set, get) => ({
       set({ settings: s })
     }
     await get().refreshCases()
+  },
+
+  deleteAllCases: async () => {
+    const n = await api.deleteAllCases()
+    const { settings } = get()
+    if (sessionTimer) window.clearTimeout(sessionTimer)
+    set({ current: null, tabs: [], activeTab: "", cursors: {}, dirty: new Set() })
+    if (settings?.lastCase) {
+      const s = { ...settings, lastCase: "" }
+      await api.saveSettings(s)
+      set({ settings: s })
+    }
+    await get().refreshCases()
+    return n
   },
 
   closeCase: async () => {

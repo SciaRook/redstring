@@ -131,6 +131,7 @@ export const api = {
     invoke<CaseMeta>("create_case", { name, kind, description, targets }),
   loadCase: (name: string) => invoke<CaseData>("load_case", { name }),
   deleteCase: (name: string) => invoke<void>("delete_case", { name }),
+  deleteAllCases: () => invoke<number>("delete_all_cases"),
   addNote: (caseName: string, title: string, template: boolean) =>
     invoke<string>("add_note", { case: caseName, title, template }),
   readNote: (path: string) => invoke<string>("read_note", { path }),

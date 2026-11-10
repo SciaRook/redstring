@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Export all cases to a single zip file via Settings.
+- Delete all cases via Settings.
 
 ### Removed
 - The unused stored email field.

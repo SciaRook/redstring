@@ -75,6 +75,11 @@ fn delete_case(state: State<AppState>, name: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn delete_all_cases(state: State<AppState>) -> Result<usize, String> {
+  cases::delete_all(&cur(&state).cases_path())
+}
+
+#[tauri::command]
 fn add_note(state: State<AppState>, case: String, title: String, template: bool) -> Result<String, String> {
   let s = cur(&state);
   let p = cases::add_note(&s.cases_path(), &case, &title, template)?;
@@ -363,7 +368,7 @@ pub fn run() {
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
-      get_settings, save_settings, list_cases, create_case, load_case, delete_case, add_note,
+      get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
       sync_index, search, note_code_blocks, load_rules, service_map, export_report,

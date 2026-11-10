@@ -134,6 +134,16 @@ pub fn delete(cases_root: &Path, name: &str) -> Result<(), String> {
   fs::remove_dir_all(&dir).map_err(|e| e.to_string())
 }
 
+pub fn delete_all(cases_root: &Path) -> Result<usize, String> {
+  let names: Vec<String> = list(cases_root).into_iter().map(|m| m.name).collect();
+  let mut count = 0;
+  for name in &names {
+    delete(cases_root, name)?;
+    count += 1;
+  }
+  Ok(count)
+}
+
 pub fn load(base: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
   let dir = case_dir(cases_root, name)?;
   let meta = read_meta(&dir)?;

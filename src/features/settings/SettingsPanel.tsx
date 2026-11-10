@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { open } from "@tauri-apps/plugin-dialog"
+import { ask, open } from "@tauri-apps/plugin-dialog"
 import { useApp } from "../../store/app"
 import { api, Settings, ReferenceSource } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
@@ -7,6 +7,7 @@ import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 function DataPrivacy() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState("")
+  const deleteAllCases = useApp((s) => s.deleteAllCases)
 
   const exportAll = async () => {
     const dir = await open({ directory: true })
@@ -22,6 +23,22 @@ function DataPrivacy() {
     setBusy(false)
   }
 
+  const deleteAll = async () => {
+    const ok1 = await ask("Delete ALL cases? This permanently removes every case and all its notes, credentials, and findings from your disk.", { title: "Delete all cases", kind: "warning" })
+    if (!ok1) return
+    const ok2 = await ask("This cannot be undone. If you want a copy, export first. Really erase every case?", { title: "Confirm erase", kind: "warning" })
+    if (!ok2) return
+    setBusy(true)
+    setMsg("")
+    try {
+      const n = await deleteAllCases()
+      setMsg(`Erased ${n} case${n === 1 ? "": "s"}`)
+    } catch (e) {
+      setMsg(String(e))
+    }
+    setBusy(false)
+  }
+
   return (
     <div style={{ marginTop: 20 }}>
       <h3>Data and privacy</h3>
@@ -31,6 +48,9 @@ function DataPrivacy() {
       {msg && <div className="pill ok" style={{ display: "block", marginBottom: 8 }}>{msg}</div>}
       <button className="icon-btn" disabled={busy} onClick={exportAll}>
         <FolderOpen size={13} /> {busy ? "Exporting" : "Export all cases"}
+      </button>
+      <button className="icon-btn" style={{ marginLeft: 8 }} disabled={busy} onClick={deleteAll}>
+        <Trash2 size={13} /> Delete all cases
       </button>
     </div>
   )
