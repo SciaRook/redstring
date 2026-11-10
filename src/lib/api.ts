@@ -12,7 +12,6 @@ export interface Settings {
   pandocPath: string
   oscpId: string
   author: string
-  email: string
   lastCase: string
 }
 

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- The unused stored email field.
+
 ### Fixed
 - In-note images now render when cases are stored outside an Obsidian vault.
 

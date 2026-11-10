@@ -16,7 +16,6 @@ pub struct Settings {
   pub pandoc_path: String,
   pub oscp_id: String,
   pub author: String,
-  pub email: String,
   pub last_case: String,
 }
 
@@ -35,7 +34,6 @@ impl Default for Settings {
       pandoc_path: "pandoc".into(),
       oscp_id: "OS-XXXXX".into(),
       author: String::new(),
-      email: String::new(),
       last_case: String::new(),
     }
   }
@@ -153,5 +151,12 @@ mod tests {
     assert!(s.vault_root.is_empty());
     assert!(!s.data_dir.trim().is_empty());
     assert_eq!(s.cases_path(), PathBuf::from(&s.data_dir));
+  }
+
+  #[test]
+  fn ignores_legacy_email_field() {
+    let json = r#"{"vaultRoot":"V","email":"a@b.c"}"#;
+    let s: Settings = serde_json::from_str(json).unwrap();
+    assert_eq!(s.vault_root, "V");
   }
 }
