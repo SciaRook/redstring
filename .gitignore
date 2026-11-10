@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Generated SBOMs (produced at release time, not committed)
+sbom*.json
+*.cdx.json
+
 # Editor dirs + files
 .vscode/*
 !.vscode/extensions.json
