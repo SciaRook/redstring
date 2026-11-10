@@ -15,11 +15,17 @@
   --warn: #d29922;
   --blue: #449ef8;
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --radius: 0.429rem;
+  --radius-sm: 0.286rem;
   color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  font-size: 87.5%;
 }
 
 html,
@@ -30,7 +36,6 @@ body,
   background: var(--bg);
   color: var(--text);
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 14px;
   overflow: hidden;
 }
 
@@ -39,8 +44,8 @@ button {
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 5px 10px;
+  border-radius: var(--radius);
+  padding: 0.357rem 0.714rem;
   cursor: pointer;
 }
 
@@ -64,8 +69,8 @@ textarea {
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 5px 8px;
+  border-radius: var(--radius);
+  padding: 0.357rem 0.571rem;
 }
 
 input:focus,
@@ -83,7 +88,7 @@ pre,
 
 .app {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 17.143rem 1fr;
   height: 100%;
 }
 
@@ -96,18 +101,18 @@ pre,
 }
 
 .brand {
-  padding: 14px 16px;
+  padding: 1rem 1.143rem;
   font-weight: 700;
   letter-spacing: 0.5px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.571rem;
   border-bottom: 1px solid var(--line);
 }
 
 .brand-logo {
-  width: 22px;
-  height: 22px;
+  width: 1.571rem;
+  height: 1.571rem;
   object-fit: contain;
 }
 
@@ -116,8 +121,8 @@ pre,
 }
 
 .sidebar-section {
-  padding: 10px 12px 4px;
-  font-size: 11px;
+  padding: 0.714rem 0.857rem 0.286rem;
+  font-size: 0.786rem;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: var(--text-dim);
