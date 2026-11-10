@@ -36,11 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Delete a case from the sidebar.
 - Optional data directory to store cases independently of an obsidian vault
 
-
 ### Fixed
 - New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
-
 
 [Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...HEAD
 [0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
