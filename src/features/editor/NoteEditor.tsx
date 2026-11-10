@@ -25,17 +25,20 @@ export default function NoteEditor({ path }: { path: string }) {
   const [value, setValue] = useState("")
   const [mode, setMode] = useState<"split" | "preview">("split")
   const [saved, setSaved] = useState(true)
+  const [ready, setReady] = useState(false)
   const ref = useRef<ReactCodeMirrorRef>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const loadedPath = useRef("")
 
   useEffect(() => {
     let active = true
+    setReady(false)
     api.readNote(path).then((text) => {
       if (active) {
         setValue(text)
         setSaved(true)
         loadedPath.current = path
+        setReady(true)
       }
     })
     return () => {
@@ -137,7 +140,7 @@ export default function NoteEditor({ path }: { path: string }) {
         </button>
       </div>
       <div className={`editor-wrap ${mode === "preview" ? "single" : ""}`} style={{ flex: 1 }}>
-        {mode === "split" && (
+        {mode === "split" && ready && (
           <div className="cm-host" onPaste={onPaste}>
             <CodeMirror
               ref={ref}
