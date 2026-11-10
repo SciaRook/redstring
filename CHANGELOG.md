@@ -46,9 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Apache 2.0 license.
 - Package metadata: description, license, repository, homepage and bugs fields.
-- Product name "RedString".
-Delete a case from the sidebar.
-- Optional data directory to store cases independently of an obsidian vault
+- Product name "RedString".Delete a case from the sidebar.
+
+- - Optional data directory to store cases independently of an obsidian vault
 
 ### Fixed
 - New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
