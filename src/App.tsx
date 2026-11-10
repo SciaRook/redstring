@@ -16,7 +16,7 @@ import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2 } from "lucide-react"
+import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2, PanelLeftClose, PanelLeft } from "lucide-react"
 import { ask } from "@tauri-apps/plugin-dialog"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
@@ -35,6 +35,14 @@ export default function App() {
   const [showNew, setShowNew] = useState(false)
   const [toast, setToast] = useState("")
   const [newNote, setNewNote] = useState("")
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem("rs.sidebar") === "collapsed" } catch { return false }
+  })
+  const toggleSidebar = (v: boolean) => {
+    setSidebarCollapsed(v)
+    try { localStorage.setItem("rs.sidebar", v ? "collapsed" : "open") } catch {}
+  }
 
   useEffect(() => {
     void app.init()
@@ -131,11 +139,19 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-sidebar={sidebarCollapsed ? "collapsed" : "open"}>
+      {sidebarCollapsed && (
+        <button className="icon-btn sidebar-expand" title="Show sidebar" onClick={() => toggleSidebar(false)}>
+          <PanelLeft size={16} />
+        </button>
+      )}
       <div className="sidebar">
         <div className="brand">
           <img src="/RedStringLogo.svg" className="brand-logo" alt="" />
           <span className="brand-red" style={{ color: "#fb4242"}}>Red</span>String
+          <button className="icon-btn sidebar-toggle" title="Collapse sidebar" onClick={() => toggleSidebar(true)}>
+            <PanelLeftClose size={14} />
+          </button>
         </div>
         <div className="sidebar-section">
           Cases

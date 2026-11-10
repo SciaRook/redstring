@@ -92,6 +92,30 @@ pre,
   height: 100%;
 }
 
+.app[data-sidebar="collapsed"] {
+  grid-template-columns: 1fr;
+}
+
+.app[data-sidebar="collapsed"] .sidebar {
+  display: none;
+}
+
+.sidebar-toggle {
+  margin-left: auto;
+}
+
+.sidebar-expand {
+  position: fixed;
+  top: 0.571rem;
+  left: 0.571rem;
+  z-index: 20;
+}
+
+.app[data-sidebar="collapsed"] .tabbar,
+.app[data-sidebar="collapsed"] .toolbar {
+  padding-left: 2.75rem;
+}
+
 .sidebar {
   background: var(--bg-1);
   border-right: 1px solid var(--line);
