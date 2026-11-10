@@ -1,5 +1,6 @@
 mod archive;
 mod cases;
+mod crypto;
 mod export;
 mod files;
 mod index;
