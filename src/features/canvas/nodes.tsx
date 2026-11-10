@@ -65,7 +65,7 @@ function GroupNodeView({ data, selected }: NodeProps) {
       style={{
         width: "100%",
         height: "100%",
-        border: `1px dashed ${d.color || "#3a4656"}`,
+        border: `1px dashed ${d.color || "var(--node-group-border)"}`,
         borderRadius: "0.714rem",
         background: "rgba(68,147,248,0.05)"
       }}
@@ -82,7 +82,7 @@ function NoteNodeView({ data, selected }: NodeProps) {
   return (
     <div
       className={`rf-node ${selected ? "sel" : ""}`}
-      style={{ background: "#2a2410", borderColor: "#5a4d16", maxWidth: "15.714rem" }}
+      style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
       <Handle type="target" position={Position.Left} />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>

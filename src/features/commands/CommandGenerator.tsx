@@ -141,7 +141,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
           return (
             <div key={rule.id} className={`rule-card ${disabled ? "disabled" : ""}`}>
               <div className="rule-head">
-                <span className="ring" style={{ background: disabled ? "#6b7684" : "#3fb950" }} />
+                <span className="ring" style={{ background: disabled ? "var(--muted)" : "var(--ok)" }} />
                 <span className="title">{rule.title}</span>
                 <span className="tag">{rule.category}</span>
                 {rule.origin === "user" && <span className="tag user">yours</span>}

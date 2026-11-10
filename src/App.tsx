@@ -115,7 +115,7 @@ export default function App() {
     if (!app.current) {
       return (
         <div className="center">
-          <h2><span className="brand-red" style={{ color: "#fb4242"}}>Red</span>String</h2>
+          <h2><span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String</h2>
           <p className="hint">Create or open a case from the left to begin.</p>
         </div>
       )
@@ -148,7 +148,7 @@ export default function App() {
       <div className="sidebar">
         <div className="brand">
           <img src="/RedStringLogo.svg" className="brand-logo" alt="" />
-          <span className="brand-red" style={{ color: "#fb4242"}}>Red</span>String
+          <span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String
           <button className="icon-btn sidebar-toggle" title="Collapse sidebar" onClick={() => toggleSidebar(true)}>
             <PanelLeftClose size={14} />
           </button>

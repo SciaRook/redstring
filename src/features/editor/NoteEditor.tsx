@@ -10,12 +10,12 @@ import { Eye, Columns, Save } from "lucide-react"
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "#0e1116", color: "#d7dee8", height: "100%", fontSize: "0.964rem" },
+    "&": { backgroundColor: "var(--bg)", color: "var(--text)", height: "100%", fontSize: "0.964rem" },
     ".cm-content": { fontFamily: "var(--mono)", padding: "0.857rem 1rem" },
-    ".cm-gutters": { backgroundColor: "#0e1116", color: "#55606e", border: "none" },
-    ".cm-activeLine": { backgroundColor: "#151a21" },
+    ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-2)", border: "none" },
+    ".cm-activeLine": { backgroundColor: "var(--bg-1)" },
     "&.cm-focused": { outline: "none" },
-    ".cm-cursor": { borderLeftColor: "#e23b3b" }
+    ".cm-cursor": { borderLeftColor: "var(--accent)" }
   },
   { dark: true }
 )

@@ -64,11 +64,11 @@ export interface EdgeData {
 export type RedEdge = Edge<EdgeData>
 
 export const STATUS_COLOR: Record<Status, string> = {
-  unscanned: "#6b7684",
-  enumerated: "#4493f8",
-  foothold: "#d29922",
-  user: "#3fb950",
-  root: "#e23b3b",
+  unscanned: "var(--status-unscanned)",
+  enumerated: "var(--status-enumerated)",
+  foothold: "var(--status-foothold)",
+  user: "var(--status-user)",
+  root: "var(--status-root)",
 }
 
 export const TYPE_LABEL: Record<HostType, string> = {

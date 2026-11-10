@@ -27,11 +27,11 @@ export const SECRET_TYPES: SecretType[] = ["password", "hash", "key", "token"]
 export const FINDING_STATUSES: FindingStatus[] = ["open", "exploited", "reported"]
 
 export const SEVERITY_COLOR: Record<Severity, string> = {
-  critical: "#e23b3b",
-  high: "#f0883e",
-  medium: "#d29922",
-  low: "#4493f8",
-  info: "#8b97a7",
+  critical: "var(--sev-critical)",
+  high: "var(--sev-high)",
+  medium: "var(--sev-medium)",
+  low: "var(--sev-low)",
+  info: "var(--sev-info)",
 }
 
 export function newId(prefix: string): string {

@@ -17,6 +17,23 @@
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   --radius: 0.429rem;
   --radius-sm: 0.286rem;
+  --brand: #fb4242;
+  --muted: #6b7684;
+  --muted-2: #55606e;
+  --info-blue: #4493f8;
+  --status-unscanned: var(--muted);
+  --status-enumerated: var(--info-blue);
+  --status-foothold: var(--warn);
+  --status-user: var(--ok);
+  --status-root: var(--accent);
+  --sev-critical: var(--accent);
+  --sev-high: #f0883e;
+  --sev-medium: var(--warn);
+  --sev-low: var(--info-blue);
+  --sev-info: var(--text-dim);
+  --node-group-border: #3a4656;
+  --node-note-bg: #2a2410;
+  --node-note-border: #5a4d16;
   color-scheme: dark;
 }
 
