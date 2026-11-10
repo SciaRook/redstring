@@ -238,6 +238,18 @@ mod tests {
   }
 
   #[test]
+  fn delete_all_removes_every_case() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cases = tmp.path().join("Cases");
+    create(&cases, "A", "lab", "", &[]).unwrap();
+    create(&cases, "B", "htb", "", &[]).unwrap();
+    assert_eq!(list(&cases).len(), 2);
+    assert_eq!(delete_all(&cases).unwrap(), 2);
+    assert_eq!(list(&cases).len(), 0);
+    assert_eq!(delete_all(&cases).unwrap(), 0);
+  }
+
+  #[test]
   fn create_seeds_valid_canvas() {
     let tmp = tempfile::tempdir().unwrap();
     let cases = tmp.path().join("Cases");
