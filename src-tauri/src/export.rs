@@ -1,6 +1,5 @@
 use crate::files::{build_name_index, resolve_attachment, resolve_note, NameIndex};
 use regex::Regex;
-use tauri::utils::config;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
