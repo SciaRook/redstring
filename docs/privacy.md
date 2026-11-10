@@ -12,6 +12,8 @@ RedString keeps your work on your machine. This page explains what is stored, wh
 
 Each case is a single folder under your data directory, which you set in Settings and which defaults to a RedString folder in your system's application-data location. A case folder holds your notes, the network canvas, the credentials and findings you record, and any images you add. Because it is an ordinary folder on disk, you can back it up, move it or copy it like any other files.
 
+The credentials you record are encrypted at rest. The encryption key is held in your operating system's secure keychain (Windows Credential Manager, macOS Keychain, or the Linux secret service), not in the case folder.
+
 ## What RedString knows about you
 
 Only what you type. You may set an author name for your reports. It is optional and used only on reports you generate. RedString stores no email address and no account identity.

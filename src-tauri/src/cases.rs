@@ -200,6 +200,27 @@ pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), String> {
   fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
 }
 
+pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> Result<Value, String> {
+  let bytes = match fs::read(dir.join(file)) {
+    Ok(b) => b,
+    Err(_) => return Ok(fallback),
+  };
+  let plain = if crate::crypto::is_encrypted(&bytes) {
+    crate::crypto::decrypt(key, &bytes)?
+  } else {
+    bytes
+  };
+  serde_json::from_slice(&plain).map_err(|e| e.to_string())
+}
+
+pub fn write_secret_json(dir: &Path, file: &str, value: &Value, key: &[u8]) -> Result<(), String> {
+  let plain = serde_json::to_vec(value).map_err(|e| e.to_string())?;
+  let enc = crate::crypto::encrypt(key, &plain)?;
+  let tmp = dir.join(format!("{file}.tmp"));
+  fs::write(&tmp, &enc).map_err(|e| e.to_string())?;
+  fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;

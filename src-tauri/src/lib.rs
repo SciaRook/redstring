@@ -141,6 +141,8 @@ fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), String> 
 
 const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json"];
 
+const SECRET_DOCS: &[&str] = &["creds.json"];
+
 fn case_doc_name(name: &str) -> Result<&'static str, String> {
   CASE_DOCS
     .iter()
@@ -153,14 +155,22 @@ fn case_doc_name(name: &str) -> Result<&'static str, String> {
 fn read_case_doc(state: State<AppState>, case: String, name: String) -> Result<Value, String> {
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  Ok(cases::read_json(&dir, file, Value::Array(vec![])))
+  if SECRET_DOCS.contains(&file) {
+    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?)
+  } else {
+    Ok(cases::read_json(&dir, file, Value::Array(vec![])))
+  }
 }
 
 #[tauri::command]
 fn write_case_doc(state: State<AppState>, case: String, name: String, value: Value) -> Result<(), String> {
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  cases::write_json(&dir, file, &value)
+  if SECRET_DOCS.contains(&file) {
+    cases::write_secret_json(&dir, file, &value, &crypto::key()?)
+  } else {
+    cases::write_json(&dir, file, &value)
+  }
 }
 
 #[tauri::command]
