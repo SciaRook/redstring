@@ -17,6 +17,7 @@ import {
 import { nodeTypes } from "./nodes"
 import Inspector from "./Inspector"
 import { useCanvas } from "../../store/canvas"
+import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
@@ -36,6 +37,7 @@ function Flow() {
   const [showTunnels, setShowTunnels] = useState(true)
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
+  const active = useTheme((s) => s.active)
 
   const [inspectorOpen, setInspectorOpen] = useState(() => {
     try { return localStorage.getItem("rs.inspector") !== "closed"} catch { return true }
@@ -87,10 +89,10 @@ function Flow() {
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
             labelStyle: { fill: "var(--text)", fontSize: "0.786rem" },
-            labelBgStyle: { fill: "var(--bg-2)s" },
+            labelBgStyle: { fill: "var(--bg-2)" },
           }
         })
-    }, [edges, showTunnels]
+    }, [edges, showTunnels, active]
   )
 
   const onNodesChange = useCallback(

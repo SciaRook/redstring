@@ -14,6 +14,7 @@ Planned features:
 - Exam dashboard with a points tracker and proof/report checklists
 - OffSec-style report builder, with exporting to Markdown and PDF
 - Local reference library that can clone open source pentest docs for offline search
+- Light and dark themes, following your OS or set manually.
 
 This tool is built to be exam-safe. It will never automatically scan, run exploits, or automate attacks, and it uses no AI models or LLMs.
 

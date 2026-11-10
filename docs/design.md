@@ -88,6 +88,10 @@ Frontend, `src/`:
 
 Cases live under a data root. On a fresh install the data root defaults to the app's own data directory (`<config>/RedString/Cases`). Leaving `dataDir` empty insstead makes the data root `<vaultRoot>/<casesDir>`, with case note paths relative to the vault so an Obsidian vault and RedString share one tree. Either way, case paths are relative to the storage base.
 
+## UI
+
+Colours live as CSS custom properties in `:root`. `data-theme="light"` on the document root overrides them.
+
 ## Rule engine
 
 Command rules are YAML. Bundled packs compile into the binary from `rules/*.yaml`. User-defined rules go into `<root>/RedString/rules/` and override a bundled rule by `id`.

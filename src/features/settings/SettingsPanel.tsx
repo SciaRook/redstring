@@ -1,8 +1,39 @@
+import { useTheme, Theme } from "../../store/theme"
 import { useEffect, useState } from "react"
 import { ask, open } from "@tauri-apps/plugin-dialog"
 import { useApp } from "../../store/app"
 import { api, Settings, ReferenceSource } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
+
+function Appearance() {
+  const theme = useTheme((s) => s.theme)
+  const setTheme = useTheme((s) => s.setTheme)
+  const opts: { v: Theme; label: string }[] = [
+    { v: "system", label: "System" },
+    { v: "light", label: "Light" },
+    { v: "dark", label: "Dark" },
+  ]
+  return (
+    <div style={{ marginTop: "1.429rem" }}>
+      <h3>Appearance</h3>
+      <div className="hint" style={{ marginBottom: "0.714rem" }}>
+        Colour theme. System follows your operating system.
+      </div>
+      <div className="row">
+        {opts.map((o) => (
+          <button
+            key={o.v}
+            className={theme === o.v ? "primary" : ""}
+            style={{ flex: "none" }}
+            onClick={() => setTheme(o.v)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function DataPrivacy() {
   const [busy, setBusy] = useState(false)
@@ -213,6 +244,7 @@ export default function SettingsPanel() {
           Save settings
         </button>
       </div>
+      <Appearance />
       <DataPrivacy />
       <ReferenceManager />
     </div>
