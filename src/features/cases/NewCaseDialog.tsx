@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
+import { useDialog } from "../../lib/useDialog";
 
 const KINDS = ["lab", "exam", "network", "htb"]
 
@@ -12,6 +13,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
   const [targets, setTargets] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
 
   const submit = async() => {
     if (!name.trim()) {
@@ -36,8 +38,15 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <strong>New case</strong>
+      <div
+        className="modal"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="newcase-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <strong id="newcase-title">New case</strong>
         <div className="field">
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Test-Ch19" />
         </div>

@@ -18,14 +18,18 @@ export default function CommandPalette() {
   const [sel, setSel] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const debounce = useRef<number | undefined>(undefined)
+  const prevFocus = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (paletteOpen) {
+      prevFocus.current = document.activeElement as HTMLElement | null
       setTimeout(() => inputRef.current?.focus(), 10)
     } else {
       setQuery("")
       setHits([])
       setSel(0)
+      prevFocus.current?.focus?.()
+      prevFocus.current = null
     }
   }, [paletteOpen])
 
@@ -71,7 +75,7 @@ export default function CommandPalette() {
 
   return (
     <div className="palette-backdrop" onClick={() => setPalette(false)}>
-      <div className="palette" onClick={(e) => e.stopPropagation()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label="Search" onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
           placeholder="Search all notes, cases and code"
@@ -91,6 +95,9 @@ export default function CommandPalette() {
               e.preventDefault()
               const i = FILTERS.indexOf(filter)
               setFilter(FILTERS[(i + 1) % FILTERS.length])
+            } else if (e.key === "Escape") {
+              e.preventDefault()
+              setPalette(false)
             }
           }}
         />

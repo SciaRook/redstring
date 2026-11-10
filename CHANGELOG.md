@@ -12,9 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visible keyboard-focus rings throughout the UI.
 - Reduced-motion support.
 - Full keyboard operability of the sidebar and tabs, landmark roles, and accessible names on icon-only buttons.
+- New-case and search dialogs are now proper modal dialogs: Escape closes them, focus stays within while open and returns to where it was on close.
 
 ### Fixed
 - Rendered markdown code blocks now follow the light/dark theme instead of staying dark.
+- New-case targets entered one per line are parsed correctly, and the validation message is properly styled.
 
 ## [0.3.0] - 2026-11-10
 
