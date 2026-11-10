@@ -88,7 +88,7 @@ pre,
 
 .app {
   display: grid;
-  grid-template-columns: 17.143rem 1fr;
+  grid-template-columns: clamp(11rem, 20vw, 17.143rem) 1fr;
   height: 100%;
 }
 
@@ -461,7 +461,7 @@ pre,
 }
 
 .inspector {
-  width: 22.857rem;
+  width: clamp(15rem, 24vw, 22.857rem);
   border-left: 1px solid var(--line);
   background: var(--bg-1);
   overflow-y: auto;
@@ -530,7 +530,7 @@ pre,
 }
 
 .cat-list {
-  width: 15rem;
+  width: clamp(10rem, 16vw, 15rem);
   border-right: 1px solid var(--line);
   overflow-y: auto;
   padding: 0.571rem;
@@ -639,7 +639,7 @@ pre,
 
 .report-cols {
   display: grid;
-  grid-template-columns: 18.571rem 1fr;
+  grid-template-columns: clamp(12rem, 22vw, 18.571rem) 1fr;
   width: 100%;
   min-height: 0;
 }
@@ -704,4 +704,11 @@ pre,
 
 .scroll {
   overflow-y: auto;
+}
+
+@media (max-width: 60rem) {
+  .editor-wrap,
+  .report-cols {
+    grid-template-columns: 1fr;
+  }
 }
