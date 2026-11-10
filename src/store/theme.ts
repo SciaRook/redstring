@@ -1,4 +1,6 @@
 import { create } from "zustand"
+import darkHljs from "highlight.js/styles/github-dark.css?inline"
+import lightHljs from "highlight.js/styles/github.css?inline"
 
 export type Theme = "dark" | "light" | "system"
 export type Active = "dark" | "light"
@@ -27,6 +29,16 @@ function paint(a: Active) {
   document.documentElement.dataset.theme = a
 }
 
+function paintHljs(a: Active) {
+  let el = document.getElementById("hljs-theme") as HTMLStyleElement | null
+  if (!el) {
+    el = document.createElement("style")
+    el.id = "hljs-theme"
+    document.head.appendChild(el)
+  }
+  el.textContent = a === "light" ? lightHljs : darkHljs
+}
+
 interface ThemeStore {
   theme: Theme
   active: Active
@@ -40,18 +52,22 @@ export const useTheme = create<ThemeStore>((set) => ({
     try { localStorage.setItem("rs.theme", t) } catch {}
     const a = resolve(t)
     paint(a)
+    paintHljs(a)
     set({ theme: t, active: a })
   },
 }))
 
 export function initTheme() {
-  paint(useTheme.getState().active)
+  const a = useTheme.getState().active
+  paint(a)
+  paintHljs(a)
   try {
     const mq = window.matchMedia("(prefers-color-scheme: light)")
     mq.addEventListener("change", () => {
       if (useTheme.getState().theme === "system") {
         const a = systemActive()
         paint(a)
+        paintHljs(a)
         useTheme.setState({ active: a })
       }
     })
