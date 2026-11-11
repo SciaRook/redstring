@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { invoke } from "@tauri-apps/api/core"
 import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry } from "../lib/api"
+import { getMethodology } from "../lib/methodologies"
 
 export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search"
 
@@ -109,7 +110,7 @@ export const useApp = create<AppStore>((set, get) => ({
     ])
     tabs = tabs.filter((t) => t.kind !== "note" || (t.path && valid.has(t.path)))
     if (tabs.length === 0) {
-      if (data.meta.kind === "exam" || data.meta.kind === "lab") {
+      if (getMethodology(data.meta.kind).dashboardFirst) {
         tabs = [{ id: "dashboard", kind: "dashboard", title: "Dashboard" }]
       } else {
         const overview = data.notes.find((n) => n.name === "00-overview") ?? data.notes[0]

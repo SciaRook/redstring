@@ -63,6 +63,8 @@ A case is a folder at `<root>/Cases/<name>`:
 - `images/` - pasted screenshots, saved as `Pasted image <timestamp>.png`.
 - `.session.json` - open tabs, active tab, scroll and cursor, canvas viewport.
 
+Cases have a `kind` value, which determines what type of case it is, and what preset templates get loaded.
+
 Later, case-level structured data will be beside these as plain JSON to keep it diffable and friendly to Obdisian: `creds.json`, `findings.json`, `objectives.json`, `activity.json`. Credentials, findings, hosts and ports are the shared spine the dashboard and report both read. This choice will most probably outlast the exam lifetime of development.
 
 ## Module layout

@@ -2,13 +2,12 @@ import { useState } from "react";
 import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
 import { useDialog } from "../../lib/useDialog";
-
-const KINDS = ["lab", "exam", "network", "htb"]
+import { METHODOLOGIES, getMethodology } from "../../lib/methodologies";
 
 export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
   const { refreshCases, openCase } = useApp()
   const [name, setName] = useState("")
-  const [kind, setKind] = useState("lab")
+  const [kind, setKind] = useState("oscp")
   const [description, setDescription] = useState("")
   const [targets, setTargets] = useState("")
   const [error, setError] = useState("")
@@ -54,12 +53,13 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
           <div className="field">
             <label>Type</label>
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
-              {KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
+              {METHODOLOGIES.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
                 </option>
               ))}
             </select>
+            <div className="hint">{getMethodology(kind).description}</div>
           </div>
         </div>
         <div className="field">
