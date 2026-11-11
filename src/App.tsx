@@ -12,6 +12,8 @@ import CommandGenerator from "./features/commands/CommandGenerator"
 import PayloadGenerator from "./features/payloads/PayloadGenerator"
 import IntelView from "./features/intel/IntelView"
 import Dashboard from "./features/dashboard/Dashboard"
+import GenericDashboard from "./features/dashboard/GenericDashboard"
+import { getMethodology } from "./lib/methodologies"
 import ReferenceViewer from "./features/search/ReferenceViewer"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
@@ -132,7 +134,7 @@ export default function App() {
     if (!tab) return <div className="center">No tab open</div>
     if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
     if (tab.kind === "reference" && tab.path) return <ReferenceViewer key={tab.path} path={tab.path} />
-    if (tab.kind === "dashboard") return <Dashboard />
+    if (tab.kind === "dashboard") return getMethodology(app.current.meta.kind).dashboard === "points" ? <Dashboard /> : <GenericDashboard />
     if (tab.kind === "canvas") return <NetworkCanvas />
     if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
     if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
