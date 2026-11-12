@@ -1,25 +1,46 @@
 @import "@xyflow/react/dist/style.css";
 
 :root {
+  /* base surfaces (dark) */
   --bg: #0e1116;
   --bg-1: #151a21;
   --bg-2: #1b222c;
   --bg-3: #232c38;
   --line: #2b3542;
+
+  /* elevation ramp, aliases of the surfaces plus one raised level */
+  --surface-0: var(--bg);
+  --surface-1: var(--bg-1);
+  --surface-2: var(--bg-2);
+  --surface-3: var(--bg-3);
+  --surface-4: #2e3847;
+
+  /* shadows */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 0.286rem 0.857rem rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 1.143rem 3.429rem rgba(0, 0, 0, 0.55);
+
+  /* text ramp */
   --text: #d7dee8;
-  --text-dim: #8b97a7;
+  --text-2: #8b97a7;
+  --text-3: #6b7684;
+  --text-dim: var(--text-2);
+
+  /* brand and accent */
   --accent: #e23b3b;
   --accent-dim: #7a2222;
+  --accent-soft: rgba(226, 59, 59, 0.14);
+  --accent-soft-border: rgba(226, 59, 59, 0.42);
+  --on-accent: #ffffff;
+  --brand: #fb4242;
+
+  /* functional status palette */
   --ok: #3fb950;
   --warn: #d29922;
   --blue: #449ef8;
-  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-  --radius: 0.429rem;
-  --radius-sm: 0.286rem;
-  --brand: #fb4242;
+  --info-blue: #4493f8;
   --muted: #6b7684;
   --muted-2: #55606e;
-  --info-blue: #4493f8;
   --status-unscanned: var(--muted);
   --status-enumerated: var(--info-blue);
   --status-foothold: var(--warn);
@@ -30,11 +51,68 @@
   --sev-medium: var(--warn);
   --sev-low: var(--info-blue);
   --sev-info: var(--text-dim);
+
+  /* canvas node tokens */
   --node-group-border: #3a4656;
   --node-note-bg: #2a2410;
   --node-note-border: #5a4d16;
-  --on-accent: #ffffff;
+
+  /* focus */
   --focus: var(--blue);
+
+  /* spacing scale, 4px grid */
+  --sp-1: 0.286rem;
+  --sp-2: 0.571rem;
+  --sp-3: 0.857rem;
+  --sp-4: 1.143rem;
+  --sp-5: 1.714rem;
+  --sp-6: 2.286rem;
+  --sp-8: 3.429rem;
+
+  /* type scale */
+  --fz-xs: 0.786rem;
+  --fz-sm: 0.857rem;
+  --fz-md: 1rem;
+  --fz-lg: 1.143rem;
+  --fz-xl: 1.429rem;
+  --fz-2xl: 1.857rem;
+  --lh-tight: 1.25;
+  --lh-snug: 1.4;
+  --lh: 1.5;
+
+  /* weights */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* radii */
+  --radius-sm: 0.286rem;
+  --radius: 0.429rem;
+  --radius-lg: 0.714rem;
+  --radius-pill: 999px;
+
+  /* controls */
+  --control-h: 2rem;
+  --control-h-sm: 1.714rem;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-1: 90ms;
+  --dur-2: 140ms;
+  --dur-3: 220ms;
+
+  /* layering */
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-modal: 40;
+  --z-palette: 50;
+  --z-toast: 60;
+
+  /* fonts */
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
   color-scheme: dark;
 }
 
@@ -44,21 +122,34 @@
   --bg-2: #eef1f4;
   --bg-3: #e4e9ef;
   --line: #d0d7de;
+  --surface-4: #ffffff;
+
+  --shadow-1: 0 1px 2px rgba(31, 35, 40, 0.08);
+  --shadow-2: 0 0.286rem 0.857rem rgba(31, 35, 40, 0.12);
+  --shadow-3: 0 1.143rem 3.429rem rgba(31, 35, 40, 0.18);
+
   --text: #1f2328;
-  --text-dim: #656d76;
+  --text-2: #656d76;
+  --text-3: #868f99;
+
   --accent: #cf222e;
   --accent-dim: #a40e26;
+  --accent-soft: rgba(207, 34, 46, 0.1);
+  --accent-soft-border: rgba(207, 34, 46, 0.35);
+  --brand: #cf222e;
+
   --ok: #1a7f37;
   --warn: #9a6700;
   --blue: #0969da;
-  --brand: #cf222e;
+  --info-blue: #0969da;
   --muted: #6e7781;
   --muted-2: #6e7781;
-  --info-blue: #0969da;
   --sev-high: #bc4c00;
+
   --node-group-border: #afb8c1;
   --node-note-bg: #fff8c5;
   --node-note-border: #d4a72c;
+
   color-scheme: light;
 }
 
@@ -84,15 +175,17 @@ body,
 button {
   font: inherit;
   color: var(--text);
-  background: var(--bg-2);
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0.357rem 0.714rem;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
   cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
 }
 
 button:hover {
-  background: var(--bg-3);
+  background: var(--surface-3);
 }
 
 button.primary {
@@ -118,7 +211,15 @@ textarea {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0.357rem 0.571rem;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-2);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+
+textarea {
+  min-height: unset;
+  padding: var(--sp-2);
+  line-height: var(--lh);
 }
 
 input:focus,
