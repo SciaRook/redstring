@@ -21,7 +21,7 @@ export const OSCP_PRESET: PointsPreset = {
   ],
   reportItems: [
     "Introduction and objective filled in",
-    "High-evel summary of compromised hosts",
+    "High-level summary of compromised hosts",
     "Enumeration documented for every target",
     "Every exploit step has a screenshot",
     "local.txt and proof.txt screenshots include ip a or ipconfig",
@@ -134,14 +134,14 @@ export const METHODOLOGIES: Methodology[] = [
   {
     id: "generic",
     label: "Generic",
-    description: "An general engagement with no preset methodology.",
+    description: "A general engagement with no preset methodology.",
     dashboardFirst: false,
     dashboard: "hosts",
   },
 ]
 
 // Old cases were created with these kinds. Map them onto the new ids
-const ALIASES: Record<string, string> = { exam: "ocsp" }
+const ALIASES: Record<string, string> = { exam: "oscp" }
 
 const BY_ID: Record<string, Methodology> = Object.fromEntries(
   METHODOLOGIES.map((m) => [m.id, m])

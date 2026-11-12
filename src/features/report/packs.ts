@@ -40,13 +40,13 @@ const oscpPack: ReportPack = {
       id: "objective",
       title: "Objective",
       on: true,
-      body: `The objective of this assessment is to perform an internal penetration test against the exam network. The student is tasked with following a methodical approach to enumerate and expoit the provided targets, documenting each step and capturing proof.`
+      body: `The objective of this assessment is to perform an internal penetration test against the exam network. The student is tasked with following a methodical approach to enumerate and exploit the provided targets, documenting each step and capturing proof.`
     },
     {
       id: "requirements",
       title: "Requirements",
       on: true,
-      body: `The student is required to fil out this report fully and to include the following sections:\n\n- Methodology walkthrough and detailed outline of steps taken\n- Each exploit and proof must be documented with screenshots\n- Any additional items that were not included`,
+      body: `The student is required to fill out this report fully and to include the following sections:\n\n- Methodology walkthrough and detailed outline of steps taken\n- Each exploit and proof must be documented with screenshots\n- Any additional items that were not included`,
     },
     {
       id: "summary",
