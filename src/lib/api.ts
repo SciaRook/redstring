@@ -15,11 +15,21 @@ export interface Settings {
   lastCase: string
 }
 
+export interface Engagement {
+  client: string
+  scope: string
+  rulesOfEngagement: string
+  start: string
+  end: string
+  profileId: string
+}
+
 export interface CaseMeta {
   name: string
   kind: string
   created: string
   description: string
+  engagement: Engagement
   vars: Record<string, string>
 }
 

@@ -23,9 +23,12 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
   const pack = useMemo(() => (current ? getReportPack(current.meta.kind) : null), [current?.meta.kind])
   const ctx = useMemo<ReportContext | null>(() => {
     if (!current || !settings) return null
-    const id = getMethodology(current.meta.kind).id === "oscp" ? settings.oscpId : current.meta.name
+    const eng = current.meta.engagement
+    const id = getMethodology(current.meta.kind).id === "oscp"
+      ? (eng?.profileId || settings.oscpId)
+      : (eng?.client || current.meta.name)
     return { author: settings.author || settings.oscpId, id, date: new Date().toLocaleDateString("en-GB") }
-  }, [current?.meta.name, current?.meta.kind, settings?.oscpId, settings?.author])
+  }, [current?.meta.name, current?.meta.kind, current?.meta.engagement?.profileId, current?.meta.engagement?.client, settings?.oscpId, settings?.author])
 
   useEffect(() => {
     if (!current || !settings || !pack || !ctx) return

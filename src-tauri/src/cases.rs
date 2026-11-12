@@ -10,11 +10,23 @@ pub const OVERVIEW_TEMPLATE: &str = include_str!("../../templates/notes/overview
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(default, rename_all = "camelCase")]
+pub struct Engagement {
+  pub client: String,
+  pub scope: String,
+  pub rules_of_engagement: String,
+  pub start: String,
+  pub end: String,
+  pub profile_id: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default, rename_all = "camelCase")]
 pub struct CaseMeta {
   pub name: String,
   pub kind: String,
   pub created: String,
   pub description: String,
+  pub engagement: Engagement,
   pub vars: BTreeMap<String, String>,
 }
 
@@ -107,6 +119,7 @@ pub fn create(
     kind: kind.into(),
     created: now.to_rfc3339(),
     description: description.into(),
+    engagement: Engagement::default(),
     vars: BTreeMap::new(),
   };
   write_meta(&dir, &meta)?;

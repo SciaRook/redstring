@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core"
 import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
 
-export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search"
+export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search" | "engagement"
 
 export interface Tab {
   id: string
@@ -40,6 +40,7 @@ interface AppStore {
 
   init: () => Promise<void>
   saveSettings: (s: Settings) => Promise<void>
+  saveMeta: (meta: CaseMeta) => Promise<void>
   refreshCases: () => Promise<void>
   openCase: (name: string) => Promise<void>
   deleteCase: (name: string) => Promise<void>
@@ -90,6 +91,13 @@ export const useApp = create<AppStore>((set, get) => ({
     await api.saveSettings(s)
     const [env, nameIndex] = await Promise.all([api.environment(), invoke<NameIndex>("name_index")])
     set({ settings: s, env, nameIndex })
+    await get().refreshCases()
+  },
+
+  saveMeta: async (meta) => {
+    await api.saveCaseMeta(meta)
+    const cur = get().current
+    if (cur) set({ current: { ...cur, meta } })
     await get().refreshCases()
   },
 

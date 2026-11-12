@@ -19,7 +19,11 @@ import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import ReportBuilder from "./features/report/ReportBuilder"
-import { Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon, FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2, PanelLeftClose, PanelLeft } from "lucide-react"
+import EngagementPanel from "./features/engagement/EngagementPanel"
+import {
+  Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon,
+  FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2, PanelLeftClose, PanelLeft,
+  ClipboardList } from "lucide-react"
 import { ask } from "@tauri-apps/plugin-dialog"
 
 const FIXED: { id: string; title: string; icon: typeof Network }[] = [
@@ -29,6 +33,7 @@ const FIXED: { id: string; title: string; icon: typeof Network }[] = [
   { id: "payloads", title: "Payloads", icon: Skull },
   { id: "intel", title: "Intel", icon: KeyRound },
   { id: "report", title: "Report", icon: FileText },
+  { id: "engagement", title: "Engagement", icon: ClipboardList },
 ]
 
 const keyActivate = (fn: () => void) => (e: ReactKeyboardEvent) => {
@@ -140,6 +145,7 @@ export default function App() {
     if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
     if (tab.kind === "intel") return <IntelView />
     if (tab.kind === "report") return <ReportBuilder onToast={showToast} />
+    if (tab.kind === "engagement") return <EngagementPanel />
     return (
       <div className="center">
         <h2>{tab.title}</h2>

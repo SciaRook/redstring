@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Engagement types are now a built-in methodology registry: OSCP, HTB, lab, internal network, web app, forensics, red team, generic. These are shown when creating a new case.
 - A neutral dashboard for non-OSCP engagement types.
 - The report boilerplate, title and filename now follow an engagement's methodology.
+- Per-case engagement metadata can be added.
 
 ### Changed
 - The scoring dashboard's content and report checklist now come from the engagement's methodology.
