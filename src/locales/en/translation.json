@@ -33,5 +33,24 @@
     "engagement": "Engagement",
     "note": "Note",
     "reference": "Reference"
+  },
+  "shell": {
+    "noTab": "No tab open",
+    "notBuilt": "This view isn't built yet",
+    "workspace": "Workspace",
+    "explorer": "Explorer",
+    "cases": "Cases",
+    "notes": "Notes",
+    "newNote": "New note",
+    "noCases": "No cases yet.",
+    "search" : "Search",
+    "settings": "Settings",
+    "showExplorer": "Show explorer",
+    "hideExplorer": "Hide explorer",
+    "deleteCase": "Delete case",
+    "deleteCaseNamed": "Delete case {{name}}",
+    "addNote": "Add note",
+    "closeTab": "Close {{title}}",
+    "emptyHint": "Create or open a case from the left to begin."
   }
 }

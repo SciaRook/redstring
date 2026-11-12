@@ -13,7 +13,7 @@ import { RAIL_VIEWS, getView } from "./lib/views"
 import { useTranslation } from "react-i18next"
 import {
   Plus, Settings as SettingsIcon, Search,
-  FileText, FilePlus2, Trash2, PanelLeftClose, PanelLeft } from "lucide-react"
+  FileText, FilePlus2, Trash2, PanelLeftClose, PanelLeft, X } from "lucide-react"
 import { ask } from "@tauri-apps/plugin-dialog"
 
 const keyActivate = (fn: () => void) => (e: ReactKeyboardEvent) => {
@@ -32,12 +32,12 @@ export default function App() {
   const [newNote, setNewNote] = useState("")
   const { t } = useTranslation()
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try { return localStorage.getItem("rs.sidebar") === "collapsed" } catch { return false }
+  const [explorerCollapsed, setExplorerCollapsed] = useState(() => {
+    try { return localStorage.getItem("rs.explorer") === "collapsed" } catch { return false }
   })
-  const toggleSidebar = (v: boolean) => {
-    setSidebarCollapsed(v)
-    try { localStorage.setItem("rs.sidebar", v ? "collapsed" : "open") } catch {}
+  const toggleExplorer = (v: boolean) => {
+    setExplorerCollapsed(v)
+    try { localStorage.setItem("rs.explorer", v ? "collapsed" : "open") } catch {}
   }
 
   useEffect(() => {
@@ -112,7 +112,7 @@ export default function App() {
       return (
         <div className="center">
           <h2><span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String</h2>
-          <p className="hint">Create or open a case from the left to begin.</p>
+          <p className="hint">{t("shell.emptyHint")}</p>
         </div>
       )
     }
@@ -131,27 +131,59 @@ export default function App() {
   }
 
   return (
-    <div className="app" data-sidebar={sidebarCollapsed ? "collapsed" : "open"}>
-      {sidebarCollapsed && (
-        <button className="icon-btn sidebar-expand" title="Show sidebar" onClick={() => toggleSidebar(false)}>
-          <PanelLeft size={16} />
+    <div className="app" data-explorer={explorerCollapsed ? "collapsed" : "open"}>
+      <nav className="rail" aria-label={t("shell.workspace")}>
+        <img src="/RedStringLogo.svg" className="rail-logo" alt="" />
+        <button
+          className="rail-btn"
+          title={explorerCollapsed ? t("shell.showExplorer") : t("shell.hideExplorer")}
+          aria-label={explorerCollapsed ? t("shell.showExplorer") : t("shell.hideExplorer")}
+          onClick={() => toggleExplorer(!explorerCollapsed)}
+          >
+            {explorerCollapsed ? <PanelLeft size={14} /> : <PanelLeftClose size={18} />}
         </button>
-      )}
-      <nav className="sidebar" aria-label="Workspace">
-        <div className="brand">
-          <img src="/RedStringLogo.svg" className="brand-logo" alt="" />
-          <span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String
-          <button className="icon-btn sidebar-toggle" title="Collapse sidebar" onClick={() => toggleSidebar(true)}>
-            <PanelLeftClose size={14} />
+        {app.current &&
+          RAIL_VIEWS.map((v) => {
+            const active = !showSettings && app.activeTab === v.kind
+            return (
+              <button
+                key={v.kind}
+                className={`rail-btn ${active ? "active" : ""}`}
+                title={t(v.titleKey)}
+                aria-label={t(v.titleKey)}
+                aria-current={active ? "page" : undefined}
+                onClick={() => {
+                  setShowSettings(false)
+                  openFixed(v.kind, t(v.titleKey))
+                }}
+              >
+                <v.icon size={18} />
+              </button>
+            )
+          })}
+        <div className="rail-spacer" />
+        <button className="rail-btn" title={t("shell.search")} aria-label={t("shell.search")} onClick={() => app.setPalette(true)}>
+          <Search size={18} />
+        </button>
+        <button
+          className={`rail-btn ${showSettings ? "active" : ""}`}
+          title={t("shell.settings")}
+          aria-label={t("shell.settings")}
+          aria-pressed={showSettings}
+          onClick={() => setShowSettings((s) => !s)}
+        >
+          <SettingsIcon size={18} />
+        </button>
+      </nav>
+
+      <nav className="explorer" aria-label={t("shell.explorer")}>
+        <div className="explorer-section">
+          {t("shell.cases")}
+          <button className="ghost-btn" aria-label={t("cases.new.title")} onClick={() => setShowNew(true)}>
+            <Plus size={14} />
           </button>
         </div>
-        <div className="sidebar-section">
-          Cases
-          <button className="icon-btn" style={{ padding: "0.143rem 0.429rem" }} aria-label="New case" onClick={() => setShowNew(true)}>
-            <Plus size={13} />
-          </button>
-        </div>
-        <div className="case-list">
+        <div className="case-list" style={{ flex: 1 }}>
           {app.cases.map((c) => {
             const active = app.current?.meta.name === c.name && !showSettings
             const openThis = () => {
@@ -162,7 +194,7 @@ export default function App() {
               <div
                 key={c.name}
                 className={`case-item ${active ? "active" : ""}`}
-                style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
+                style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}
                 role="button"
                 tabIndex={0}
                 aria-current={active ? "page" : undefined}
@@ -174,9 +206,9 @@ export default function App() {
                   <span className="kind">{c.kind}</span>
                 </div>
                 <button
-                  className="icon-btn"
-                  title="Delete case"
-                  aria-label={`Delete case ${c.name}`}
+                  className="ghost-btn"
+                  title={t("shell.deleteCase")}
+                  aria-label={t("shell.deleteCaseNamed", { name: c.name })}
                   style={{ flex: "none" }}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -188,33 +220,14 @@ export default function App() {
               </div>
             )
           })}
-          {app.cases.length === 0 && <div className="hint" style={{ padding: "0.714rem" }}>No cases yet.</div>}
+          {app.cases.length === 0 && (
+            <div className="hint" style={{ padding: "var(--sp-2)" }}>{t("shell.noCases")}</div>
+          )}
         </div>
 
         {app.current && !showSettings && (
           <>
-            <div className="sidebar-section">Workspace</div>
-            <div style={{ padding: "0 0.571rem" }}>
-              {RAIL_VIEWS.map((v) => {
-                const active = app.activeTab === v.kind
-                return (
-                  <div
-                    key={v.kind}
-                    className={`case-item ${active ? "active" : ""}`}
-                    style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
-                    role="button"
-                    tabIndex={0}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => openFixed(v.kind, t(v.titleKey))}
-                    onKeyDown={keyActivate(() => openFixed(v.kind, t(v.titleKey)))}
-                  >
-                    <v.icon size={14} />
-                    {t(v.titleKey)}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="sidebar-section">Notes</div>
+            <div className="explorer-section">{t("shell.notes")}</div>
             <div className="case-list" style={{ flex: "0 1 auto", maxHeight: "15.714rem" }}>
               {app.current.notes.map((n) => {
                 const active = app.activeTab === n.path
@@ -223,7 +236,7 @@ export default function App() {
                   <div
                     key={n.path}
                     className={`case-item ${active ? "active" : ""}`}
-                    style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
+                    style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}
                     role="button"
                     tabIndex={0}
                     aria-current={active ? "page" : undefined}
@@ -236,35 +249,20 @@ export default function App() {
                 )
               })}
             </div>
-            <div style={{ padding: "0.286rem 0.571rem", display: "flex", gap: "0.429rem" }}>
+            <div style={{ padding: "var(--sp-1) var(--sp-2)", display: "flex", gap: "var(--sp-1)" }}>
               <input
                 style={{ flex: 1, minWidth: 0 }}
-                placeholder="New note"
+                placeholder={t("shell.newNote")}
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addNote()}
               />
-              <button className="icon-btn" style={{ flex: "none" }} aria-label="Add note" onClick={addNote}>
+              <button className="ghost-btn" style={{ flex: "none" }} aria-label={t("shell.addNote")} onClick={addNote}>
                 <FilePlus2 size={14} />
               </button>
             </div>
           </>
         )}
-
-        <div className="sidebar-foot">
-          <button className="icon-btn" style={{ flex: 1 }} onClick={() => app.setPalette(true)}>
-            <Search size={14} /> Search
-          </button>
-          <button
-            className={`icon-btn ${showSettings ? "primary" : ""}`}
-            style={{ flex: "none" }}
-            aria-label="Settings"
-            aria-pressed={showSettings}
-            onClick={() => setShowSettings((v) => !v)}
-          >
-            <SettingsIcon size={14} />
-          </button>
-        </div>
       </nav>
 
       <main className="main">
@@ -272,6 +270,8 @@ export default function App() {
           <div className="tabbar">
             {app.tabs.map((tab) => {
               const active = app.activeTab === tab.id
+              const def = getView(tab.kind)
+              const title = def?.rail ? t(def.titleKey) : tab.title
               return (
                 <div
                   key={tab.id}
@@ -281,16 +281,16 @@ export default function App() {
                   onClick={() => app.setActive(tab.id)}
                   onKeyDown={keyActivate(() => app.setActive(tab.id))}
                 >
-                  <span>{getView(tab.kind)?.rail ? t(getView(tab.kind)!.titleKey) : tab.title}</span>
+                  <span>{title}</span>
                   <button
                     className="x"
-                    aria-label={`Close ${tab.title}`}
+                    aria-label={t("shell.closeTab", { title })}
                     onClick={(e) => {
                       e.stopPropagation()
                       app.closeTab(tab.id)
                     }}
                   >
-                    x
+                    <X size={13} />
                   </button>
                 </div>
               )
