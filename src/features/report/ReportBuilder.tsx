@@ -8,46 +8,8 @@ import { useIntel } from "../../store/intel";
 import { useActivity, activityMarkdown } from "../../store/activity";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, findingsTable, credsAppendix, numberFigures, frontMatter } from "./assemble";
-
-interface Section {
-  id: string,
-  title: string,
-  body: string,
-  on: boolean
-}
-
-const BOILER = (author: string, id: string, date: string): Section[] => [
-  {
-    id: "intro",
-    title: "Introduction",
-    on: true,
-    body: `The ${id} Exam penetration test report contains all efforts that were conducted in order to pass the exam. This report will be graded from a standpoint of correctness and fullness to all aspects of the test.`,
-  },
-  {
-    id: "objective",
-    title: "Objective",
-    on: true,
-    body: `The objective of this assessment is to perform an internal penetration test against the exam network. The student is tasked with following a methodical approach to enumerate and exploit the provided targets, documenting each step and capturing proof.`,
-  },
-  {
-    id: "requirements",
-    title: "Requirements",
-    on: true,
-    body: `The student is required to fill out this report fully and to include the following sections:\n\n- Methodology walkthrough and detailed outline of steps taken\n- Each exploit and proof must be documented with screenshots\n- Any additional items that were not included`,
-  },
-  {
-    id: "summary",
-    title: "High-Level Summary",
-    on: true,
-    body: `_Author: ${author} · Date: ${date}_\n\nSummarize the overall result, the number of machines compromised, and the key findings here.`,
-  },
-  {
-    id: "recommendations",
-    title: "Recommendations",
-    on: true,
-    body: `Patch the identified vulnerabilities, enforce least privilege, and apply strong password policies across all hosts.`,
-  }
-]
+import { getReportPack, Section, ReportContext } from "./packs";
+import { getMethodology } from "../../lib/methodologies";
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
   const { current, settings, nameIndex, env } = useApp()
@@ -58,11 +20,15 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
   const [active, setActive] = useState("")
   const [outDir, setOutDir] = useState("")
   const [busy, setBusy] = useState(false)
+  const pack = useMemo(() => (current ? getReportPack(current.meta.kind) : null), [current?.meta.kind])
+  const ctx = useMemo<ReportContext | null>(() => {
+    if (!current || !settings) return null
+    const id = getMethodology(current.meta.kind).id === "oscp" ? settings.oscpId : current.meta.name
+    return { author: settings.author || settings.oscpId, id, date: new Date().toLocaleDateString("en-GB") }
+  }, [current?.meta.name, current?.meta.kind, settings?.oscpId, settings?.author])
 
   useEffect(() => {
-    if (!current || !settings) return
-    const date = new Date().toLocaleDateString("en-GB")
-    const boiler = BOILER(settings.author || settings.oscpId, settings.oscpId, date)
+    if (!current || !settings || !pack || !ctx) return
     setOutDir(`${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`)
     const targets = current.notes.filter((n) => n.name !== "00-overview")
     Promise.all(
@@ -72,6 +38,8 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
         return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
       })
     ).then((targetSections) => {
+      const lead = pack.lead(ctx)
+      const tail = pack.tail(ctx)
       const auto: Section[] = [
         { id: "auto-hosts", title: "Host Summary", on: true, body: "{{hosts}}" },
         { id: "auto-findings", title: "Findings Summary", on: true, body: "{{findings}}" },
@@ -81,10 +49,10 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
         { id: "auto-activity", title: "Appendix: Activity Log", on: false, body: "{{activity}}" },
         { id: "cleanup", title: "House Cleaning", on: true, body: "All uploaded tools and artifacts were removed from the targets after testing." },
       ]
-      setSections([...boiler.slice(0, 4), ...auto, ...boiler.slice(4), ...targetSections, ...appendix])
-      setActive(boiler[0].id)
+      setSections([...lead, ...auto, ...tail, ...targetSections, ...appendix])
+      setActive(lead[0]?.id ?? "")
     })
-  }, [current?.meta.name, settings?.oscpId])
+  }, [current?.meta.name, pack, ctx])
 
   const expand = (body: string) =>
     body
@@ -94,15 +62,14 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       .replace("{{activity}}", activityMarkdown(entries))
 
   const markdown = useMemo(() => {
-    if (!current || !settings) return ""
-    const date = new Date().toLocaleDateString("en-GB")
-    const fm = frontMatter(`${settings.oscpId} Exam Report`, settings.author || settings.oscpId, date)
+    if (!current || !settings || !pack || !ctx) return ""
+    const fm = frontMatter(pack.title(ctx), ctx.author, ctx.date)
     const body = sections
       .filter((s) => s.on)
       .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
       .join("\n")
     return fm + numberFigures(body)
-  }, [sections, current, settings, nodes, creds, findings, entries])
+  }, [sections, current, settings, nodes, creds, findings, entries, pack, ctx])
 
   const preview = useMemo(() => {
     if (!settings || !current) return ""
@@ -124,10 +91,10 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
   }
 
   const exportReport = async (pdf: boolean) => {
-    if (!current || !settings) return
+    if (!current || !settings || !pack || !ctx) return
     setBusy(true)
     try {
-      const name = `OSCP-${settings.oscpId}-Exam-Report.pdf`
+      const name = pack.filename(ctx)
       const res = await api.exportReport(current.meta.name, markdown, outDir, pdf, name)
       onToast(pdf ? `PDF written: ${res.pdf}` : `Markdown written: ${res.markdown}`)
       void openPath(outDir)
