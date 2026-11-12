@@ -4,6 +4,25 @@ import { ask, open } from "@tauri-apps/plugin-dialog"
 import { useApp } from "../../store/app"
 import { api, Settings, ReferenceSource } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { LOCALES, setLocale } from "../../lib/i18n"
+
+function Language() {
+  const { t, i18n } = useTranslation()
+  return (
+    <div style={{ marginTop: "var(--sp-5)" }}>
+      <h3>{t("settings.language.title")}</h3>
+      <div className="hint" style={{ marginBottom: "var(--sp-2)"}}>
+        {t("settings.language.hint")}
+      </div>
+      <select value={i18n.language} onChange={(e) => setLocale(e.target.value)} style={{ maxWidth: "14rem" }}>
+        {LOCALES.map((l) => (
+          <option key={l.id} value={l.id}>{l.label}</option>
+        ))}
+      </select>
+    </div>
+  )
+}
 
 function Appearance() {
   const theme = useTheme((s) => s.theme)
@@ -245,6 +264,7 @@ export default function SettingsPanel() {
         </button>
       </div>
       <Appearance />
+      <Language />
       <DataPrivacy />
       <ReferenceManager />
     </div>

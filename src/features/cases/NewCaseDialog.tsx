@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
 import { useDialog } from "../../lib/useDialog";
 import { METHODOLOGIES, getMethodology } from "../../lib/methodologies";
+import { useTranslation } from "react-i18next";
 
 export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
   const { refreshCases, openCase } = useApp()
@@ -13,10 +14,11 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   const dialogRef = useDialog<HTMLDivElement>(onClose)
+  const { t } = useTranslation()
 
   const submit = async() => {
     if (!name.trim()) {
-      setError("Name is required")
+      setError(t("cases.new.nameRequired"))
       return
     }
     setBusy(true)
@@ -45,13 +47,13 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
         aria-labelledby="newcase-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <strong id="newcase-title">New case</strong>
+        <strong id="newcase-title">{t("cases.new.title")}</strong>
         <div className="field">
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Test-Ch19" />
         </div>
         <div className="row">
           <div className="field">
-            <label>Type</label>
+            <label>{t("cases.new.type")}</label>
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
               {METHODOLOGIES.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -63,11 +65,11 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div className="field">
-          <label>Description</label>
+          <label>{t("cases.new.description")}</label>
           <input value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
         <div className="field">
-          <label>Targets (one per line or comma separated)</label>
+          <label>{t("cases.new.targets")}</label>
           <textarea
             rows={4}
             className="mono"
@@ -79,10 +81,10 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
         {error && <div className="pill warn">{error}</div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button style={{ flex: "none" }} onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button className="primary" style={{ flex: "none" }} disabled={busy} onClick={submit}>
-            Create
+            {t("common.create")}
           </button>
         </div>
       </div>

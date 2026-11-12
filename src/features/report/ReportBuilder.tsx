@@ -10,6 +10,7 @@ import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, findingsTable, credsAppendix, numberFigures, frontMatter } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
 import { getMethodology } from "../../lib/methodologies";
+import { formatDate } from "../../lib/format";
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
   const { current, settings, nameIndex, env } = useApp()
@@ -27,7 +28,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     const id = getMethodology(current.meta.kind).id === "oscp"
       ? (eng?.profileId || settings.oscpId)
       : (eng?.client || current.meta.name)
-    return { author: settings.author || settings.oscpId, id, date: new Date().toLocaleDateString("en-GB") }
+    return { author: settings.author || settings.oscpId, id, date: formatDate(new Date()) }
   }, [current?.meta.name, current?.meta.kind, current?.meta.engagement?.profileId, current?.meta.engagement?.client, settings?.oscpId, settings?.author])
 
   useEffect(() => {

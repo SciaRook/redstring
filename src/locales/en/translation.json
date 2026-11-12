@@ -1,0 +1,22 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save"
+  },
+  "cases": {
+    "new": {
+      "title": "New case",
+      "type": "Type",
+      "description": "Description",
+      "targets": "Targets (one per line or comma separated)",
+      "nameRequired": "Name is required"
+    }
+  },
+  "settings": {
+    "language": {
+      "title": "Language",
+      "hint": "Interface language."
+    }
+  }
+}
