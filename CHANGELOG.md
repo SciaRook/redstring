@@ -12,7 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A neutral dashboard for non-OSCP engagement types.
 - The report boilerplate, title and filename now follow an engagement's methodology.
 
-### [0.4.0] - 2026-11-11
+### Changed
+- The scoring dashboard's content and report checklist now come from the engagement's methodology.
+
+## [0.4.0] - 2026-11-11
 
 ### Added
 - Light theme and a system/light/dark switcher in Settings.

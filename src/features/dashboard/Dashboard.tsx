@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { api } from "../../lib/api"
+import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
@@ -20,17 +21,6 @@ interface Objectives {
   reportDone: Record<string, boolean>
 }
 
-const REPORT_ITEMS = [
-  "Introduction and objective filled in",
-  "High-level summary of compromised hosts",
-  "Enumeration documented for every target",
-  "Every exploit step has a screenshot",
-  "local.txt and proof.txt screenshots include ip a or ipconfig",
-  "Steps are reproducible by a third party",
-  "Privilege escalation documented per host",
-  "No template or placeholder sections left",
-]
-
 const DEFAULT: Objectives = { targetPoints: 70, machines: {}, reportDone: {} }
 
 export default function Dashboard() {
@@ -41,6 +31,7 @@ export default function Dashboard() {
   const [loaded, setLoaded] = useState(false)
   const [snapCount, setSnapCount] = useState(0)
   const [msg, setMsg] = useState("")
+  const preset = getMethodology(current?.meta.kind ?? "oscp").points ?? OSCP_PRESET
 
   useEffect(() => {
     if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
@@ -78,7 +69,7 @@ export default function Dashboard() {
     if (!current) return
     setLoaded(false)
     api.readCaseDoc<Objectives | []>(current.meta.name, "objectives.json").then((d) => {
-      const data = Array.isArray(d) ? DEFAULT : { ...DEFAULT, ...d }
+      const data = Array.isArray(d) ? { ...DEFAULT, targetPoints: preset.targetPoints } : { ...DEFAULT, ...d }
       setObj(data)
       setLoaded(true)
     })
@@ -90,16 +81,16 @@ export default function Dashboard() {
   }
 
   const machines = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type))
-  const m = (id: string): MachineObj => obj.machines[id] ?? { points: 20, local: false, proof: false, screenshot: false }
+  const m = (id: string): MachineObj => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
   const setM = (id: string, patch: Partial<MachineObj>) =>
     save({ ...obj, machines: { ...obj.machines, [id]: { ...m(id), ...patch } } })
 
   const earned = machines.reduce((sum, n) => sum + (m(n.id).proof ? m(n.id).points : 0), 0)
-  const pct = Math.min(100, Math.round((earned / (obj.targetPoints || 70)) * 100))
+  const pct = Math.min(100, Math.round((earned / (obj.targetPoints || preset.targetPoints)) * 100))
   const localCount = machines.filter((n) => m(n.id).local).length
   const proofCount = machines.filter((n) => m(n.id).proof).length
   const shotMissing = machines.filter((n) => (m(n.id).local || m(n.id).proof) && !m(n.id).screenshot)
-  const reportPct = Math.round((REPORT_ITEMS.filter((i) => obj.reportDone[i]).length / REPORT_ITEMS.length) * 100)
+  const reportPct = Math.round((preset.reportItems.filter((i) => obj.reportDone[i]).length / preset.reportItems.length) * 100)
 
   if (!current) return <div className="panel">Open a case.</div>
 
@@ -148,7 +139,7 @@ export default function Dashboard() {
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
-            {["Host", "Status", "Points", "local.txt", "proof.txt", "Proof screenshot"].map((h) => (
+            {["Host", "Status", "Points", ...preset.columns.map((c) => c.label)].map((h) => (
               <th key={h} style={{ textAlign: "left", fontSize: "0.786rem", color: "var(--text-dim)", padding: "0.429rem 0.571rem" }}>
                 {h}
               </th>
@@ -170,15 +161,15 @@ export default function Dashboard() {
                 <td style={{ padding: "0.429rem 0.571rem" }}>
                   <input type="number" style={{ width: "4.286rem" }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />
                 </td>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
-                  <input type="checkbox" checked={mm.local} onChange={(e) => setM(n.id, { local: e.target.checked })} />
-                </td>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
-                  <input type="checkbox" checked={mm.proof} onChange={(e) => setM(n.id, { proof: e.target.checked })} />
-                </td>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
-                  <input type="checkbox" checked={mm.screenshot} onChange={(e) => setM(n.id, { screenshot: e.target.checked })} />
-                </td>
+                {preset.columns.map((col) => (
+                  <td key={col.key} style={{ padding: "0.429rem 0.571rem" }}>
+                    <input 
+                      type="checkbox"
+                      checked={!!mm[col.key]}
+                      onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineObj>)}
+                    />
+                  </td>
+                ))}
               </tr>
             )
           })}
@@ -187,7 +178,7 @@ export default function Dashboard() {
 
       {shotMissing.length > 0 && (
         <div className="pill warn" style={{ display: "block", marginTop: "0.714rem" }}>
-          <Camera size={11} /> Missing proof screenshot with ip a / ipconfig on: {shotMissing.map((n) => n.data.label).join(", ")}
+          <Camera size={11} /> {preset.screenshotWarning} {shotMissing.map((n) => n.data.label).join(", ")}
         </div>
       )}
 
@@ -198,7 +189,7 @@ export default function Dashboard() {
               <ShieldCheck size={12} /> Report completeness · {reportPct}%
             </span>
           </div>
-          {REPORT_ITEMS.map((item) => (
+          {preset.reportItems.map((item) => (
             <label key={item} style={{ display: "flex", gap: "0.571rem", alignItems: "flex-start", padding: "0.214rem 0", fontSize: "0.929rem", cursor: "pointer" }}>
               <input
                 type="checkbox"

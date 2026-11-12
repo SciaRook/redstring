@@ -1,3 +1,72 @@
+export interface PointColumn {
+  key: "local" | "proof" | "screenshot"
+  label: string
+}
+
+export interface PointsPreset {
+  targetPoints: number
+  defaultPoints: number
+  columns: PointColumn[]
+  reportItems: string[]
+  screenshotWarning: string
+}
+
+export const OSCP_PRESET: PointsPreset = {
+  targetPoints: 70,
+  defaultPoints: 20,
+  columns: [
+    { key: "local", label: "local.txt" },
+    { key: "proof", label: "proof.txt" },
+    { key: "screenshot", label: "Proof screenshot" },
+  ],
+  reportItems: [
+    "Introduction and objective filled in",
+    "High-evel summary of compromised hosts",
+    "Enumeration documented for every target",
+    "Every exploit step has a screenshot",
+    "local.txt and proof.txt screenshots include ip a or ipconfig",
+    "Steps are reproducible by a third party",
+    "Privilege escalation documented per host",
+    "No template or placeholder sections left",
+  ],
+  screenshotWarning: "Missing proof screenshot with ip a / ipconfig on:",
+}
+
+const HTB_PRESET: PointsPreset = {
+  targetPoints: 100,
+  defaultPoints: 20,
+  columns: [
+    { key: "local", label: "user.txt" },
+    { key: "proof", label: "root.txt" },
+    { key: "screenshot", label: "Flag screenshot" },
+  ],
+  reportItems: [
+    "Enumeration documented for every box",
+    "User flag captured with proof",
+    "Privilege escalation to root documented",
+    "Steps are reproducible",
+  ],
+  screenshotWarning: "Missing flag screenshot on:",
+}
+
+const NETWORK_PRESET: PointsPreset = {
+  targetPoints: 100,
+  defaultPoints: 10,
+  columns: [
+    { key: "local", label: "User access" },
+    { key: "proof", label: "Admin / root" },
+    { key: "screenshot", label: "Evidence screenshot" },
+  ],
+  reportItems: [
+    "Scope and rules of engagement recorded",
+    "Enumeration documented for every host",
+    "Each compromise has evidence",
+    "Privilege escalation documented per host",
+    "Remediation guidance for every finding",
+  ],
+  screenshotWarning: "Missing evidence screenshot on:",
+}
+
 export interface Methodology {
   id: string
   label: string
@@ -5,6 +74,7 @@ export interface Methodology {
   // Open the Dashboard tab first when a case of this kind is opened with no saved tabs
   dashboardFirst: boolean
   dashboard: "points" | "hosts"
+  points?: PointsPreset
 }
 
 export const METHODOLOGIES: Methodology[] = [
@@ -14,6 +84,7 @@ export const METHODOLOGIES: Methodology[] = [
     description: "OffSec OSCP exam or lab: point-scored machines, proof screenshots, exam report.",
     dashboardFirst: true,
     dashboard: "points",
+    points: OSCP_PRESET,
   },
   {
     id: "htb",
@@ -21,6 +92,7 @@ export const METHODOLOGIES: Methodology[] = [
     description: "HTB machines or Pro Labs: enumerate, foothold, escalate.",
     dashboardFirst: false,
     dashboard: "points",
+    points: HTB_PRESET,
   },
   {
     id: "lab",
@@ -28,6 +100,7 @@ export const METHODOLOGIES: Methodology[] = [
     description: "A practice lab or course network of targeted machines.",
     dashboardFirst: true,
     dashboard: "points",
+    points: OSCP_PRESET,
   },
   {
     id: "network",
@@ -35,6 +108,7 @@ export const METHODOLOGIES: Methodology[] = [
     description: "An internal network engagement across many hosts and subnets.",
     dashboardFirst: false,
     dashboard: "points",
+    points: NETWORK_PRESET,
   },
   {
     id: "webapp",
