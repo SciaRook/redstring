@@ -2,8 +2,8 @@ import { create } from "zustand"
 import { invoke } from "@tauri-apps/api/core"
 import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
-
-export type TabKind = "note" | "dashboard" | "canvas" | "commands" | "payloads" | "intel" | "report" | "reference" | "search" | "engagement"
+import { isValidKind, type TabKind } from "../lib/viewKinds"
+export type { TabKind }
 
 export interface Tab {
   id: string
@@ -107,16 +107,12 @@ export const useApp = create<AppStore>((set, get) => ({
     const data = await api.loadCase(name)
     const session = (await api.readSession(name)) as Session | null
     let tabs: Tab[] = session?.tabs ?? []
-    const valid = new Set([
-      ...data.notes.map((n) => n.path),
-      "dashboard",
-      "canvas",
-      "commands",
-      "payloads",
-      "intel",
-      "report",
-    ])
-    tabs = tabs.filter((t) => t.kind !== "note" || (t.path && valid.has(t.path)))
+    const notePaths = new Set(data.notes.map((n) => n.path))
+    tabs = tabs.filter((t) => {
+      if (!isValidKind(t.kind)) return false
+      if (t.kind === "note") return !!t.path && notePaths.has(t.path)
+      return true
+    })
     if (tabs.length === 0) {
       if (getMethodology(data.meta.kind).dashboardFirst) {
         tabs = [{ id: "dashboard", kind: "dashboard", title: "Dashboard" }]

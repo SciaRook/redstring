@@ -5,36 +5,16 @@ import { useCanvas } from "./store/canvas"
 import type { TabKind } from "./store/app"
 import { api } from "./lib/api"
 import SettingsPanel from "./features/settings/SettingsPanel"
-import NoteEditor from "./features/editor/NoteEditor"
-import NetworkCanvas from "./features/canvas/NetworkCanvas"
 import CommandPalette from "./features/search/CommandPalette"
-import CommandGenerator from "./features/commands/CommandGenerator"
-import PayloadGenerator from "./features/payloads/PayloadGenerator"
-import IntelView from "./features/intel/IntelView"
-import Dashboard from "./features/dashboard/Dashboard"
-import GenericDashboard from "./features/dashboard/GenericDashboard"
-import { getMethodology } from "./lib/methodologies"
-import ReferenceViewer from "./features/search/ReferenceViewer"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
-import ReportBuilder from "./features/report/ReportBuilder"
-import EngagementPanel from "./features/engagement/EngagementPanel"
+import { RAIL_VIEWS, getView } from "./lib/views"
+import { useTranslation } from "react-i18next"
 import {
-  Plus, Settings as SettingsIcon, Search, Network, Terminal as TermIcon,
-  FileText, FilePlus2, Skull, KeyRound, LayoutDashboard, Trash2, PanelLeftClose, PanelLeft,
-  ClipboardList } from "lucide-react"
+  Plus, Settings as SettingsIcon, Search,
+  FileText, FilePlus2, Trash2, PanelLeftClose, PanelLeft } from "lucide-react"
 import { ask } from "@tauri-apps/plugin-dialog"
-
-const FIXED: { id: string; title: string; icon: typeof Network }[] = [
-  { id: "dashboard", title: "Dashboard", icon: LayoutDashboard },
-  { id: "canvas", title: "Canvas", icon: Network },
-  { id: "commands", title: "Commands", icon: TermIcon },
-  { id: "payloads", title: "Payloads", icon: Skull },
-  { id: "intel", title: "Intel", icon: KeyRound },
-  { id: "report", title: "Report", icon: FileText },
-  { id: "engagement", title: "Engagement", icon: ClipboardList },
-]
 
 const keyActivate = (fn: () => void) => (e: ReactKeyboardEvent) => {
   if (e.key === "Enter" || e.key === " ") {
@@ -50,6 +30,7 @@ export default function App() {
   const [showNew, setShowNew] = useState(false)
   const [toast, setToast] = useState("")
   const [newNote, setNewNote] = useState("")
+  const { t } = useTranslation()
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem("rs.sidebar") === "collapsed" } catch { return false }
@@ -135,23 +116,18 @@ export default function App() {
         </div>
       )
     }
-    const tab = app.tabs.find((t) => t.id === app.activeTab)
-    if (!tab) return <div className="center">No tab open</div>
-    if (tab.kind === "note" && tab.path) return <NoteEditor key={tab.path} path={tab.path} />
-    if (tab.kind === "reference" && tab.path) return <ReferenceViewer key={tab.path} path={tab.path} />
-    if (tab.kind === "dashboard") return getMethodology(app.current.meta.kind).dashboard === "points" ? <Dashboard /> : <GenericDashboard />
-    if (tab.kind === "canvas") return <NetworkCanvas />
-    if (tab.kind === "commands") return <CommandGenerator onToast={showToast} />
-    if (tab.kind === "payloads") return <PayloadGenerator onToast={showToast} />
-    if (tab.kind === "intel") return <IntelView />
-    if (tab.kind === "report") return <ReportBuilder onToast={showToast} />
-    if (tab.kind === "engagement") return <EngagementPanel />
-    return (
-      <div className="center">
-        <h2>{tab.title}</h2>
-        <p className="hint">This view isn't built yet.</p>
-      </div>
-    )
+    const tab = app.tabs.find((tb) => tb.id === app.activeTab)
+    if (!tab) return <div className="center">{t("shell.noTab")}</div>
+    const def = getView(tab.kind)
+    if (!def || (def.needsPath && !tab.path)) {
+      return (
+        <div className="center">
+          <h2>{tab.title}</h2>
+          <p className="hint">{t("shell.notBuilt")}</p>
+        </div>
+      )
+    }
+    return def.render({ path: tab.path, onToast: showToast, methodologyKind: app.current.meta.kind })
   }
 
   return (
@@ -219,21 +195,21 @@ export default function App() {
           <>
             <div className="sidebar-section">Workspace</div>
             <div style={{ padding: "0 0.571rem" }}>
-              {FIXED.map((f) => {
-                const active = app.activeTab === f.id
+              {RAIL_VIEWS.map((v) => {
+                const active = app.activeTab === v.kind
                 return (
                   <div
-                    key={f.id}
+                    key={v.kind}
                     className={`case-item ${active ? "active" : ""}`}
                     style={{ flexDirection: "row", alignItems: "center", gap: "0.571rem" }}
                     role="button"
                     tabIndex={0}
                     aria-current={active ? "page" : undefined}
-                    onClick={() => openFixed(f.id, f.title)}
-                    onKeyDown={keyActivate(() => openFixed(f.id, f.title))}
+                    onClick={() => openFixed(v.kind, t(v.titleKey))}
+                    onKeyDown={keyActivate(() => openFixed(v.kind, t(v.titleKey)))}
                   >
-                    <f.icon size={14} />
-                    {f.title}
+                    <v.icon size={14} />
+                    {t(v.titleKey)}
                   </div>
                 )
               })}
@@ -294,24 +270,24 @@ export default function App() {
       <main className="main">
         {app.current && !showSettings && (
           <div className="tabbar">
-            {app.tabs.map((t) => {
-              const active = app.activeTab === t.id
+            {app.tabs.map((tab) => {
+              const active = app.activeTab === tab.id
               return (
                 <div
-                  key={t.id}
+                  key={tab.id}
                   className={`tab ${active ? "active": ""}`}
                   role="button"
                   aria-current={active ? "true" : undefined}
-                  onClick={() => app.setActive(t.id)}
-                  onKeyDown={keyActivate(() => app.setActive(t.id))}
+                  onClick={() => app.setActive(tab.id)}
+                  onKeyDown={keyActivate(() => app.setActive(tab.id))}
                 >
-                  <span>{t.title}</span>
+                  <span>{getView(tab.kind)?.rail ? t(getView(tab.kind)!.titleKey) : tab.title}</span>
                   <button
                     className="x"
-                    aria-label={`Close ${t.title}`}
+                    aria-label={`Close ${tab.title}`}
                     onClick={(e) => {
                       e.stopPropagation()
-                      app.closeTab(t.id)
+                      app.closeTab(tab.id)
                     }}
                   >
                     x

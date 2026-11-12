@@ -18,5 +18,20 @@
       "title": "Language",
       "hint": "Interface language."
     }
+  },
+  "shell": {
+    "noTab": "No tab open",
+    "notBuilt": "This view isn't built yet"
+  },
+  "views": {
+    "dashboard": "Dashboard",
+    "canvas": "Canvas",
+    "commands": "Commands",
+    "payloads": "Payloads",
+    "intel": "Intel",
+    "report": "Report",
+    "engagement": "Engagement",
+    "note": "Note",
+    "reference": "Reference"
   }
 }
