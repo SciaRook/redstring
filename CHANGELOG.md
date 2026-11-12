@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-12
+
 ### Added
 - Engagement types are now a built-in methodology registry: OSCP, HTB, lab, internal network, web app, forensics, red team, generic. These are shown when creating a new case.
 - A neutral dashboard for non-OSCP engagement types.
@@ -63,7 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TheOriginalBob0705/redstring/releases/tag/v0.2.0
