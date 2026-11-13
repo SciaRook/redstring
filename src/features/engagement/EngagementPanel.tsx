@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { Engagement } from "../../lib/api"
 import { getMethodology } from "../../lib/methodologies"
@@ -13,6 +14,7 @@ const EMPTY: Engagement = {
 }
 
 export default function EngagementPanel() {
+  const { t } = useTranslation()
   const { current, saveMeta } = useApp()
   const [draft, setDraft] = useState<Engagement>(EMPTY)
   const [savedMsg, setSavedMsg] = useState(false)
@@ -21,10 +23,10 @@ export default function EngagementPanel() {
     setDraft(current?.meta.engagement ?? EMPTY)
   }, [current?.meta.name])
 
-  if (!current) return <div className="panel">Open a case.</div>
+  if (!current) return <div className="panel">{t("engagement.openCase")}</div>
 
   const up = (patch: Partial<Engagement>) => setDraft({ ...draft, ...patch })
-  const profileLabel = getMethodology(current.meta.kind).id === "oscp" ? "OSCP exam ID" : "Profile / engagement ID"
+  const profileLabel = getMethodology(current.meta.kind).id === "oscp" ? t("engagement.oscpId") : t("engagement.profileId")
 
   const save = async () => {
     await saveMeta({ ...current.meta, engagement: draft })
@@ -33,33 +35,31 @@ export default function EngagementPanel() {
   }
 
   return (
-    <div className="panel scroll" style={{ flex: 1, maxWidth: "48.571rem" }}>
-      <h2>Engagement</h2>
-      <div className="hint" style={{ marginBottom: "0.875rem" }}>
-        Scope, rules of engagement and client details for this case.
-      </div>
+    <div className="panel scroll form-narrow" style={{ flex: 1 }}>
+      <h2>{t("engagement.title")}</h2>
+      <div className="hint form-intro">{t("engagement.intro")}</div>
       <div className="row">
-        <div className="field" style={{ flex: 1 }}>
-          <label>Client</label>
+        <div className="field">
+          <label>{t("engagement.client")}</label>
           <input value={draft.client} onChange={(e) => up({ client: e.target.value })} />
         </div>
-        <div className="field" style={{ flex: 1 }}>
+        <div className="field">
           <label>{profileLabel}</label>
           <input value={draft.profileId} onChange={(e) => up({ profileId: e.target.value })} />
         </div>
       </div>
       <div className="row">
-        <div className="field" style={{ flex: 1 }}>
-          <label>Start date</label>
+        <div className="field">
+          <label>{t("engagement.start")}</label>
           <input type="date" value={draft.start} onChange={(e) => up({ start: e.target.value })} />
         </div>
-        <div className="field" style={{ flex: 1 }}>
-          <label>End date</label>
+        <div className="field">
+          <label>{t("engagement.end")}</label>
           <input type="date" value={draft.end} onChange={(e) => up({ end: e.target.value })} />
         </div>
       </div>
       <div className="field">
-        <label>Scope and target groups</label>
+        <label>{t("engagement.scope")}</label>
         <textarea
           rows={4}
           className="mono"
@@ -69,13 +69,13 @@ export default function EngagementPanel() {
         />
       </div>
       <div className="field">
-        <label>Rules of engagement</label>
+        <label>{t("engagement.roe")}</label>
         <textarea rows={4} value={draft.rulesOfEngagement} onChange={(e) => up({ rulesOfEngagement: e.target.value })} />
       </div>
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.857rem" }}>
-        {savedMsg && <span className="pill ok" style={{ flex: "none" }}>saved</span>}
-        <button className="primary" style={{ flex: "none" }} onClick={save}>
-          Save engagement
+      <div className="form-actions">
+        {savedMsg && <span className="pill ok">{t("engagement.saved")}</span>}
+        <button className="primary" onClick={save}>
+          {t("engagement.save")}
         </button>
       </div>
     </div>

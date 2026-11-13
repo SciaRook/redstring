@@ -1273,6 +1273,22 @@ h4 {
   padding: var(--sp-4);
 }
 
+.form-narrow {
+  max-width: 48.571rem;
+  margin: 0 auto;
+}
+
+.form-intro {
+  margin-bottom: var(--sp-3);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
 .settings {
   max-width: 48.571rem;
   margin: 0 auto;

@@ -182,5 +182,19 @@
     "pandocMissing": "pandoc not installed",
     "mdWritten": "Markdown written: {{path}}",
     "pdfWritten": "PDF written: {{path}}"
+  },
+  "engagement": {
+    "openCase": "Open a case.",
+    "title": "Engagement",
+    "intro": "Scope, rules of engagement and client details for this case.",
+    "client": "Client",
+    "oscpId": "OSCP exam ID",
+    "profileId": "Profile / engagement ID",
+    "start": "Start date",
+    "end": "End date",
+    "scope": "Scope and target groups",
+    "roe": "Rules of engagement",
+    "saved": "saved",
+    "save": "Save engagement"
   }
 }
