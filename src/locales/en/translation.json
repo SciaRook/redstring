@@ -50,5 +50,13 @@
     "engagement": "Engagement",
     "note": "Note",
     "reference": "Reference"
+  },
+  "status": {
+    "noCase": "No case open",
+    "hosts": "Hosts",
+    "findings": "Findings",
+    "creds": "Credentials",
+    "indexed": "Indexed {{n}} files",
+    "unsaved": "{{n}} unsaved"
   }
 }

@@ -247,15 +247,55 @@ pre,
 .app {
   display: grid;
   grid-template-columns: var(--rail-w) var(--explorer-w) 1fr;
+  grid-template-rows: 1fr auto;
   height: 100%;
 }
 
-.app[data-sidebar="collapsed"] {
+.app[data-explorer="collapsed"] {
   grid-template-columns: var(--rail-w) 1fr;
 }
 
-.app[data-sidebar="collapsed"] .explorer {
+.app[data-explorer="collapsed"] .explorer {
   display: none;
+}
+
+.statusbar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 1.714rem;
+  padding: 0 var(--sp-3);
+  background: var(--surface-1);
+  border-top: 1px solid var(--line);
+  font-size: var(--fz-xs);
+  color: var(--text-2);
+}
+
+.st-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.st-strong {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.st-dim {
+  color: var(--text-3);
+}
+
+.st-sep {
+  width: 1px;
+  height: 0.857rem;
+  background: var(--line);
+}
+
+.st-spacer {
+  flex: 1;
 }
 
 .rail {

@@ -9,6 +9,7 @@ import CommandPalette from "./features/search/CommandPalette"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
+import StatusBar from "./features/shell/StatusBar"
 import { RAIL_VIEWS, getView } from "./lib/views"
 import { useTranslation } from "react-i18next"
 import {
@@ -333,6 +334,7 @@ export default function App() {
           renderView()
         )}
       </main>
+      <StatusBar />
       {showNew && <NewCaseDialog onClose={() => setShowNew(false)} />}
       <CommandPalette />
       {toast && <div className="toast">{toast}</div>}
