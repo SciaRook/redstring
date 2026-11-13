@@ -102,5 +102,22 @@
     "creds": "Credentials",
     "indexed": "Indexed {{n}} files",
     "unsaved": "{{n}} unsaved"
+  },
+  "dashboard": {
+    "openCase": "Open a case.",
+    "snapshot": "Snapshot",
+    "export": "Export",
+    "snapshotSaved": "Snapshot saved: {{name}}",
+    "exported": "Exported to {{path}}",
+    "target": "Target",
+    "machines": "Machines",
+    "hostsEmpty": "Add host nodes on the canvas or import a scan to populate this.",
+    "reportCompleteness": "Report completeness · {{pct}}%",
+    "findings": "Findings ({{n}})",
+    "findingsEmpty": "Log findings in the Intel tab.",
+    "untitled": "(untitled)",
+    "col": { "host": "Host", "status": "Status", "points": "Points", "done": "Done" },
+    "points": { "of": "of {{max}} points · {{pct}}%", "proofLocal": "{{proof}} proof · {{local}} local"},
+    "hosts": { "of": "of {{max}} hosts done · {{pct}}%", "findings": "{{n}} findings", "title": "Hosts" }
   }
 }

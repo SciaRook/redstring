@@ -1,0 +1,107 @@
+import { ReactNode, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { open } from "@tauri-apps/plugin-dialog"
+import { api } from "../../lib/api"
+import { useApp } from "../../store/app"
+import { useIntel } from "../../store/intel"
+import { Archive, FolderOutput } from "lucide-react"
+
+export function DashHead({ right }: { right?: ReactNode }) {
+  const { t } = useTranslation()
+  const { current } = useApp()
+  const [snapCount, setSnapCount] = useState(0)
+  const [msg, setMsg] = useState("")
+
+  useEffect(() => {
+    if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
+  }, [current?.meta.name])
+
+  const flash = (m: string) => {
+    setMsg(m)
+    setTimeout(() => setMsg(""), 4000)
+  }
+
+  const doSnapshot = async () => {
+    if (!current) return
+    try {
+      const s = await api.snapshotCase(current.meta.name)
+      setSnapCount((c) => c + 1)
+      flash(t("dashboard.snapshotSaved", { name: s.name }))
+    } catch (e) {
+      flash(String(e))
+    }
+  }
+
+  const doExport = async () => {
+    if (!current) return
+    const dest = await open({ directory: true })
+    if (typeof dest !== "string") return
+    try {
+      const path = await api.exportCase(current.meta.name, dest)
+      flash(t("dashboard.exported", { path }))
+    } catch (e) {
+      flash(String(e))
+    }
+  }
+
+  if (!current) return null
+  return (
+    <div className="dash-head">
+      <h2>{current.meta.name}</h2>
+      <span className="pill">{current.meta.kind}</span>
+      <span className="spacer" />
+      {msg && <span className="pill ok">{msg}</span>}
+      <button className="icon-btn" onClick={doSnapshot}>
+        <Archive size={13} /> {t("dashboard.snapshot")}{snapCount > 0 ? `(${snapCount})` : ""}
+      </button>
+      <button className="icon-btn" onClick={doExport}>
+        <FolderOutput size={13} /> {t("dashboard.export")}
+      </button>
+      {right}
+    </div>
+  )
+}
+
+export function ScoreCard({ value, max, unitKey, complete, pill }: {
+  value: number
+  max: number
+  unitKey: string
+  complete: boolean
+  pill: ReactNode
+}) {
+  const { t } = useTranslation()
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  return (
+    <div className="scorecard">
+      <div className="scorecard-top">
+        <span className="scorecard-value" style={{ color: complete ? "var(--ok)" : "var(--text)" }}>{value}</span>
+        <span className="hint">{t(unitKey, { max, pct })}</span>
+        <span className="spacer" />
+        {pill}
+      </div>
+      <div className="progress">
+        <div className="progress-fill" style={{ width: `${pct}%`, background: complete ? "var(--ok)" : "var(--accent)" }} />
+      </div>
+    </div>
+  )
+}
+
+export function FindingsList() {
+  const { t } = useTranslation()
+  const { findings } = useIntel()
+  return (
+    <>
+      <div className="section-label">{t("dashboard.findings", { n: findings.length })}</div>
+      {findings.length === 0 && <div className="hint">{t("dashboard.findingsEmpty")}</div>}
+      {findings.map((f) => (
+        <div key={f.id} className="finding-row">
+          <span className="pill" style={{ flex: "none", color: `var(--sev-${f.severity})`, borderColor: `var(--sev-${f.severity})` }}>
+            {f.severity}
+          </span>
+          <span style={{ flex: 1 }}>{f.title || t("dashboard.untitled")}</span>
+          <span className="hint">{f.status}</span>
+        </div>
+      ))}
+    </>
+  )
+}

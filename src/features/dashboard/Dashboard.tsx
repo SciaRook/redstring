@@ -3,10 +3,10 @@ import { api } from "../../lib/api"
 import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
-import { useIntel } from "../../store/intel"
+import { useTranslation } from "react-i18next"
 import { STATUS_COLOR, Status } from "../canvas/types"
-import { open } from "@tauri-apps/plugin-dialog"
-import { Flag, Camera, ShieldCheck, Archive, FolderOutput } from "lucide-react"
+import { Flag, Camera, ShieldCheck } from "lucide-react"
+import { DashHead, ScoreCard, FindingsList } from "./common"
 
 interface MachineObj {
   points: number
@@ -24,46 +24,12 @@ interface Objectives {
 const DEFAULT: Objectives = { targetPoints: 70, machines: {}, reportDone: {} }
 
 export default function Dashboard() {
+  const { t } = useTranslation()
   const { current } = useApp()
   const { nodes } = useCanvas()
-  const { findings } = useIntel()
   const [obj, setObj] = useState<Objectives>(DEFAULT)
   const [loaded, setLoaded] = useState(false)
-  const [snapCount, setSnapCount] = useState(0)
-  const [msg, setMsg] = useState("")
   const preset = getMethodology(current?.meta.kind ?? "oscp").points ?? OSCP_PRESET
-
-  useEffect(() => {
-    if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
-  }, [current?.meta.name])
-
-  const flash = (m: string) => {
-    setMsg(m)
-    setTimeout(() => setMsg(""), 4000)
-  }
-
-  const doSnapshot = async () => {
-    if (!current) return
-    try {
-      const s = await api.snapshotCase(current.meta.name)
-      setSnapCount((c) => c + 1)
-      flash(`Snapshot saved: ${s.name}`)
-    } catch (e) {
-      flash(String(e))
-    }
-  }
-
-  const doExport = async () => {
-    if (!current) return
-    const dest = await open({ directory: true })
-    if (typeof dest !== "string") return
-    try {
-      const path = await api.exportCase(current.meta.name, dest)
-      flash(`Exported to ${path}`)
-    } catch (e) {
-      flash(String(e))
-    }
-  }
 
   useEffect(() => {
     if (!current) return
@@ -80,69 +46,53 @@ export default function Dashboard() {
     if (current) void api.writeCaseDoc(current.meta.name, "objectives.json", next)
   }
 
+  if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
+
   const machines = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type))
   const m = (id: string): MachineObj => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
   const setM = (id: string, patch: Partial<MachineObj>) =>
     save({ ...obj, machines: { ...obj.machines, [id]: { ...m(id), ...patch } } })
 
+  const target = obj.targetPoints || preset.targetPoints
   const earned = machines.reduce((sum, n) => sum + (m(n.id).proof ? m(n.id).points : 0), 0)
-  const pct = Math.min(100, Math.round((earned / (obj.targetPoints || preset.targetPoints)) * 100))
   const localCount = machines.filter((n) => m(n.id).local).length
   const proofCount = machines.filter((n) => m(n.id).proof).length
   const shotMissing = machines.filter((n) => (m(n.id).local || m(n.id).proof) && !m(n.id).screenshot)
   const reportPct = Math.round((preset.reportItems.filter((i) => obj.reportDone[i]).length / preset.reportItems.length) * 100)
 
-  if (!current) return <div className="panel">Open a case.</div>
-
   return (
     <div className="panel scroll" style={{ flex: 1 }}>
-      <div className="row" style={{ alignItems: "center", gap: "1.143rem" }}>
-        <h2 style={{ margin: 0, flex: "none" }}>{current.meta.name}</h2>
-        <span className="pill">{current.meta.kind}</span>
-        <span className="spacer" />
-        {msg && <span className="pill ok">{msg}</span>}
-        <button className="icon-btn" style={{ flex: "none" }} onClick={doSnapshot}>
-          <Archive size={13} /> Snapshot{snapCount > 0 ? ` (${snapCount})` : ""}
-        </button>
-        <button className="icon-btn" style={{ flex: "none" }} onClick={doExport}>
-          <FolderOutput size={13} /> Export
-        </button>
-        <label className="hint">Target</label>
-        <input
-          type="number"
-          style={{ width: "5rem" }}
-          value={obj.targetPoints}
-          onChange={(e) => save({ ...obj, targetPoints: Number(e.target.value) || 0 })}
-        />
-      </div>
+      <DashHead
+        right={
+          <>
+            <label className="hint">{t("dashboard.target")}</label>
+            <input
+              type="number"
+              style={{ width: "5rem" }}
+              value={obj.targetPoints}
+              onChange={(e) => save({ ...obj, targetPoints: Number(e.target.value) || 0 })}
+            />
+          </>
+        }
+      />
 
-      <div style={{ margin: "1.143rem 0", background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "0.714rem", padding: "1.143rem" }}>
-        <div className="row" style={{ alignItems: "baseline" }}>
-          <span style={{ fontSize: "2.429rem", fontWeight: 700, color: earned >= obj.targetPoints ? "var(--ok)" : "var(--text)" }}>
-            {earned}
-          </span>
-          <span className="hint">of {obj.targetPoints} points · {pct}%</span>
-          <span className="spacer" />
-          <span className="pill">
-            <Flag size={11} /> {proofCount} proof · {localCount} local
-          </span>
-        </div>
-        <div style={{ height: "0.714rem", background: "var(--bg-3)", borderRadius: "0.429rem", marginTop: "0.714rem", overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: earned >= obj.targetPoints ? "var(--ok)" : "var(--accent)" }} />
-        </div>
-      </div>
+      <ScoreCard
+        value={earned}
+        max={target}
+        unitKey="dashboard.points.of"
+        complete={earned >= target}
+        pill={<span className="pill"><Flag size={11} /> {t("dashboard.points.proofLocal", { proof: proofCount, local: localCount })}</span>}
+      />
 
-      {!loaded && <div className="hint">Loading...</div>}
+      {!loaded && <div className="hint">{t("common.loading")}</div>}
 
-      <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>Machines</div>
-      {machines.length === 0 && <div className="hint">Add host nodes on the canvas or import a scan to populate this.</div>}
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <div className="section-label">{t("dashboard.machines")}</div>
+      {machines.length === 0 && <div className="hint">{t("dashboard.hostsEmpty")}</div>}
+      <table className="data-table">
         <thead>
           <tr>
-            {["Host", "Status", "Points", ...preset.columns.map((c) => c.label)].map((h) => (
-              <th key={h} style={{ textAlign: "left", fontSize: "0.786rem", color: "var(--text-dim)", padding: "0.429rem 0.571rem" }}>
-                {h}
-              </th>
+            {[t("dashboard.col.host"), t("dashboard.col.status"), t("dashboard.col.points"), ...preset.columns.map((c) => c.label)].map((h) => (
+              <th key={h}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -150,24 +100,18 @@ export default function Dashboard() {
           {machines.map((n) => {
             const mm = m(n.id)
             return (
-              <tr key={n.id} style={{ borderTop: "1px solid var(--line)" }}>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
-                  {n.data.label} <span className="mono hint">{n.data.ip}</span>
-                </td>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
+              <tr key={n.id}>
+                <td>{n.data.label} <span className="mono hint">{n.data.ip}</span></td>
+                <td>
                   <span className="ring" style={{ background: STATUS_COLOR[(n.data.status as Status) ?? "unscanned"], display: "inline-block" }} />{" "}
                   {n.data.status ?? "unscanned"}
                 </td>
-                <td style={{ padding: "0.429rem 0.571rem" }}>
+                <td>
                   <input type="number" style={{ width: "4.286rem" }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />
                 </td>
                 {preset.columns.map((col) => (
-                  <td key={col.key} style={{ padding: "0.429rem 0.571rem" }}>
-                    <input 
-                      type="checkbox"
-                      checked={!!mm[col.key]}
-                      onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineObj>)}
-                    />
+                  <td key={col.key}>
+                    <input type="checkbox" checked={!!mm[col.key]} onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineObj>)} />
                   </td>
                 ))}
               </tr>
@@ -177,40 +121,27 @@ export default function Dashboard() {
       </table>
 
       {shotMissing.length > 0 && (
-        <div className="pill warn" style={{ display: "block", marginTop: "0.714rem" }}>
+        <div className="pill warn" style={{ display: "block", marginTop: "var(--sp-2)" }}>
           <Camera size={11} /> {preset.screenshotWarning} {shotMissing.map((n) => n.data.label).join(", ")}
         </div>
       )}
 
-      <div className="row" style={{ gap: "1.429rem", marginTop: "1.429rem", alignItems: "flex-start" }}>
-        <div style={{ flex: 1 }}>
-          <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>
-            <span>
-              <ShieldCheck size={12} /> Report completeness · {reportPct}%
-            </span>
-          </div>
+      <div className="dash-cols">
+        <div>
+          <div className="section-label"><ShieldCheck size={12} /> {t("dashboard.reportCompleteness", { pct: reportPct })}</div>
           {preset.reportItems.map((item) => (
-            <label key={item} style={{ display: "flex", gap: "0.571rem", alignItems: "flex-start", padding: "0.214rem 0", fontSize: "0.929rem", cursor: "pointer" }}>
+            <label key={item} className="check-row">
               <input
                 type="checkbox"
                 checked={!!obj.reportDone[item]}
                 onChange={(e) => save({ ...obj, reportDone: { ...obj.reportDone, [item]: e.target.checked } })}
-                style={{ flex: "none", marginTop: "0.143rem" }}
               />
-              <span style={{ color: obj.reportDone[item] ? "var(--text-dim)" : "var(--text)" }}>{item}</span>
+              <span style={{ color: obj.reportDone[item] ? "var(--text-2)" : "var(--text)" }}>{item}</span>
             </label>
           ))}
         </div>
-        <div style={{ flex: 1 }}>
-          <div className="sidebar-section" style={{ padding: "0.286rem 0" }}>Findings ({findings.length})</div>
-          {findings.length === 0 && <div className="hint">Log findings in the Intel tab.</div>}
-          {findings.map((f) => (
-            <div key={f.id} className="row" style={{ alignItems: "center", padding: "0.143rem 0" }}>
-              <span className="pill" style={{ flex: "none" }}>{f.severity}</span>
-              <span style={{ flex: 1 }}>{f.title || "(untitled)"}</span>
-              <span className="hint">{f.status}</span>
-            </div>
-          ))}
+        <div>
+          <FindingsList />
         </div>
       </div>
     </div>

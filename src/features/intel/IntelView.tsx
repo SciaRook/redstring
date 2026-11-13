@@ -123,7 +123,7 @@ function CredVault() {
 
       {harvested.length > 0 && (
         <>
-          <div className="sidebar-section" style={{ padding: "1.143rem 0 0.429rem" }}>From canvas nodes</div>
+          <div className="section-label" style={{ padding: "1.143rem 0 0.429rem" }}>From canvas nodes</div>
           {harvested.map((h) => (
             <div key={h.id} className="row" style={{ alignItems: "center", marginBottom: "0.286rem" }}>
               <span className="mono" style={{ flex: 1 }}>
