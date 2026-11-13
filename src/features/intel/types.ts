@@ -2,6 +2,12 @@ export type SecretType = "password" | "hash" | "key" | "token"
 export type Severity = "info" | "low" | "medium" | "high" | "critical"
 export type FindingStatus = "open" | "exploited" | "reported"
 
+export interface EvidenceItem {
+  id: string
+  image: string
+  caption?: string
+}
+
 export interface Credential {
   id: string
   username: string
@@ -26,6 +32,7 @@ export interface Finding {
   remediation?: string
   cvss?: string
   assets?: string[]
+  evidence?: EvidenceItem[]
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]

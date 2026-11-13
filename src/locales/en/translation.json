@@ -139,6 +139,8 @@
       "titlePlaceholder": "Finding title",
       "assets": "Affected hosts",
       "addAsset": "Add host",
+      "evidence": "Evidence",
+      "captionPlaceholder": "caption",
       "descPlaceholder": "Description, impact and steps",
       "cwe": "CWE",
       "cve": "CVE",

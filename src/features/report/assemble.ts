@@ -49,6 +49,14 @@ export function findingsDetail(findings: Finding[], nodes: HostNode[]): string {
       if (f.remediation) lines.push("", "**Remediation**", "", f.remediation)
       const refs = (f.references ?? []).map((r) => r.trim()).filter(Boolean)
       if (refs.length) lines.push("", "**References**", "", ...refs.map((r) => `- ${r}`))
+      const shots = f.evidence ?? []
+      if (shots.length) {
+        lines.push("", "**Evidence**")
+        for (const ev of shots) {
+          lines.push("", `![[${ev.image}]]`)
+          if (ev.caption) lines.push("", `*${ev.caption}*`)
+        }
+      }
       return lines.join("\n")
     })
     .join("\n\n")

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, findingsTable, numberFigures } from "./assemble"
+import { hostTable, findingsTable, findingsDetail, numberFigures } from "./assemble"
 import { HostNode } from "../canvas/types"
 import { Finding } from "../intel/types"
 
@@ -35,5 +35,26 @@ describe("report assemble", () => {
     expect(once).toContain("![Figure 1: scan](a.png)")
     expect(once).toContain("![Figure 2: shell](b.png)")
     expect(numberFigures(once)).toBe(once)
+  })
+
+  it("findings detail embed evidence with captions", () => {
+    const f: Finding[] = [
+      {
+        id: "a",
+        title: "RCE",
+        severity: "high",
+        status: "open",
+        description: "d",
+        evidence: [{ id: "e1", image: "shot.png", caption: "root shell" }],
+      },
+    ]
+    const md = findingsDetail(f, nodes)
+    expect(md).toContain("![[shot.png]]")
+    expect(md).toContain("*root shell*")
+  })
+
+  it("findings detail without evidence emits no evidence block", () => {
+    const f: Finding[] = [{ id: "a", title: "X", severity: "low", status: "open", description: "" }]
+    expect(findingsDetail(f, nodes)).not.toContain("**Evidence**")
   })
 })

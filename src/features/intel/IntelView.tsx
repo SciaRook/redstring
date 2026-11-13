@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { api } from "../../lib/api"
 import { useIntel } from "../../store/intel"
 import { useActivity } from "../../store/activity"
 import { useCanvas } from "../../store/canvas"
 import {
   Credential,
   Finding,
+  EvidenceItem,
   SEVERITIES,
   SECRET_TYPES,
   FINDING_STATUSES,
@@ -13,6 +15,8 @@ import {
   newId,
 } from "./types"
 import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
+import { useApp, resolveImage, storageBase } from "../../store/app"
+import { convertFileSrc } from "@tauri-apps/api/core"
 import { Plus, Trash2, Download, X } from "lucide-react"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
@@ -184,6 +188,23 @@ function FindingsTable() {
   const { t } = useTranslation()
   const { findings, setFindings } = useIntel()
   const { nodes } = useCanvas()
+  const { current, settings, nameIndex } = useApp()
+  const imgUrl = (name: string) => {
+    if (!current || !settings) return ""
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), name)
+    return p ? convertFileSrc(p) : ""
+  }
+  const addShot = async (f: Finding, file: File) => {
+    if (!current) return
+    const dataUrl: string = await new Promise((res) => {
+      const r = new FileReader()
+      r.onload = () => res(r.result as string)
+      r.readAsDataURL(file)
+    })
+    const name = await api.saveImage(current.meta.name, dataUrl)
+    const item: EvidenceItem = { id: newId("e"), image: name, caption: "" }
+    up(f.id, { evidence: [...(f.evidence ?? []), item] })
+  }
   const hostNodes = nodes
     .filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
     .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
@@ -292,6 +313,43 @@ function FindingsTable() {
                 value={(f.references ?? []).join("\n")}
                 onChange={(e) => up(f.id, { references: e.target.value.split("\n") })}
               />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.evidence")}</label>
+              <div className="evidence-grid">
+                {(f.evidence ?? []).map((ev) => (
+                  <figure key={ev.id} className="evidence-item">
+                    <img src={imgUrl(ev.image)} alt={ev.caption || ev.image} />
+                    <input
+                      placeholder={t("intel.findings.captionPlaceholder")}
+                      value={ev.caption ?? ""}
+                      onChange={(e) =>
+                        up(f.id, {
+                          evidence: (f.evidence ?? []).map((x) => (x.id === ev.id ? { ...x, caption: e.target.value } : x)),
+                        }) 
+                      }
+                    />
+                    <button
+                      className="icon-btn evidence-del"
+                      onClick={() => up(f.id, { evidence: (f.evidence ?? []).filter((x) => x.id !== ev.id) })}
+                    >
+                      <X size={12} />
+                    </button>
+                  </figure>
+                ))}
+                <label className="evidence-add">
+                  <Plus size={16} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) void addShot(f, file)
+                      e.target.value = ""
+                    }}
+                  />
+                </label>
+              </div>
             </div>
             <CvssEditor value={f.cvss} onChange={(cvss) => up(f.id, { cvss })} />
           </div>
