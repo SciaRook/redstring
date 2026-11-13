@@ -160,5 +160,18 @@
     "drawTunnel": "Draw tunnel",
     "tunnelDrawn": "Tunnel drawn: {{from}} → {{to}}",
     "tunnelFallback": "Assign roles on canvas nodes to link the tunnel. Added a command note instead."
+  },
+  "payloads": {
+    "all": "All",
+    "lhost": "LHOST",
+    "lport": "LPORT",
+    "encoding": "Encoding (reverse shells)",
+    "platform": "Platform",
+    "filter": "Filter",
+    "copy": "Copy",
+    "insert": "Insert",
+    "copied": "Copied",
+    "inserted": "Inserted into note",
+    "prefill": "LHOST prefilled from attacker node {{label}}"
   }
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { render, encode, Encoding, Context } from "../../lib/template"
@@ -20,6 +21,7 @@ export function insertIntoNote(text: string) {
 }
 
 export default function PayloadGenerator({ onToast }: { onToast: (m: string) => void }) {
+  const { t } = useTranslation()
   const { settings, activeTab, tabs } = useApp()
   const { nodes } = useCanvas()
   const attacker = nodes.find((n) => n.data.role === "attacker" && n.data.ip)
@@ -51,14 +53,14 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
 
   const copy = (text: string) => {
     void navigator.clipboard.writeText(text)
-    onToast("Copied")
+    onToast(t("payloads.copied"))
   }
 
   return (
     <div className="commands-view">
       <div className="cat-list">
         <div className={`cat ${group === "all" ? "on" : ""}`} onClick={() => setGroup("all")}>
-          <span>All</span>
+          <span>{t("payloads.all")}</span>
           <span className="tag">{PAYLOADS.length}</span>
         </div>
         {GROUPS.map((g) => (
@@ -70,16 +72,16 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
       </div>
       <div className="main" style={{ flex: 1 }}>
         <div className="toolbar">
-          <div className="field" style={{ flex: "none" }}>
-            <label>LHOST</label>
-            <input className="mono" style={{ width: "10.714rem" }} value={lhost} onChange={(e) => setLhost(e.target.value)} />
+          <div className="field">
+            <label>{t("payloads.lhost")}</label>
+            <input className="mono lhost-input" value={lhost} onChange={(e) => setLhost(e.target.value)} />
           </div>
-          <div className="field" style={{ flex: "none" }}>
-            <label>LPORT</label>
-            <input className="mono" style={{ width: "6.429rem" }} value={lport} onChange={(e) => setLport(e.target.value)} />
+          <div className="field">
+            <label>{t("payloads.lport")}</label>
+            <input className="mono lport-input" value={lport} onChange={(e) => setLport(e.target.value)} />
           </div>
-          <div className="field" style={{ flex: "none" }}>
-            <label>Encoding (reverse shells)</label>
+          <div className="field">
+            <label>{t("payloads.encoding")}</label>
             <select value={enc} onChange={(e) => setEnc(e.target.value as Encoding)}>
               {ENCODINGS.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -88,8 +90,8 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
               ))}
             </select>
           </div>
-          <div className="field" style={{ flex: "none" }}>
-            <label>Platform</label>
+          <div className="field">
+            <label>{t("payloads.platform")}</label>
             <select value={platform} onChange={(e) => setPlatform(e.target.value as Platform | "all")}>
               {PLATFORMS.map((x) => (
                 <option key={x} value={x}>
@@ -99,13 +101,13 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
             </select>
           </div>
           <span className="spacer" />
-          <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: "0.571rem", top: "0.643rem", color: "var(--text-dim)" }} />
-            <input style={{ paddingLeft: "1.857rem" }} placeholder="Filter" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <div className="toolbar-search">
+            <Search size={13} />
+            <input placeholder={t("payloads.filter")} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
         <div className="panel" style={{ flex: 1 }}>
-          {attacker && <div className="hint" style={{ marginBottom: "0.571rem" }}>LHOST prefilled from attacker node {attacker.data.label}</div>}
+          {attacker && <div className="hint payload-note">{t("payloads.prefill", { label: attacker.data.label })}</div>}
           {list.map((p) => {
             const text = out(p)
             return (
@@ -115,19 +117,18 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
                   <span className="tag">{p.platform}</span>
                   {p.encodable && enc !== "raw" && <span className="tag user">{enc}</span>}
                   <span className="spacer" />
-                  <button className="icon-btn" style={{ padding: "0.143rem 0.429rem" }} onClick={() => copy(text)}>
-                    <Copy size={12} /> Copy
+                  <button className="icon-btn" onClick={() => copy(text)}>
+                    <Copy size={12} /> {t("payloads.copy")}
                   </button>
                   {activeIsNote && (
                     <button
                       className="icon-btn"
-                      style={{ padding: "0.143rem 0.429rem" }}
                       onClick={() => {
                         insertIntoNote("```\n" + text + "\n```\n")
-                        onToast("Inserted into note")
+                        onToast(t("payloads.inserted"))
                       }}
                     >
-                      <FileDown size={12} /> Insert
+                      <FileDown size={12} /> {t("payloads.insert")}
                     </button>
                   )}
                 </div>
