@@ -14,9 +14,53 @@
     }
   },
   "settings": {
-    "language": {
-      "title": "Language",
-      "hint": "Interface language."
+    "title": "Settings",
+    "vaultFound": "Vault found",
+    "vaultMissing": "Vault missing",
+    "pandocFound": "pandoc found",
+    "pandocMissing": "pandoc missing",
+    "storage": { "title": "Storage" },
+    "vaultRoot": "Vault root",
+    "dataDir": "Data directory (optional)",
+    "storageHint": "Where cases are stored. Empty keeps them inside the vault. Set a path to store cases independently of any Obsidian vault. Global search and in-note image previews for out-of-vault cases will come with the vault plugin.",
+    "casesDir": "Cases directory (in vault)",
+    "attachmentsDir": "Attachments directory",
+    "userRulesDir": "User rules directory (in vault)",
+    "indexRoots": "Index roots (relative to vault, one per line, empty means whole vault)",
+    "reporting": { "title": "Reporting" },
+    "oscpId": "OSCP ID",
+    "author": "Author",
+    "pandocPath": "pandoc path",
+    "pandocWarn": "pandoc is needed for PDF export. Install it with winget install JohnMacFarlane.Pandoc",
+    "listener": { "title": "Listener defaults", "hint": "Default LHOST and LPORT for generated reverse shells and payloads." },
+    "lhost": "LHOST",
+    "lport": "LPORT",
+    "save": "Save settings",
+    "saved": "saved",
+    "appearance": { "title": "Appearance", "hint": "Colour theme. System follows your operating system." },
+    "theme": { "system": "System", "light": "Light", "dark": "Dark" },
+    "language": { "title": "Language", "hint": "Interface language." },
+    "privacy": {
+      "title": "Data and privacy",
+      "hint": "Export a single zip of every case and all of its data, for a backup or a portable copy.",
+      "exportAll": "Export all cases",
+      "exporting": "Exporting",
+      "deleteAll": "Delete all cases",
+      "exported": "Exported all cases to {{path}}",
+      "erased": "Erased {{n}} cases",
+      "confirm1": "Delete ALL cases? This permanently removes every case and all its notes, credentials, and findings from your disk.",
+      "confirm1Title": "Delete all cases",
+      "confirm2": "This cannot be undone. If you want a copy, export first. Really erase every case?",
+      "confirm2Title": "Confirm erase"
+    },
+    "reference": {
+      "title": "Reference library",
+      "hint": "Clone open source pentest references to your machine and search them offline with Ctrl+K. Content is fetched on demand. Each source keeps its own license, shown below. Sync before an exam, while online.",
+      "sync": "Sync",
+      "update": "Update",
+      "working": "Working",
+      "files": "{{n}} files",
+      "indexed": "{{id}}: indexed {{n}} files"
     }
   },
   "shell": {

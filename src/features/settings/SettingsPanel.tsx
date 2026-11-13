@@ -10,51 +10,44 @@ import { LOCALES, setLocale } from "../../lib/i18n"
 function Language() {
   const { t, i18n } = useTranslation()
   return (
-    <div style={{ marginTop: "var(--sp-5)" }}>
+    <section className="settings-group">
       <h3>{t("settings.language.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)"}}>
-        {t("settings.language.hint")}
-      </div>
+      <div className="hint" style={{ marginBottom: "var(--sp-2)"}}>{t("settings.language.hint")}</div>
       <select value={i18n.language} onChange={(e) => setLocale(e.target.value)} style={{ maxWidth: "14rem" }}>
         {LOCALES.map((l) => (
           <option key={l.id} value={l.id}>{l.label}</option>
         ))}
       </select>
-    </div>
+    </section>
   )
 }
 
 function Appearance() {
+  const { t } = useTranslation()
   const theme = useTheme((s) => s.theme)
   const setTheme = useTheme((s) => s.setTheme)
   const opts: { v: Theme; label: string }[] = [
-    { v: "system", label: "System" },
-    { v: "light", label: "Light" },
-    { v: "dark", label: "Dark" },
+    { v: "system", label: t("settings.theme.system") },
+    { v: "light", label: t("settings.theme.light") },
+    { v: "dark", label: t("settings.theme.dark") },
   ]
   return (
-    <div style={{ marginTop: "1.429rem" }}>
-      <h3>Appearance</h3>
-      <div className="hint" style={{ marginBottom: "0.714rem" }}>
-        Colour theme. System follows your operating system.
-      </div>
+    <section className="settings-group">
+      <h3>{t("settings.appearance.title")}</h3>
+      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.appearance.hint")}</div>
       <div className="row">
         {opts.map((o) => (
-          <button
-            key={o.v}
-            className={theme === o.v ? "primary" : ""}
-            style={{ flex: "none" }}
-            onClick={() => setTheme(o.v)}
-          >
+          <button key={o.v} className={theme === o.v ? "primary" : ""} style={{ flex: "none" }} onClick={() => setTheme(o.v)}>
             {o.label}
           </button>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
 function DataPrivacy() {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState("")
   const deleteAllCases = useApp((s) => s.deleteAllCases)
@@ -66,7 +59,7 @@ function DataPrivacy() {
     setMsg("")
     try {
       const path = await api.exportAll(dir)
-      setMsg(`Exported all cases to ${path}`)
+      setMsg(t("settings.privacy.exported", { path }))
     } catch (e) {
       setMsg(String(e))
     }
@@ -74,15 +67,15 @@ function DataPrivacy() {
   }
 
   const deleteAll = async () => {
-    const ok1 = await ask("Delete ALL cases? This permanently removes every case and all its notes, credentials, and findings from your disk.", { title: "Delete all cases", kind: "warning" })
+    const ok1 = await ask(t("settings.privacy.confirm1"), { title: t("settings.privacy.confirm1Title"), kind: "warning" })
     if (!ok1) return
-    const ok2 = await ask("This cannot be undone. If you want a copy, export first. Really erase every case?", { title: "Confirm erase", kind: "warning" })
+    const ok2 = await ask(t("settings.privacy.confirm2"), { title: t("settings.privacy.confirm2Title"), kind: "warning" })
     if (!ok2) return
     setBusy(true)
     setMsg("")
     try {
       const n = await deleteAllCases()
-      setMsg(`Erased ${n} case${n === 1 ? "": "s"}`)
+      setMsg(t("settings.privacy.erased", { n }))
     } catch (e) {
       setMsg(String(e))
     }
@@ -90,38 +83,37 @@ function DataPrivacy() {
   }
 
   return (
-    <div style={{ marginTop: "1.429rem" }}>
-      <h3>Data and privacy</h3>
-      <div className="hint" style={{ marginBottom: "0.714rem" }}>
-        Export a single zip of every case and all of its data, for a backup or a portable copy to take with you.
+    <section className="settings-group">
+      <h3>{t("settings.privacy.title")}</h3>
+      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.privacy.hint")}</div>
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
+      <div className="row">
+        <button className="icon-btn" style={{ flex: "none" }} disabled={busy} onClick={exportAll}>
+          <FolderOpen size={13} /> {busy ? t("settings.privacy.exporting") : t("settings.privacy.exportAll")}
+        </button>
+        <button className="icon-btn" style={{ flex: "none" }} disabled={busy} onClick={deleteAll}>
+          <Trash2 size={13} /> {t("settings.privacy.deleteAll")}
+        </button>
       </div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "0.571rem" }}>{msg}</div>}
-      <button className="icon-btn" disabled={busy} onClick={exportAll}>
-        <FolderOpen size={13} /> {busy ? "Exporting" : "Export all cases"}
-      </button>
-      <button className="icon-btn" style={{ marginLeft: "0.571rem" }} disabled={busy} onClick={deleteAll}>
-        <Trash2 size={13} /> Delete all cases
-      </button>
-    </div>
+    </section>
   )
 }
 
 function ReferenceManager() {
+  const { t } = useTranslation()
   const [sources, setSources] = useState<ReferenceSource[]>([])
   const [busy, setBusy] = useState("")
   const [msg, setMsg] = useState("")
 
   const refresh = () => api.referenceSources().then(setSources)
-  useEffect(() => {
-    void refresh()
-  }, [])
+  useEffect(() => { void refresh() }, [])
 
   const sync = async (id: string) => {
     setBusy(id)
     setMsg("")
     try {
       const n = await api.syncReference(id)
-      setMsg(`${id}: indexed ${n} files`)
+      setMsg(t("settings.reference.indexed", { id, n }))
       await refresh()
     } catch (e) {
       setMsg(String(e))
@@ -141,25 +133,21 @@ function ReferenceManager() {
   }
 
   return (
-    <div style={{ marginTop: "1.429rem" }}>
-      <h3>Reference library</h3>
-      <div className="hint" style={{ marginBottom: "0.714rem" }}>
-        Clone open source pentest references to your machine and search them offline with Ctrl+K. Content is fetched on
-        demand and never shipped with the app. Each source keeps its own license, shown below. Sync before an exam, while
-        online.
-      </div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "0.571rem" }}>{msg}</div>}
+    <section className="settings-group">
+      <h3>{t("settings.reference.title")}</h3>
+      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.reference.hint")}</div>
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
       {sources.map((s) => (
-        <div key={s.id} className="row" style={{ alignItems: "center", padding: "0.5rem 0", borderTop: "1px solid var(--line)" }}>
-          <div style={{ flex: 1 }}>
+        <div key={s.id} className="ref-source">
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div>
-              <strong>{s.name}</strong> {s.synced && <span className="pill ok">{s.files} files</span>}
+              <strong>{s.name}</strong> {s.synced && <span className="pill ok">{t("settings.reference.files", { n: s.files })}</span>}
             </div>
             <div className="hint mono">{s.url}</div>
             <div className="hint">{s.license}</div>
           </div>
           <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => sync(s.id)}>
-            <RefreshCw size={13} /> {busy === s.id ? "Working" : s.synced ? "Update" : "Sync"}
+            <RefreshCw size={13} /> {busy === s.id ? t("settings.reference.working") : s.synced ? t("settings.reference.update") : t("settings.reference.sync")}
           </button>
           {s.synced && (
             <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => remove(s.id)}>
@@ -168,21 +156,11 @@ function ReferenceManager() {
           )}
         </div>
       ))}
-    </div>
+    </section>
   )
 }
 
-function Row({
-  label,
-  value,
-  onChange,
-  pick,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  pick?: () => void
-}) {
+function Row({ label, value, onChange, pick, }: { label: string; value: string; onChange: (v: string) => void; pick?: () => void}) {
   return (
     <div className="field">
       <label>{label}</label>
@@ -199,11 +177,12 @@ function Row({
 }
 
 export default function SettingsPanel() {
+  const { t } = useTranslation()
   const { settings, saveSettings, env } = useApp()
   const [draft, setDraft] = useState<Settings | null>(settings)
   const [savedMsg, setSavedMsg] = useState(false)
 
-  if (!draft) return <div className="panel">Loading...</div>
+  if (!draft) return <div className="panel">{t("common.loading")}</div>
   const up = (patch: Partial<Settings>) => setDraft({ ...draft, ...patch })
 
   const pickDir = async (key: keyof Settings) => {
@@ -212,61 +191,70 @@ export default function SettingsPanel() {
   }
 
   return (
-    <div className="panel" style={{ maxWidth: "48.571rem" }}>
-      <h2>Settings</h2>
-      <div className="row" style={{ marginBottom: "0.857rem" }}>
-        <span className={`pill ${env?.vaultExists ? "ok" : "warn"}`}>
-          vault {env?.vaultExists ? "found" : "missing"}
-        </span>
-        <span className={`pill ${env?.pandoc ? "ok": "warn"}`}>pandoc {env?.pandoc ? "found" : "missing"}</span>
-      </div>
-      <Row label="Vault root" value={draft.vaultRoot} onChange={(v) => up({ vaultRoot: v })} pick={() => pickDir("vaultRoot")} />
-      <Row label="Data directory (optional)" value={draft.dataDir} onChange={(v) => up({ dataDir: v })} pick={() => pickDir("dataDir")} />
-      <div className="hint">
-        Where cases are stored. Empty keeps them inside the vault (current behaviour). Set a path to store cases independently of any Obsidian vault. Global search and in-note image previews for out-of-vault cases will be implemented with the vault plugin.
-      </div>
-      <div className="row">
-        <Row label="Cases dir (in vault)" value={draft.casesDir} onChange={(v) => up({ casesDir: v })} />
-        <Row label="Attachments dir" value={draft.attachmentsDir} onChange={(v) => up({ attachmentsDir: v })} />
-      </div>
-      <Row label="User rules dir (in vault)" value={draft.userRulesDir} onChange={(v) => up({ userRulesDir: v })} />
-      <div className="row">
-        <Row label="OSCP ID" value={draft.oscpId} onChange={(v) => up({ oscpId: v })} />
-        <Row label="Author" value={draft.author} onChange={(v) => up({ author: v })} />
-      </div>
-      <Row label="pandoc path" value={draft.pandocPath} onChange={(v) => up({ pandocPath: v })} />
-      <div className="field">
-        <label>Index roots (relative to vault, one per line, empty means whole vault)</label>
-        <textarea
-          rows={3}
-          className="mono"
-          value={draft.indexRoots.join("\n")}
-          onChange={(e) => up({ indexRoots: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })}
-        />
-      </div>
-      {!env?.pandoc && (
-        <div className="pill warn" style={{ display: "block" }}>
-          pandoc is needed for PDF export. Install with winget install JohnMacFarlane.Pandoc
-        </div>
-      )}
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.857rem" }}>
-        {savedMsg && <span className="pill ok" style={{ flex: "none" }}>saved</span>}
-        <button
-          className="primary"
-          style={{ flex: "none" }}
-          onClick={async () => {
+    <div className="panel">
+      <div className="settings">
+        <h2>{t("settings.title")}</h2>
+
+        <section className="settings-group">
+          <h3>{t("settings.storage.title")}</h3>
+          <div className="settings-badges">
+            <span className={`pill ${env?.vaultExists ? "ok" : "warn"}`}>
+              {env?.vaultExists ? t("settings.vaultFound") : t("settings.vaultMissing")}
+            </span>
+            <span className={`pill ${env?.pandoc ? "ok": "warn"}`}>
+              {env?.pandoc ? t("settings.pandocFound") : t("settings.pandocMissing")}
+            </span>
+          </div>
+          <Row label={t("settings.vaultRoot")} value={draft.vaultRoot} onChange={(v) => up({ vaultRoot: v })} pick={() => pickDir("vaultRoot")} />
+          <Row label={t("settings.dataDir")} value={draft.dataDir} onChange={(v) => up({ dataDir: v })} pick={() => pickDir("dataDir")} />
+          <div className="hint">{t("settings.storageHint")}</div>
+          <div className="row">
+            <Row label={t("settings.casesDir")} value={draft.casesDir} onChange={(v) => up({ casesDir: v })} />
+            <Row label={t("settings.attachmentsDir")} value={draft.attachmentsDir} onChange={(v) => up({ attachmentsDir: v })} />
+          </div>
+          <Row label={t("settings.userRulesDir")} value={draft.userRulesDir} onChange={(v) => up({ userRulesDir: v })} />
+          <div className="field">
+            <label>{t("settings.indexRoots")}</label>
+            <textarea rows={3} className="mono" value={draft.indexRoots.join("\n")}
+              onChange={(e) => up({ indexRoots: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })} />
+          </div>
+        </section>
+
+        <section className="settings-group">
+          <h3>{t("settings.reporting.title")}</h3>
+          <div className="row">
+            <Row label={t("settings.oscpId")} value={draft.oscpId} onChange={(v) => up({ oscpId: v })} />
+            <Row label={t("settings.author")} value={draft.author} onChange={(v) => up({ author: v })} />
+          </div>
+          <Row label={t("settings.pandocPath")} value={draft.pandocPath} onChange={(v) => up({ pandocPath: v })} />
+          {!env?.pandoc && <div className="pill warn" style={{ display: "block" }}>{t("settings.pandocWarn")}</div>}
+        </section>
+
+        <section className="settings-group">
+          <h3>{t("settings.listener.title")}</h3>
+          <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.listener.hint")}</div>
+          <div className="row">
+            <Row label={t("settings.lhost")} value={draft.lhost} onChange={(v) => up({ lhost: v})} />
+            <Row label={t("settings.lport")} value={draft.lport} onChange={(v) => up({ lport: v})} />
+          </div>
+        </section>
+
+        <div className="settings-save">
+          {savedMsg && <span className="pill ok" style={{ flex: "none" }}>{t("settings.saved")}</span>}
+          <button className="primary" style={{ flex: "none" }} onClick={async () => {
             await saveSettings(draft)
             setSavedMsg(true)
             setTimeout(() => setSavedMsg(false), 1500)
-          }}
-        >
-          Save settings
-        </button>
+          }}>
+            {t("settings.save")}
+          </button>
+        </div>
+
+        <Appearance />
+        <Language />
+        <DataPrivacy />
+        <ReferenceManager />
       </div>
-      <Appearance />
-      <Language />
-      <DataPrivacy />
-      <ReferenceManager />
     </div>
   )
 }

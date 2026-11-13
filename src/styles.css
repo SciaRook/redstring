@@ -244,6 +244,27 @@ pre,
   font-family: var(--mono);
 }
 
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--sp-2);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+h2 {
+  font-size: var(--fz-xl);
+}
+
+h3 {
+  font-size: var(--fz-lg);
+}
+
+h4 {
+  font-size: var(--fz-md);
+}
+
 .app {
   display: grid;
   grid-template-columns: var(--rail-w) var(--explorer-w) 1fr;
@@ -533,6 +554,10 @@ pre,
   justify-content: center;
   gap: 1rem;
   color: var(--text-dim);
+}
+
+.center h2 {
+  font-size: var(--fz-2xl);
 }
 
 .editor-wrap {
@@ -970,6 +995,41 @@ pre,
 
 .sec-item.on {
   background: var(--bg-3);
+}
+
+.settings {
+  max-width: 48.571rem;
+  margin: 0 auto;
+}
+
+.settings-group {
+  margin-top: var(--sp-6);
+}
+
+.settings-group:first-of-type {
+  margin-top: var(--sp-4);
+}
+
+.settings-badges {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.settings-save {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+
+.ref-source {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
 }
 
 .toast {
