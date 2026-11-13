@@ -2,7 +2,8 @@
   "common": {
     "cancel": "Cancel",
     "create": "Create",
-    "save": "Save"
+    "save": "Save",
+    "add": "Add"
   },
   "cases": {
     "new": {
@@ -119,5 +120,29 @@
     "col": { "host": "Host", "status": "Status", "points": "Points", "done": "Done" },
     "points": { "of": "of {{max}} points · {{pct}}%", "proofLocal": "{{proof}} proof · {{local}} local"},
     "hosts": { "of": "of {{max}} hosts done · {{pct}}%", "findings": "{{n}} findings", "title": "Hosts" }
+  },
+  "intel": {
+    "tabs": { "creds": "Credentials", "findings": "Findings", "activity": "Activity log" },
+    "creds": {
+      "title": "Credential vault",
+      "add": "Add credential",
+      "fromCanvas": "From canvas nodes",
+      "addToVault": "Add to vault",
+      "noUser": "(no user)",
+      "col": { "user": "User", "secret": "Secret", "type": "Type", "domain": "Domain", "source": "Source", "worksOn": "Works on" }
+    },
+    "findings": {
+      "title": "Findings",
+      "add": "Add finding",
+      "empty": "No findings yet.",
+      "titlePlaceholder": "Finding title",
+      "host": "host",
+      "descPlaceholder": "Description, impact and steps"
+    },
+    "activity": {
+      "title": "Activity log",
+      "placeholder": "Log a step, then Enter",
+      "empty": "Nothing logged yet."
+    }
   }
 }
