@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas, contextFrom } from "../../store/canvas";
 import { Rule } from "../../lib/api";
@@ -14,6 +15,7 @@ function rolesPresent(rule: Rule, ctx: Context): string[] {
 }
 
 export default function CommandGenerator({ onToast }: { onToast: (m: string) => void }) {
+  const { t } = useTranslation()
   const { rules, settings, current, openTab, activeTab, tabs } = useApp()
   const activeIsNote = tabs.find((t) => t.id === activeTab)?.kind === "note"
   const { nodes, addNode, setGraph, edges } = useCanvas()
@@ -45,7 +47,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
 
   const copy = (text: string) => {
     void navigator.clipboard.writeText(text)
-    onToast("Copied to clipboard")
+    onToast(t("commands.copied"))
   }
 
   const openSource = (source: string) => {
@@ -84,7 +86,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
         ],
         true
       )
-      onToast(`Tunnel drawn: ${from.data.label} → ${to.data.label}`)
+      onToast(t("commands.tunnelDrawn", { from: from.data.label, to: to.data.label }))
     } else {
       addNode({
         id: `c${Date.now().toString(36)}`,
@@ -96,26 +98,19 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
           text: `${rule.tunnel.tool} ${rule.tunnel.kind}\n${listen} → ${dest}`,
         },
       })
-      onToast("Assign roles on canvas nodes to link the tunnel. Added a command note instead.")
+      onToast(t("commands.tunnelFallback"))
     }
   }
 
   return (
     <div className="commands-view">
       <div className="cat-list">
-        <div className="field" style={{ marginBottom: "0.571rem" }}>
-          <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: "0.571rem", top: "0.571rem", color: "var(--text-dim)" }} />
-            <input
-              style={{ paddingLeft: "1.857rem", width: "100%" }}
-              placeholder="Filter commands"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+        <div className="cat-search">
+          <Search size={13} />
+          <input placeholder={t("commands.filter")} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <div className={`cat ${cat === "all" ? "on" : ""}`} onClick={() => setCat("all")}>
-          <span>All</span>
+          <span>{t("commands.all")}</span>
           <span className="tag">{all.length}</span>
         </div>
         {categories.map(([c, n]) => (
@@ -126,9 +121,9 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
         ))}
       </div>
       <div className="panel" style={{ flex: 1 }}>
-        {!current && <div className="hint">Open a case and assign roles to canvas nodes to fill target and pivot variables.</div>}
+        {!current && <div className="hint">{t("commands.noCaseHint")}</div>}
         {rules?.errors.map((e, i) => (
-          <div key={i} className="pill warn" style={{ display: "block", marginBottom: "0.429rem" }}>
+          <div key={i} className="pill warn block">
             {e}
           </div>
         ))}
@@ -144,20 +139,20 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                 <span className="ring" style={{ background: disabled ? "var(--muted)" : "var(--ok)" }} />
                 <span className="title">{rule.title}</span>
                 <span className="tag">{rule.category}</span>
-                {rule.origin === "user" && <span className="tag user">yours</span>}
+                {rule.origin === "user" && <span className="tag user">{t("commands.yours")}</span>}
                 <span className="spacer" />
                 {rule.source && (
                   <span className="src-link" onClick={() => openSource(rule.source)}>
-                    <ExternalLink size={11} /> source
+                    <ExternalLink size={11} /> {t("commands.source")}
                   </span>
                 )}
               </div>
               <div className="rule-body">
                 {rule.description && <div className="hint">{rule.description}</div>}
-                {!whenOk && rule.when && <div className="pill warn">needs {rule.when}</div>}
+                {!whenOk && rule.when && <div className="pill warn">{t("commands.needs", { when: rule.when })}</div>}
                 {missingRoles.length > 0 && (
                   <div className="hint">
-                    Assign a canvas node to role: <strong>{missingRoles.join(", ")}</strong>
+                    {t("commands.assignRole")} <strong>{missingRoles.join(", ")}</strong>
                   </div>
                 )}
                 {Object.keys(rule.inputs).length > 0 && (
@@ -165,7 +160,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                     {Object.entries(rule.inputs).map(([k]) => (
                       <Fragment key={k}>
                         <label>{k}</label>
-                        <input 
+                        <input
                           className="mono"
                           value={ins[k] ?? ""}
                           onChange={(e) =>
@@ -187,38 +182,30 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                         </span>
                       )}
                       <span className={r.missing.length ? "cmd-missing" : ""}>{r.text}</span>
-                      <button
-                        className="icon-btn"
-                        style={{ position: "absolute", top: "0.429rem", right: "0.429rem", padding: "0.143rem 0.357rem" }}
-                        onClick={() => copy(r.text)}
-                      >
+                      <button className="icon-btn cmd-copy" onClick={() => copy(r.text)}>
                         <Copy size={12} />
                       </button>
                     </div>
                   )
                 })}
-                <div className="row" style={{ flex: "none" }}>
-                  <button
-                    style={{ flex: "none" }}
-                    onClick={() => copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n"))}
-                  >
-                    <Copy size={12} /> Copy all
+                <div className="cmd-actions">
+                  <button onClick={() => copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n"))}>
+                    <Copy size={12} /> {t("commands.copyAll")}
                   </button>
                   {activeIsNote && (
                     <button
-                      style={{ flex: "none" }}
                       onClick={() => {
                         const body = rule.steps.map((s) => render(s.cmd, ctx).text).join("\n")
                         insertIntoNote(`### ${rule.title}\n\n\`\`\`\n${body}\n\`\`\`\n`)
-                        onToast("Inserted into note")
+                        onToast(t("commands.inserted"))
                       }}
                     >
-                      <FileDown size={12} /> Insert
+                      <FileDown size={12} /> {t("commands.insert")}
                     </button>
                   )}
                   {rule.tunnel && (
-                    <button style={{ flex: "none" }} onClick={() => drawTunnel(rule, ctx)}>
-                      <GitBranch size={12} /> Draw tunnel
+                    <button onClick={() => drawTunnel(rule, ctx)}>
+                      <GitBranch size={12} /> {t("commands.drawTunnel")}
                     </button>
                   )}
                 </div>

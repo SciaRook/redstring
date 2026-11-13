@@ -144,5 +144,21 @@
       "placeholder": "Log a step, then Enter",
       "empty": "Nothing logged yet."
     }
+  },
+  "commands": {
+    "filter": "Filter commands",
+    "all": "All",
+    "copied": "Copied to clipboard",
+    "source": "source",
+    "yours": "yours",
+    "noCaseHint": "Open a case and assign roles to canvas nodes to fill target and pivot variables.",
+    "needs": "needs {{when}}",
+    "assignRole": "Assign a canvas node to role:",
+    "copyAll": "Copy all",
+    "insert": "Insert",
+    "inserted": "Inserted into note",
+    "drawTunnel": "Draw tunnel",
+    "tunnelDrawn": "Tunnel drawn: {{from}} → {{to}}",
+    "tunnelFallback": "Assign roles on canvas nodes to link the tunnel. Added a command note instead."
   }
 }
