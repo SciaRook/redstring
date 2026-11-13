@@ -24,7 +24,7 @@ describe("report assemble", () => {
       { id: "a", title: "Low one", severity: "low", host: "x", status: "open", description: "" },
       { id: "b", title: "Crit one", severity: "critical", host: "y", status: "open", description: "" },
     ]
-    const rows = findingsTable(f).split("\n")
+    const rows = findingsTable(f, nodes).split("\n")
     expect(rows[2]).toContain("Crit one")
     expect(rows[3]).toContain("Low one")
   })

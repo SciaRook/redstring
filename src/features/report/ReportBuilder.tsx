@@ -133,8 +133,8 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
   const expand = (body: string) =>
     body
       .replace("{{hosts}}", hostTable(nodes))
-      .replace("{{findings}}", findingsTable(findings))
-      .replace("{{findings-detail}}", findingsDetail(findings))
+      .replace("{{findings}}", findingsTable(findings, nodes))
+      .replace("{{findings-detail}}", findingsDetail(findings, nodes))
       .replace("{{creds}}", credsAppendix(creds))
       .replace("{{activity}}", activityMarkdown(entries))
 

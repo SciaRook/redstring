@@ -17,7 +17,7 @@ export interface Finding {
   id: string
   title: string
   severity: Severity
-  host: string
+  host?: string
   status: FindingStatus
   description: string
   cwe?: string
@@ -25,6 +25,7 @@ export interface Finding {
   references?: string[]
   remediation?: string
   cvss?: string
+  assets?: string[]
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]

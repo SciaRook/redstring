@@ -13,7 +13,7 @@ import {
   newId,
 } from "./types"
 import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
-import { Plus, Trash2, Download } from "lucide-react"
+import { Plus, Trash2, Download, X } from "lucide-react"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
@@ -156,7 +156,7 @@ function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: stri
       <summary>
         <span>CVSS: {score != null ? `${score?.toFixed(1)} (${cvssRating(score)})` : t("intel.findings.cvssNotSet")}</span>
         {value && (
-          <button type="button" className="cvsss-clear" onClick={(e) => { e.preventDefault(); onChange(undefined) }}>
+          <button type="button" className="cvss-clear" onClick={(e) => { e.preventDefault(); onChange(undefined) }}>
             {t("common.clear")}
           </button>
         )}
@@ -184,7 +184,9 @@ function FindingsTable() {
   const { t } = useTranslation()
   const { findings, setFindings } = useIntel()
   const { nodes } = useCanvas()
-  const hosts = nodes.filter((n) => n.data.ip || n.data.hostname).map((n) => n.data.hostname || n.data.ip!)
+  const hostNodes = nodes
+    .filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
+    .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
   const up = (id: string, patch: Partial<Finding>) =>
     setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
@@ -198,7 +200,7 @@ function FindingsTable() {
           className="primary"
           onClick={() =>
             setFindings([
-              { id: newId("f"), title: "", severity: "medium", host: "", status: "open", description: "" },
+              { id: newId("f"), title: "", severity: "medium", status: "open", description: "" },
               ...findings,
             ])
           }
@@ -231,13 +233,6 @@ function FindingsTable() {
                 </option>
               ))}
             </select>
-            <input
-              list="intel-hosts"
-              className="finding-host"
-              placeholder={t("intel.findings.host")}
-              value={f.host}
-              onChange={(e) => up(f.id, { host: e.target.value })}
-            />
             <button className="icon-btn" onClick={() => setFindings(findings.filter((x) => x.id !== f.id))}>
               <Trash2 size={13} />
             </button>
@@ -249,6 +244,31 @@ function FindingsTable() {
               value={f.description}
               onChange={(e) => up(f.id, { description: e.target.value })}
             />
+            <div className="field">
+              <label>{t("intel.findings.assets")}</label>
+              <div className="asset-chips">
+                {(f.assets ?? []).map((id) => {
+                  const node = nodes.find((n) => n.id === id)
+                  const label = node ? node.data.hostname || node.data.ip || node.data.label : id
+                  return (
+                    <span key={id} className="chip on" onClick={() => up(f.id, { assets: (f.assets ?? []).filter((x) => x !== id) })}>
+                      {label} <X size={11} />
+                    </span>
+                  )
+                })}
+                <select
+                  value=""
+                  onChange={(e) => e.target.value && up(f.id, { assets: [...(f.assets ?? []), e.target.value] })}
+                >
+                  <option value="">{t("intel.findings.addAsset")}</option>
+                  {hostNodes
+                    .filter((h) => !(f.assets ?? []).includes(h.id))
+                    .map((h) => (
+                      <option key={h.id} value={h.id}>{h.label}</option>
+                    ))}
+                </select>
+              </div>
+            </div>
             <div className="input-grid">
               <label>{t("intel.findings.cwe")}</label>
               <input value={f.cwe ?? ""} placeholder="CWE-89" onChange={(e) => up(f.id, { cwe: e.target.value })} />
@@ -277,11 +297,6 @@ function FindingsTable() {
           </div>
         </div>
       ))}
-      <datalist id="intel-hosts">
-        {hosts.map((h) => (
-          <option key={h} value={h} />
-        ))}
-      </datalist>
     </div>
   )
 }

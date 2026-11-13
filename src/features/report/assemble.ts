@@ -2,6 +2,18 @@ import { Credential, Finding, SEVERITIES } from "../intel/types";
 import { HostNode } from "../canvas/types";
 import { baseScore, parseVector } from "../../lib/cvss";
 
+function hostLabel(n: HostNode): string {
+  return n.data.hostname || n.data.ip || n.data.label
+}
+
+export function assetNames(f: Finding, nodes: HostNode[]): string {
+  const labels = (f.assets ?? [])
+    .map((id) => nodes.find((n) => n.id === id))
+    .filter((n): n is HostNode => !!n)
+    .map(hostLabel)
+  return labels.length ? labels.join(", ") : f.host ?? ""
+}
+
 export function hostTable(nodes: HostNode[]): string {
   const hosts = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
   if (hosts.length === 0) return "_No hosts recorded._"
@@ -13,21 +25,22 @@ export function hostTable(nodes: HostNode[]): string {
   return ["| Host | IP | OS | Status | Open ports |", "|---|---|---|---|---|", ...rows].join("\n")
 }
 
-export function findingsTable(findings: Finding[]): string {
+export function findingsTable(findings: Finding[], nodes: HostNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
-  const rows = sorted.map((f) => `| ${f.title || "(untitled)"} | ${f.severity} | ${f.host} | ${f.status} |`)
+  const rows = sorted.map((f) => `| ${f.title || "(untitled)"} | ${f.severity} | ${assetNames(f, nodes)} | ${f.status} |`)
   return ["| Finding | Severity | Host | Status |", "|---|---|---|---|", ...rows].join("\n")
 }
 
-export function findingsDetail(findings: Finding[]): string {
+export function findingsDetail(findings: Finding[], nodes: HostNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
   return sorted
     .map((f) => {
       const lines: string[] = [`### ${f.title || "(untitled)"}`]
       const meta = [`**Severity:** ${f.severity}`, `**Status:** ${f.status}`]
-      if (f.host) meta.push(`**Host:** ${f.host}`)
+      const assets = assetNames(f, nodes)
+      if (assets) meta.push(`**Host:** ${assets}`)
       if (f.cvss) meta.push(`**CVSS:** ${baseScore(parseVector(f.cvss)).toFixed(1)} (${f.cvss})`)
       if (f.cwe) meta.push(`**CWE:** ${f.cwe}`)
       if (f.cve) meta.push(`**CVE:** ${f.cve}`)

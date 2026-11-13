@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Findings can record a CWE, a CVE, references and remediation guidance, and the report can include a detailed findings section.
 - Findings can carry a CVSS v3.1 base vector with its score computed in the app.
+- Findings link to one or more host nodes from the canvas instead of a free-text host name.
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.

@@ -741,6 +741,19 @@ h4 {
   color: var(--text);
 }
 
+.asset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.asset-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.286rem;
+}
+
 .results {
   overflow-y: auto;
 }
