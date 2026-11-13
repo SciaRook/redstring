@@ -203,5 +203,16 @@
     "noMatches": "No matches",
     "filterHint": "filter",
     "filter": { "all": "all", "note": "note", "case": "case", "code": "code", "reference": "reference" }
+  },
+  "note": {
+    "saved": "saved",
+    "editing": "editing",
+    "preview": "Preview",
+    "split": "Split",
+    "save": "Save"
+  },
+  "ref": {
+    "badge": "reference",
+    "readOnly": "read only"
   }
 }

@@ -558,6 +558,7 @@ h4 {
   grid-template-columns: 1fr 1fr;
   width: 100%;
   min-height: 0;
+  flex: 1;
 }
 
 .editor-wrap.single {
@@ -618,6 +619,11 @@ h4 {
   border-bottom: 1px solid var(--line);
   background: var(--surface-1);
   flex-wrap: wrap;
+}
+
+.toolbar-path {
+  color: var(--text-2);
+  font-size: var(--fz-sm);
 }
 
 .toolbar .field {

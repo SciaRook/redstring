@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react"
+import { useTranslation } from "react-i18next"
 import CodeMirror, { ReactCodeMirrorRef } from "@uiw/react-codemirror"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { languages } from "@codemirror/language-data"
@@ -10,10 +11,10 @@ import { Eye, Columns, Save } from "lucide-react"
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "var(--bg)", color: "var(--text)", height: "100%", fontSize: "0.964rem" },
+    "&": { backgroundColor: "var(--surface-0)", color: "var(--text)", height: "100%", fontSize: "0.964rem" },
     ".cm-content": { fontFamily: "var(--mono)", padding: "0.857rem 1rem" },
-    ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-2)", border: "none" },
-    ".cm-activeLine": { backgroundColor: "var(--bg-1)" },
+    ".cm-gutters": { backgroundColor: "var(--surface-0)", color: "var(--muted-2)", border: "none" },
+    ".cm-activeLine": { backgroundColor: "var(--surface-1)" },
     "&.cm-focused": { outline: "none" },
     ".cm-cursor": { borderLeftColor: "var(--accent)" }
   },
@@ -21,6 +22,7 @@ const theme = EditorView.theme(
 )
 
 export default function NoteEditor({ path }: { path: string }) {
+  const { t } = useTranslation()
   const { current, nameIndex, settings, markDirty, setCursor, cursors } = useApp()
   const [value, setValue] = useState("")
   const [mode, setMode] = useState<"split" | "preview">("split")
@@ -126,20 +128,18 @@ export default function NoteEditor({ path }: { path: string }) {
   return (
     <div className="main" style={{ flex: 1 }}>
       <div className="toolbar">
-        <span className="mono" style={{ color: "var(--text-dim)", fontSize: "0.857rem" }}>
-          {path}
-        </span>
+        <span className="mono toolbar-path">{path}</span>
         <span className="spacer" />
-        <span className="pill">{saved ? "saved" : "editing"}</span>
+        <span className="pill">{saved ? t("note.saved") : t("note.editing")}</span>
         <button className="icon-btn" onClick={() => setMode(mode === "split" ? "preview" : "split")}>
           {mode === "split" ? <Eye size={14} /> : <Columns size={14} />}
-          {mode === "split" ? "Preview" : "Split"}
+          {mode === "split" ? t("note.preview") : t("note.split")}
         </button>
         <button className="icon-btn" onClick={() => doSave(value)}>
-          <Save size={14} /> Save
+          <Save size={14} /> {t("note.save")}
         </button>
       </div>
-      <div className={`editor-wrap ${mode === "preview" ? "single" : ""}`} style={{ flex: 1 }}>
+      <div className={`editor-wrap ${mode === "preview" ? "single" : ""}`}>
         {mode === "split" && ready && (
           <div className="cm-host" onPaste={onPaste}>
             <CodeMirror
