@@ -403,6 +403,20 @@ pre,
   min-height: 0;
 }
 
+.work {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+.work-main {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
 .tabbar {
   display: flex;
   align-items: stretch;
@@ -410,6 +424,12 @@ pre,
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   min-height: 2.429rem;
+}
+
+.tabbar-tool {
+  margin-left: auto;
+  align-self: center;
+  margin-right: var(--sp-2);
 }
 
 .tab {

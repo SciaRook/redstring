@@ -15,14 +15,13 @@ import {
   MarkerType,
 } from "@xyflow/react"
 import { nodeTypes } from "./nodes"
-import Inspector from "./Inspector"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
 import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL } from "./types"
-import { Undo2, Redo2, Cable, Plus, FileInput, PanelRightClose, PanelRight } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
 
 const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "note", "command"]
 
@@ -38,17 +37,6 @@ function Flow() {
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
   const active = useTheme((s) => s.active)
-
-  const [inspectorOpen, setInspectorOpen] = useState(() => {
-    try { return localStorage.getItem("rs.inspector") !== "closed"} catch { return true }
-  })
-  const toggleInspector = () => {
-    setInspectorOpen((v) => {
-      const nv = !v
-      try { localStorage.setItem("rs.inspector", nv ? "open" : "closed") } catch {}
-      return nv
-    })
-  }
 
   const importScan = useCallback(async () => {
     const path = await open({
@@ -160,9 +148,6 @@ function Flow() {
           <button className="icon-btn" onClick={redo}>
             <Redo2 size={14} />
           </button>
-          <button className="icon-btn" onClick={toggleInspector} title={inspectorOpen ? "Hide inspector" : "Show inspector"}>
-            {inspectorOpen ? <PanelRightClose size={14} /> : <PanelRight size={14} />}
-          </button>
         </div>
         <div className="canvas-host">
           <ReactFlow
@@ -191,7 +176,6 @@ function Flow() {
           </ReactFlow>
         </div>
       </div>
-      {inspectorOpen && <Inspector />}
     </div>
   )
 }

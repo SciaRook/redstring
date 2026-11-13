@@ -13,7 +13,8 @@ import { RAIL_VIEWS, getView } from "./lib/views"
 import { useTranslation } from "react-i18next"
 import {
   Plus, Settings as SettingsIcon, Search,
-  FileText, FilePlus2, Trash2, PanelLeftClose, PanelLeft, X } from "lucide-react"
+  FileText, FilePlus2, Trash2, PanelLeftClose, PanelLeft, X,
+  PanelRightClose, PanelRight } from "lucide-react"
 import { ask } from "@tauri-apps/plugin-dialog"
 
 const keyActivate = (fn: () => void) => (e: ReactKeyboardEvent) => {
@@ -38,6 +39,17 @@ export default function App() {
   const toggleExplorer = (v: boolean) => {
     setExplorerCollapsed(v)
     try { localStorage.setItem("rs.explorer", v ? "collapsed" : "open") } catch {}
+  }
+
+  const [inspectorOpen, setInspectorOpen] = useState(() => {
+    try { return localStorage.getItem("rs.inspector") !== "closed" } catch { return true }
+  })
+  const toggleInspector = () => {
+    setInspectorOpen((v) => {
+      const nv = !v
+      try { localStorage.setItem("rs.inspector", nv ? "open" : "closed") } catch {}
+      return nv
+    })
   }
 
   useEffect(() => {
@@ -103,6 +115,10 @@ export default function App() {
     if (!app.current) return
     app.openTab({ id, kind: id as TabKind, title })
   }
+
+  const activeTab = app.tabs.find((tb) => tb.id === app.activeTab)
+  const activeDef = activeTab ? getView(activeTab.kind) : undefined
+  const hasInspector = !!app.current && !showSettings && !!activeDef?.inspector
 
   const renderView = () => {
     if (showSettings) {
@@ -295,9 +311,27 @@ export default function App() {
                 </div>
               )
             })}
+            {hasInspector && (
+              <button
+                className="ghost-btn tabbar-tool"
+                title={inspectorOpen ? t("shell.hideInspector") : t("shell.showInspector")}
+                aria-label={inspectorOpen ? t("shell.hideInspector") : t("shell.showInspector")}
+                aria-pressed={inspectorOpen}
+                onClick={toggleInspector}
+              >
+                {inspectorOpen ? <PanelRightClose size={16} /> : <PanelRight size={16} />}
+              </button>
+            )}
           </div>
         )}
-        {renderView()}
+        {hasInspector ? (
+          <div className="work">
+            <div className="work-main">{renderView()}</div>
+            {inspectorOpen && activeDef!.inspector!()}
+          </div>
+        ) : (
+          renderView()
+        )}
       </main>
       {showNew && <NewCaseDialog onClose={() => setShowNew(false)} />}
       <CommandPalette />

@@ -12,6 +12,7 @@ import ReportBuilder from "../features/report/ReportBuilder";
 import EngagementPanel from "../features/engagement/EngagementPanel";
 import NoteEditor from "../features/editor/NoteEditor";
 import ReferenceViewer from "../features/search/ReferenceViewer";
+import Inspector from "../features/canvas/Inspector";
 
 type IconType = ComponentType<{ size?: number | string }>
 
@@ -28,6 +29,7 @@ export interface ViewDef {
   rail: boolean
   needsPath: boolean
   render: (ctx: ViewContext) => ReactNode
+  inspector?: () => ReactNode
 }
 
 const ICONS: Record<TabKind, IconType> = {
@@ -54,6 +56,10 @@ const RENDER: Record<TabKind, (ctx: ViewContext) => ReactNode> = {
   reference: (c) => <ReferenceViewer key={c.path} path={c.path!} />,
 }
 
+const INSPECTORS: Partial<Record<TabKind, () => ReactNode>> = {
+  canvas: () => <Inspector />,
+}
+
 export const VIEWS: ViewDef[] = (Object.keys(VIEW_META) as TabKind[]).map((kind) => ({
   kind,
   titleKey: VIEW_META[kind].titleKey,
@@ -61,6 +67,7 @@ export const VIEWS: ViewDef[] = (Object.keys(VIEW_META) as TabKind[]).map((kind)
   rail: VIEW_META[kind].rail,
   needsPath: !!VIEW_META[kind].needsPath,
   render: RENDER[kind],
+  inspector: INSPECTORS[kind],
 }))
 
 const BY_KIND = Object.fromEntries(VIEWS.map((v) => [v.kind, v])) as Record<string, ViewDef>

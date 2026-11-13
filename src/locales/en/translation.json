@@ -21,21 +21,6 @@
   },
   "shell": {
     "noTab": "No tab open",
-    "notBuilt": "This view isn't built yet"
-  },
-  "views": {
-    "dashboard": "Dashboard",
-    "canvas": "Canvas",
-    "commands": "Commands",
-    "payloads": "Payloads",
-    "intel": "Intel",
-    "report": "Report",
-    "engagement": "Engagement",
-    "note": "Note",
-    "reference": "Reference"
-  },
-  "shell": {
-    "noTab": "No tab open",
     "notBuilt": "This view isn't built yet",
     "workspace": "Workspace",
     "explorer": "Explorer",
@@ -51,6 +36,19 @@
     "deleteCaseNamed": "Delete case {{name}}",
     "addNote": "Add note",
     "closeTab": "Close {{title}}",
-    "emptyHint": "Create or open a case from the left to begin."
+    "emptyHint": "Create or open a case from the left to begin.",
+    "showInspector": "Show inspector",
+    "hideInspector": "Hide inspector"
+  },
+  "views": {
+    "dashboard": "Dashboard",
+    "canvas": "Canvas",
+    "commands": "Commands",
+    "payloads": "Payloads",
+    "intel": "Intel",
+    "report": "Report",
+    "engagement": "Engagement",
+    "note": "Note",
+    "reference": "Reference"
   }
 }
