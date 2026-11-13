@@ -196,5 +196,12 @@
     "roe": "Rules of engagement",
     "saved": "saved",
     "save": "Save engagement"
+  },
+  "palette": {
+    "aria": "Search",
+    "placeholder": "Search all notes, cases and code",
+    "noMatches": "No matches",
+    "filterHint": "filter",
+    "filter": { "all": "all", "note": "note", "case": "case", "code": "code", "reference": "reference" }
   }
 }

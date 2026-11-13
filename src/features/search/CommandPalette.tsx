@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { api, Hit } from "../../lib/api";
 import { useApp } from "../../store/app";
@@ -11,6 +12,7 @@ function highlight(snippet: string) {
 }
 
 export default function CommandPalette() {
+  const { t } = useTranslation()
   const { paletteOpen, setPalette, openTab, settings } = useApp()
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all")
@@ -75,10 +77,10 @@ export default function CommandPalette() {
 
   return (
     <div className="palette-backdrop" onClick={() => setPalette(false)}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="Search" onClick={(e) => e.stopPropagation()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t("palette.aria")} onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
-          placeholder="Search all notes, cases and code"
+          placeholder={t("palette.placeholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -104,12 +106,12 @@ export default function CommandPalette() {
         <div className="palette-filters">
           {FILTERS.map((f) => (
             <span key={f} className={`chip ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
-              {f}
+              {t(`palette.filter.${f}`)}
             </span>
           ))}
           <span className="spacer" />
           <span className="hint">
-            <span className="kbd">Tab</span> filter . <span className="kbd">Shift+Enter</span> Obsidian
+            <span className="kbd">Tab</span> {t("palette.filterHint")} . <span className="kbd">Shift+Enter</span> Obsidian
           </span>
         </div>
         <div className="results">
@@ -130,7 +132,7 @@ export default function CommandPalette() {
               <div className="r-snip">{highlight(h.snippet)}</div>
             </div>
           ))}
-          {query && hits.length === 0 && <div className="result">No matches</div>}
+          {query && hits.length === 0 && <div className="result">{t("palette.noMatches")}</div>}
         </div>
       </div>
     </div>
