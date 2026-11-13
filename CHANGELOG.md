@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-13
+
+### Added
+- Interface localization. Every screen now draws its text from a translation catalogue, with a language picker in Settings. English only, for now. More languages will be added as catalogues.
+
+### Changed
+- Interface has been restyled onto a shared design-token system. The UI now appears much more dense.
+
+### Fixed
+- Pills and chips that rendered with a broken corner radius now display correctly.
+
+
 ## [0.5.0] - 2026-11-12
 
 ### Added
@@ -17,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The scoring dashboard's content and report checklist now come from the engagement's methodology.
+
 
 ## [0.4.0] - 2026-11-11
 
@@ -52,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Encrypt recorded credentials at rest with XChaCha20-Poly1305. Existing credential files migrate to encrypted form on the next save.
 - Only run a user-configured pandoc path when it is an absolute, existing file, otherwise fall back to system pandoc.
 
+
 ## [0.2.0] - 2026-11-09
 
 ### Added
@@ -65,7 +79,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New cases now seed a valid `canvas.json`. The old seed contained malformed JSON that fell back to an empty canvas.
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.5.0...HEAD
+
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
