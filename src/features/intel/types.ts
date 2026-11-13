@@ -24,6 +24,7 @@ export interface Finding {
   cve?: string
   references?: string[]
   remediation?: string
+  cvss?: string
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]

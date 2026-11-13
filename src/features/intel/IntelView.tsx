@@ -12,6 +12,7 @@ import {
   SEVERITY_COLOR,
   newId,
 } from "./types"
+import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
 import { Plus, Trash2, Download } from "lucide-react"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
@@ -146,6 +147,39 @@ function CredVault() {
   )
 }
 
+function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: string | undefined) => void }) {
+  const { t } = useTranslation()
+  const metrics = value ? parseVector(value) : DEFAULT_CVSS
+  const score = value ? baseScore(metrics) : null
+  return (
+    <details className="cvss">
+      <summary>
+        <span>CVSS: {score != null ? `${score?.toFixed(1)} (${cvssRating(score)})` : t("intel.findings.cvssNotSet")}</span>
+        {value && (
+          <button type="button" className="cvsss-clear" onClick={(e) => { e.preventDefault(); onChange(undefined) }}>
+            {t("common.clear")}
+          </button>
+        )}
+      </summary>
+      <div className="cvss-grid">
+        {CVSS_METRICS.map((m) => (
+          <div key={m.key} className="field">
+            <label>{m.label}</label>
+            <select
+              value={metrics[m.key]}
+              onChange={(e) => onChange(buildVector({ ...metrics, [m.key]: e.target.value } as CvssMetrics))}
+            >
+              {m.options.map((o) => (
+                <option key={o.v} value={o.v}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 function FindingsTable() {
   const { t } = useTranslation()
   const { findings, setFindings } = useIntel()
@@ -239,6 +273,7 @@ function FindingsTable() {
                 onChange={(e) => up(f.id, { references: e.target.value.split("\n") })}
               />
             </div>
+            <CvssEditor value={f.cvss} onChange={(cvss) => up(f.id, { cvss })} />
           </div>
         </div>
       ))}

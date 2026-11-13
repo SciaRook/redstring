@@ -1244,6 +1244,28 @@ h4 {
   color: var(--text-2);
 }
 
+.cvss summary {
+  cursor: pointer;
+  font-size: var(--fz-sm);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cvss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.cvss-clear {
+  margin-left: auto;
+  font-size: var(--fz-xs);
+  color: var(--text-3);
+}
+
 .tag {
   font-size: var(--fz-xs);
   padding: 1px var(--sp-1);

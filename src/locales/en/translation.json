@@ -3,7 +3,8 @@
     "cancel": "Cancel",
     "create": "Create",
     "save": "Save",
-    "add": "Add"
+    "add": "Add",
+    "clear": "Clear"
   },
   "cases": {
     "new": {
@@ -143,7 +144,8 @@
       "remediation": "Remediation",
       "remediationPlaceholder": "How to fix or mitigate this",
       "references": "References",
-      "referencesPlaceholder": "One link or citation per line"
+      "referencesPlaceholder": "One link or citation per line",
+      "cvssNotSet": "not scored"
     },
     "activity": {
       "title": "Activity log",

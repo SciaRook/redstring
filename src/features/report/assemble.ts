@@ -1,5 +1,6 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types";
 import { HostNode } from "../canvas/types";
+import { baseScore, parseVector } from "../../lib/cvss";
 
 export function hostTable(nodes: HostNode[]): string {
   const hosts = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
@@ -27,6 +28,7 @@ export function findingsDetail(findings: Finding[]): string {
       const lines: string[] = [`### ${f.title || "(untitled)"}`]
       const meta = [`**Severity:** ${f.severity}`, `**Status:** ${f.status}`]
       if (f.host) meta.push(`**Host:** ${f.host}`)
+      if (f.cvss) meta.push(`**CVSS:** ${baseScore(parseVector(f.cvss)).toFixed(1)} (${f.cvss})`)
       if (f.cwe) meta.push(`**CWE:** ${f.cwe}`)
       if (f.cve) meta.push(`**CVE:** ${f.cve}`)
       lines.push(meta.join(" · "))
