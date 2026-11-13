@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ReactFlow,
   Background,
@@ -31,6 +32,7 @@ function newId() {
 }
 
 function Flow() {
+  const { t } = useTranslation()
   const { nodes, edges, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
@@ -47,13 +49,13 @@ function Flow() {
     try {
       const hosts = await api.importScan(path)
       const { added, updated } = mergeScan(hosts)
-      setNote(`Imported ${hosts.length} hosts: ${added} new, ${updated} updated`)
+      setNote(t("canvas.imported", { count: hosts.length, added, updated }))
       setTimeout(() => rf.fitView({ duration: 300 }), 50)
     } catch (e) {
       setNote(String(e))
     }
     setTimeout(() => setNote(""), 4000)
-  }, [mergeScan, rf])
+  }, [mergeScan, rf, t])
 
   const styledEdges = useMemo<RedEdge[]>(
     () => {
@@ -76,8 +78,8 @@ function Flow() {
             animated: tunnel && !!d.active,
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
-            labelStyle: { fill: "var(--text)", fontSize: "0.786rem" },
-            labelBgStyle: { fill: "var(--bg-2)" },
+            labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
+            labelBgStyle: { fill: "var(--surface-2)" },
           }
         })
     }, [edges, showTunnels, active]
@@ -129,23 +131,23 @@ function Flow() {
       <div className="main" style={{ flex: 1 }}>
         <div className="toolbar">
           <Plus size={14} />
-          {ADD_TYPES.map((t) => (
-            <button key={t} onClick={() => create(t)} style={{ padding: "0.286rem 0.571rem", fontSize: "0.857rem" }}>
-              {TYPE_LABEL[t]}
+          {ADD_TYPES.map((ty) => (
+            <button key={ty} className="tool-add" onClick={() => create(ty)}>
+              {TYPE_LABEL[ty]}
             </button>
           ))}
           <span className="spacer" />
           {note && <span className="pill ok">{note}</span>}
           <button className="icon-btn" onClick={importScan}>
-            <FileInput size={14} /> Import scan
+            <FileInput size={14} /> {t("canvas.importScan")}
           </button>
           <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
-            <Cable size={14} /> {showTunnels ? "Hide tunnels" : "Show tunnels"}
+            <Cable size={14} /> {showTunnels ? t("canvas.hideTunnels") : t("canvas.showTunnels")}
           </button>
-          <button className="icon-btn" onClick={undo}>
+          <button className="icon-btn" title={t("canvas.undo")} onClick={undo}>
             <Undo2 size={14} />
           </button>
-          <button className="icon-btn" onClick={redo}>
+          <button className="icon-btn" title={t("canvas.redo")} onClick={redo}>
             <Redo2 size={14} />
           </button>
         </div>
@@ -170,9 +172,9 @@ function Flow() {
             snapGrid={[15, 15]}
             proOptions={{ hideAttribution: true }}
           >
-            <Background gap={16} color={cssColor("--bg-2", "#1b222c")} />
+            <Background gap={16} color={cssColor("--surface-2", "#1b222c")} />
             <Controls />
-            <MiniMap pannable zoomable style={{ background: "var(--bg-1)" }} nodeColor={cssColor("--line", "#2b3542")} maskColor="rgba(0,0,0,0.5)" />
+            <MiniMap pannable zoomable style={{ background: "var(--surface-1)" }} nodeColor={cssColor("--line", "#2b3542")} maskColor="rgba(0,0,0,0.5)" />
           </ReactFlow>
         </div>
       </div>

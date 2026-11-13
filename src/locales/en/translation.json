@@ -214,5 +214,39 @@
   "ref": {
     "badge": "reference",
     "readOnly": "read only"
+  },
+  "canvas": {
+    "importScan": "Import scan",
+    "showTunnels": "Show tunnels",
+    "hideTunnels": "Hide tunnels",
+    "imported": "Imported {{count}} hosts: {{added}} new, {{updated}} updated",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "inspector": {
+    "empty": "Select a node or connection to edit it. Double-click the canvas background to add a host.",
+    "nextSteps": "Next steps",
+    "label": "Label",
+    "ip": "IP",
+    "hostname": "Hostname",
+    "os": "OS",
+    "status": "Status",
+    "role": "Canvas role",
+    "none": "none",
+    "domain": "Domain",
+    "user": "User",
+    "password": "Password",
+    "ntHash": "NT hash",
+    "ports": "Open ports (port:service, comma separated)",
+    "color": "Color",
+    "note": "Note",
+    "connection": "Connection",
+    "kind": "Kind",
+    "style": "Style",
+    "tool": "Tool",
+    "direction": "Direction",
+    "listen": "Listen",
+    "dest": "Dest",
+    "active": "Active"
   }
 }
