@@ -1,0 +1,44 @@
+- id: weak-password-policy
+  title: Weak password policy
+  severity: high
+  description: "Accounts permit short or common passwords, credentials fall to guessing and spraying."
+  remediation: "Enforce length, complexity and a breached-password blocklist, and lock out accounts after repeated failures."
+  cwe: CWE-521
+  references:
+    - https://owasp.org/www-community/attacks/Password_Spraying_Attack
+
+- id: missing-security-patches
+  title: Missing security patches
+  severity: high
+  description: "Hosts run software with published vulnerabilities that vendor updates have already fixed."
+  remediation: "Apply vendor patches on a defined cadence and track end-of-life software for replacement."
+  cwe: CWE-1104
+  references:
+    - https://cwe.mitre.org/data/definitions/1104.html
+
+- id: cleartext-transmission
+  title: Cleartext transmission of sensitive data
+  severity: medium
+  description: "Credentials or session data travel over an unencrypted protocol and can be read on the wire."
+  remediation: "Disable plaintext protocols and require TLS for every service that carries sensitive data."
+  cwe: CWE-319
+  references:
+    - https://cwe.mitre.org/data/definitions/319.html
+
+- id: default-credentials
+  title: Default or shared credentials
+  severity: critical
+  description: "A service is reachable with vendor-default or widely-shared credentials, granting direct access."
+  remediation: "Change all default accounts on deployment and issue unique credentials per user and service."
+  cwe: CWE-1392
+  references:
+    - https://cwe.mitre.org/data/definitions/1392.html
+
+- id: sql-injection
+  title: SQL injection
+  severity: critical
+  description: "User input reaches a SQL query unsanitised, allowing data disclosure or modification."
+  remediation: "Use parameterised queries and validate input, and run the database account with least privilege."
+  cwe: CWE-89
+  references:
+    - https://owasp.org/www-community/attacks/SQL_Injection

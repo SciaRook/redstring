@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { api } from "../../lib/api"
+import { api, FindingTemplate } from "../../lib/api"
 import { useIntel } from "../../store/intel"
 import { useActivity } from "../../store/activity"
 import { useCanvas } from "../../store/canvas"
@@ -8,6 +8,7 @@ import {
   Credential,
   Finding,
   EvidenceItem,
+  Severity,
   SEVERITIES,
   SECRET_TYPES,
   FINDING_STATUSES,
@@ -212,11 +213,48 @@ function FindingsTable() {
     setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 
+  const [library, setLibrary] = useState<FindingTemplate[]>([])
+  useEffect(() => {
+    void api.loadFindingLibrary().then((lib) => setLibrary(lib.templates))
+  }, [])
+  const insertTemplate = (tpl: FindingTemplate) => {
+    setFindings([
+      {
+        id: newId("f"),
+        title: tpl.title,
+        severity: (tpl.severity || "medium") as Severity,
+        status: "open",
+        description: tpl.description,
+        remediation: tpl.remediation || undefined,
+        cwe: tpl.cwe || undefined,
+        cve: tpl.cve || undefined,
+        references: tpl.references.length ? tpl.references : undefined,
+        cvss: tpl.cvss || undefined,
+      },
+      ...findings,
+    ])
+  }
+
   return (
     <div className="panel" style={{ flex: 1 }}>
       <div className="surface-head">
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />
+        {library.length > 0 && (
+          <select
+            className="lib-pick"
+            value=""
+            onChange={(e) => {
+              const tpl = library.find((x) => x.id === e.target.value)
+              if (tpl) insertTemplate(tpl)
+            }}
+          >
+            <option value="">{t("intel.findings.fromLibrary")}</option>
+            {library.map((x) => (
+              <option key={x.id} value={x.id}>{x.title}</option>
+            ))}
+          </select>
+        )}
         <button
           className="primary"
           onClick={() =>

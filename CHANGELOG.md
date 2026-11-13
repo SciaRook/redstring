@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Findings can carry a CVSS v3.1 base vector with its score computed in the app.
 - Findings link to one or more host nodes from the canvas instead of a free-text host name.
 - Attach captioned screenshots to a finding and render them in the report under that finding.
+- Insert a finding from a library of common templates.
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.

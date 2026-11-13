@@ -11,6 +11,7 @@ pub struct Settings {
   pub attachments_dir: String,
   pub index_roots: Vec<String>,
   pub user_rules_dir: String,
+  pub user_findings_dir: String,
   pub lhost: String,
   pub lport: String,
   pub pandoc_path: String,
@@ -29,6 +30,7 @@ impl Default for Settings {
       attachments_dir: "Images".into(),
       index_roots: vec![],
       user_rules_dir: "RedString/rules".into(),
+      user_findings_dir: "RedString/findings".into(),
       lhost: "192.168.45.1".into(),
       lport: "4444".into(),
       pandoc_path: "pandoc".into(),
@@ -96,6 +98,10 @@ impl Settings {
 
   pub fn user_rules_path(&self) -> PathBuf {
     self.vault().join(&self.user_rules_dir)
+  }
+
+  pub fn user_findings_path(&self) -> PathBuf {
+    self.vault().join(&self.user_findings_dir)
   }
 }
 

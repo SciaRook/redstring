@@ -811,6 +811,10 @@ h4 {
   display: none;
 }
 
+.lib-pick {
+  max-width: 12rem;
+}
+
 .results {
   overflow-y: auto;
 }

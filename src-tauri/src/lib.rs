@@ -3,6 +3,7 @@ mod cases;
 mod crypto;
 mod export;
 mod files;
+mod findings;
 mod index;
 mod refs;
 mod rules;
@@ -211,6 +212,11 @@ fn service_map() -> Vec<rules::ServiceEntry> {
 }
 
 #[tauri::command]
+fn load_finding_library(state: State<AppState>) -> findings::Library {
+  findings::load(&cur(&state).user_findings_path())
+}
+
+#[tauri::command]
 fn export_report(
   state: State<AppState>,
   case: String,
@@ -382,7 +388,7 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules, service_map, export_report,
+      sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report,
       environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
       reference_sources, sync_reference, remove_reference, read_reference
     ])

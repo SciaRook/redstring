@@ -141,6 +141,7 @@
       "addAsset": "Add host",
       "evidence": "Evidence",
       "captionPlaceholder": "caption",
+      "fromLibrary": "From library",
       "descPlaceholder": "Description, impact and steps",
       "cwe": "CWE",
       "cve": "CVE",

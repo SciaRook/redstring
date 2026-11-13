@@ -95,6 +95,24 @@ export interface RuleSet {
   errors: string[]
 }
 
+export interface FindingTemplate {
+  id: string
+  title: string
+  severity: string
+  description: string
+  remediation: string
+  cwe: string
+  cve: string
+  references: string[]
+  cvss: string
+  origin: string
+}
+
+export interface FindingLibrary {
+  templates: FindingTemplate[]
+  errors: string[]
+}
+
 export interface ScanPort {
   port: string
   proto: string
@@ -162,6 +180,7 @@ export const api = {
     invoke<void>("write_case_doc", { case: caseName, name, value }),
   loadRules: () => invoke<RuleSet>("load_rules"),
   serviceMap: () => invoke<ServiceEntry[]>("service_map"),
+  loadFindingLibrary: () => invoke<FindingLibrary>("load_finding_library"),
   exportReport: (caseName: string, markdown: string, outDir: string, pdf: boolean, pdfName: string) =>
     invoke<{ markdown: string; pdf: string | null }>("export_report", {
       case: caseName,
