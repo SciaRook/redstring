@@ -14,13 +14,22 @@ import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
 import { ChevronUp, ChevronDown } from "lucide-react";
 
+interface ReportState {
+  overrides: Record<string, string>
+  on: Record<string, boolean>
+  order: string[]
+}
+
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
   const { t } = useTranslation()
   const { current, settings, nameIndex, env } = useApp()
   const { nodes } = useCanvas()
   const { creds, findings } = useIntel()
   const { entries } = useActivity()
-  const [sections, setSections] = useState<Section[]>([])
+  const [defaults, setDefaults] = useState<Section[]>([])
+  const [overrides, setOverrides] = useState<Record<string, string>>({})
+  const [onState, setOnState] = useState<Record<string, boolean>>({})
+  const [order, setOrder] = useState<string[]>([])
   const [active, setActive] = useState("")
   const [outDir, setOutDir] = useState("")
   const [busy, setBusy] = useState(false)
@@ -36,15 +45,18 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
 
   useEffect(() => {
     if (!current || !settings || !pack || !ctx) return
+    let cancelled = false
     setOutDir(`${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`)
+    const caseName = current.meta.name
     const targets = current.notes.filter((n) => n.name !== "00-overview")
-    Promise.all(
-      targets.map(async (n) => {
-        const body = await api.readNote(n.path)
-        const stripped = body.replace(/^#\s+.*\n/, "")
-        return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
-      })
-    ).then((targetSections) => {
+    ;(async () => {
+      const targetSections = await Promise.all(
+        targets.map(async (n) => {
+          const body = await api.readNote(n.path)
+          const stripped = body.replace(/^#\s+.*\n/, "")
+          return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
+        })
+      )
       const lead = pack.lead(ctx)
       const tail = pack.tail(ctx)
       const auto: Section[] = [
@@ -56,10 +68,66 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
         { id: "auto-activity", title: "Appendix: Activity Log", on: false, body: "{{activity}}" },
         { id: "cleanup", title: "House Cleaning", on: true, body: "All uploaded tools and artifacts were removed from the targets after testing." },
       ]
-      setSections([...lead, ...auto, ...tail, ...targetSections, ...appendix])
-      setActive(lead[0]?.id ?? "")
-    })
+      const built = [...lead, ...auto, ...tail, ...targetSections, ...appendix]
+      const saved = await api.readCaseDoc<ReportState | unknown[]>(caseName, "report.json")
+      if (cancelled) return
+      const state = saved && !Array.isArray(saved) ? (saved as ReportState) : null
+      setDefaults(built)
+      setOverrides(state?.overrides ?? {})
+      setOnState(state?.on ?? {})
+      setOrder(state?.order ?? [])
+      setActive((prev) => (built.some((s) => s.id === prev) ? prev : built[0]?.id ?? ""))
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [current?.meta.name, pack, ctx])
+
+  const sections = useMemo<Section[]>(() => {
+    const resolved = defaults.map((d) => ({
+      ...d,
+      body: overrides[d.id] ?? d.body,
+      on: onState[d.id] ?? d.on,
+    }))
+    if (order.length === 0) return resolved
+    const rank = (id: string) => {
+      const i = order.indexOf(id)
+      return i === -1 ? order.length : i
+    }
+    return resolved
+      .map((s, i) => ({ s, i }))
+      .sort((a, b) => rank(a.s.id) - rank(b.s.id) || a.i - b.i)
+      .map((x) => x.s)
+  }, [defaults, overrides, onState, order])
+
+  const persist = (ov: Record<string, string>, on: Record<string, boolean>, ord: string[]) => {
+    if (!current) return
+    const ids = new Set(defaults.map((d) => d.id))
+    const keep = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => ids.has(k)))
+    const doc: ReportState = { overrides: keep(ov), on: keep(on), order: ord.filter((id) => ids.has(id)) }
+    void api.writeCaseDoc(current.meta.name, "report.json", doc)
+  }
+
+  const editBody = (id: string, body: string) => {
+    const next = { ...overrides, [id]: body }
+    setOverrides(next)
+    persist(next, onState, order)
+  }
+
+  const toggle = (id: string, on: boolean) => {
+    const next = { ...onState, [id]: on }
+    setOnState(next)
+    persist(overrides, next, order)
+  }
+
+  const move = (i: number, dir: number) => {
+    const j = i + dir
+    if (j < 0 || j >= sections.length) return
+    const ids = sections.map((s) => s.id)
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    setOrder(ids)
+    persist(overrides, onState, ids)
+  }
 
   const expand = (body: string) =>
     body
@@ -89,14 +157,6 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     })
   }, [markdown, settings, current, nameIndex])
 
-  const move = (i: number, dir: number) => {
-    const j = i + dir
-    if (j < 0 || j >= sections.length) return
-    const next = [...sections]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    setSections(next)
-  }
-
   const exportReport = async (pdf: boolean) => {
     if (!current || !settings || !pack || !ctx) return
     setBusy(true)
@@ -125,7 +185,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
                 type="checkbox"
                 checked={s.on}
                 onClick={(e) => e.stopPropagation()}
-                onChange={(e) => setSections(sections.map((x) => (x.id === s.id ? { ...x, on: e.target.checked } : x)))}
+                onChange={(e) => toggle(s.id, e.target.checked)}
               />
               <span className="sec-title">{s.title}</span>
               <button className="icon-btn sec-move" onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
@@ -167,9 +227,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
                 <textarea
                   className="mono report-editor"
                   value={activeSection.body}
-                  onChange={(e) =>
-                    setSections(sections.map((x) => (x.id === active ? { ...x, body: e.target.value } : x)))
-                  }
+                  onChange={(e) => editBody(active, e.target.value)}
                 />
               )}
             </div>

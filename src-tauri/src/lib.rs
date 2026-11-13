@@ -139,7 +139,7 @@ fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), String> 
   cases::write_meta(&dir, &meta)
 }
 
-const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json"];
+const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json", "report.json"];
 
 const SECRET_DOCS: &[&str] = &["creds.json"];
 
