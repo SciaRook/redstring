@@ -215,6 +215,30 @@ function FindingsTable() {
               value={f.description}
               onChange={(e) => up(f.id, { description: e.target.value })}
             />
+            <div className="input-grid">
+              <label>{t("intel.findings.cwe")}</label>
+              <input value={f.cwe ?? ""} placeholder="CWE-89" onChange={(e) => up(f.id, { cwe: e.target.value })} />
+              <label>{t("intel.findings.cve")}</label>
+              <input value={f.cve ?? ""} placeholder="CVE-2021-1234" onChange={(e) => up(f.id, { cve: e.target.value })} />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.remediation")}</label>
+              <textarea
+                rows={2}
+                placeholder={t("intel.findings.remediationPlaceholder")}
+                value={f.remediation ?? ""}
+                onChange={(e) => up(f.id, { remediation: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.references")}</label>
+              <textarea
+                rows={2}
+                placeholder={t("intel.findings.referencesPlaceholder")}
+                value={(f.references ?? []).join("\n")}
+                onChange={(e) => up(f.id, { references: e.target.value.split("\n") })}
+              />
+            </div>
           </div>
         </div>
       ))}

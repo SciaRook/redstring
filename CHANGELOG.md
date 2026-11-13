@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Findings can record a CWE, a CVE, references and remediation guidance, and the report can include a detailed findings section.
+
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.
 

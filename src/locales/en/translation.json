@@ -137,7 +137,13 @@
       "empty": "No findings yet.",
       "titlePlaceholder": "Finding title",
       "host": "host",
-      "descPlaceholder": "Description, impact and steps"
+      "descPlaceholder": "Description, impact and steps",
+      "cwe": "CWE",
+      "cve": "CVE",
+      "remediation": "Remediation",
+      "remediationPlaceholder": "How to fix or mitigate this",
+      "references": "References",
+      "referencesPlaceholder": "One link or citation per line"
     },
     "activity": {
       "title": "Activity log",

@@ -8,7 +8,7 @@ import { useCanvas } from "../../store/canvas";
 import { useIntel } from "../../store/intel";
 import { useActivity, activityMarkdown } from "../../store/activity";
 import { renderMarkdown } from "../../lib/markdown";
-import { hostTable, findingsTable, credsAppendix, numberFigures, frontMatter } from "./assemble";
+import { hostTable, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
@@ -62,6 +62,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       const auto: Section[] = [
         { id: "auto-hosts", title: "Host Summary", on: true, body: "{{hosts}}" },
         { id: "auto-findings", title: "Findings Summary", on: true, body: "{{findings}}" },
+        { id: "auto-findings-detail", title: "Findings Detail", on: false, body: "{{findings-detail}}" },
       ]
       const appendix: Section[] = [
         { id: "auto-creds", title: "Appendix: Credentials", on: true, body: "{{creds}}" },
@@ -133,6 +134,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     body
       .replace("{{hosts}}", hostTable(nodes))
       .replace("{{findings}}", findingsTable(findings))
+      .replace("{{findings-detail}}", findingsDetail(findings))
       .replace("{{creds}}", credsAppendix(creds))
       .replace("{{activity}}", activityMarkdown(entries))
 

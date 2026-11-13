@@ -20,6 +20,10 @@ export interface Finding {
   host: string
   status: FindingStatus
   description: string
+  cwe?: string
+  cve?: string
+  references?: string[]
+  remediation?: string
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]

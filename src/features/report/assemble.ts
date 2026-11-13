@@ -19,6 +19,26 @@ export function findingsTable(findings: Finding[]): string {
   return ["| Finding | Severity | Host | Status |", "|---|---|---|---|", ...rows].join("\n")
 }
 
+export function findingsDetail(findings: Finding[]): string {
+  if (findings.length === 0) return "_No findings recorded._"
+  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+  return sorted
+    .map((f) => {
+      const lines: string[] = [`### ${f.title || "(untitled)"}`]
+      const meta = [`**Severity:** ${f.severity}`, `**Status:** ${f.status}`]
+      if (f.host) meta.push(`**Host:** ${f.host}`)
+      if (f.cwe) meta.push(`**CWE:** ${f.cwe}`)
+      if (f.cve) meta.push(`**CVE:** ${f.cve}`)
+      lines.push(meta.join(" · "))
+      if (f.description) lines.push("", f.description)
+      if (f.remediation) lines.push("", "**Remediation**", "", f.remediation)
+      const refs = (f.references ?? []).map((r) => r.trim()).filter(Boolean)
+      if (refs.length) lines.push("", "**References**", "", ...refs.map((r) => `- ${r}`))
+      return lines.join("\n")
+    })
+    .join("\n\n")
+}
+
 export function credsAppendix(creds: Credential[]): string {
   if (creds.length === 0) return "_No credentials recorded._"
   const rows = creds.map(
