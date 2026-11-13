@@ -173,5 +173,14 @@
     "copied": "Copied",
     "inserted": "Inserted into note",
     "prefill": "LHOST prefilled from attacker node {{label}}"
+  },
+  "report": {
+    "openCase": "Open a case to build its report.",
+    "pick": "Pick",
+    "exportMd": "Export Markdown",
+    "exportPdf": "Export a PDF",
+    "pandocMissing": "pandoc not installed",
+    "mdWritten": "Markdown written: {{path}}",
+    "pdfWritten": "PDF written: {{path}}"
   }
 }

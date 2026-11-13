@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { open } from "@tauri-apps/plugin-dialog"
 import { openPath } from "@tauri-apps/plugin-opener";
 import { api } from "../../lib/api";
@@ -11,8 +12,10 @@ import { hostTable, findingsTable, credsAppendix, numberFigures, frontMatter } f
 import { getReportPack, Section, ReportContext } from "./packs";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
+import { ChevronUp, ChevronDown } from "lucide-react";
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
+  const { t } = useTranslation()
   const { current, settings, nameIndex, env } = useApp()
   const { nodes } = useCanvas()
   const { creds, findings } = useIntel()
@@ -100,7 +103,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     try {
       const name = pack.filename(ctx)
       const res = await api.exportReport(current.meta.name, markdown, outDir, pdf, name)
-      onToast(pdf ? `PDF written: ${res.pdf}` : `Markdown written: ${res.markdown}`)
+      onToast(pdf ? t("report.pdfWritten", { path: res.pdf }) : t("report.mdWritten", { path: res.markdown }))
       void openPath(outDir)
     } catch (e) {
       onToast(String(e))
@@ -108,7 +111,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     setBusy(false)
   }
 
-  if (!current) return <div className="panel">Open a case to build its report.</div>
+  if (!current) return <div className="panel">{t("report.openCase")}</div>
 
   const activeSection = sections.find((s) => s.id === active)
 
@@ -123,55 +126,46 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
                 checked={s.on}
                 onClick={(e) => e.stopPropagation()}
                 onChange={(e) => setSections(sections.map((x) => (x.id === s.id ? { ...x, on: e.target.checked } : x)))}
-                style={{ flex: "none" }}
               />
-              <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</span>
-              <button className="icon-btn" style={{ flex: "none", padding: "0 0.286rem" }} onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
-                ↑
+              <span className="sec-title">{s.title}</span>
+              <button className="icon-btn sec-move" onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
+                <ChevronUp size={13} />
               </button>
-              <button className="icon-btn" style={{ flex: "none", padding: "0 0.286rem" }} onClick={(e) => { e.stopPropagation(); move(i, 1) }}>
-                ↓
+              <button className="icon-btn sec-move" onClick={(e) => { e.stopPropagation(); move(i, 1) }}>
+                <ChevronDown size={13} />
               </button>
             </div>
           ))}
         </div>
         <div className="main" style={{ flex: 1 }}>
           <div className="toolbar">
-            <input
-              className="mono"
-              style={{ flex: 1 }}
-              value={outDir}
-              onChange={(e) => setOutDir(e.target.value)}
-            />
+            <input className="mono report-out" value={outDir} onChange={(e) => setOutDir(e.target.value)} />
             <button
               className="icon-btn"
-              style={{ flex: "none" }}
               onClick={async () => {
                 const d = await open({ directory: true, defaultPath: settings?.vaultRoot })
                 if (typeof d === "string") setOutDir(d)
               }}
             >
-              Pick
+              {t("report.pick")}
             </button>
-            <button style={{ flex: "none" }} disabled={busy} onClick={() => exportReport(false)}>
-              Export Markdown
+            <button disabled={busy} onClick={() => exportReport(false)}>
+              {t("report.exportMd")}
             </button>
             <button
               className="primary"
-              style={{ flex: "none" }}
               disabled={busy || !env?.pandoc}
-              title={env?.pandoc ? "" : "pandoc not installed"}
+              title={env?.pandoc ? "" : t("report.pandocMissing")}
               onClick={() => exportReport(true)}
             >
-              Export PDF
+              {t("report.exportPdf")}
             </button>
           </div>
-          <div className="editor-wrap" style={{ flex: 1}}>
-            <div className="cm-host" style={{ padding: 0 }}>
+          <div className="editor-wrap report-split">
+            <div className="cm-host">
               {activeSection && (
                 <textarea
-                  style={{ width: "100%", height: "100%", border: "none", borderRadius: 0, resize: "none", padding: "1rem"}}
-                  className="mono"
+                  className="mono report-editor"
                   value={activeSection.body}
                   onChange={(e) =>
                     setSections(sections.map((x) => (x.id === active ? { ...x, body: e.target.value } : x)))
