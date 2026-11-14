@@ -4,6 +4,8 @@ import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { useApp } from "../../store/app"
 import { useIntel } from "../../store/intel"
+import { SEVERITIES, SEVERITY_COLOR } from "../intel/types"
+import { severityCounts } from "./risk"
 import { Archive, FolderOutput } from "lucide-react"
 
 export function DashHead({ right }: { right?: ReactNode }) {
@@ -89,10 +91,28 @@ export function ScoreCard({ value, max, unitKey, complete, pill }: {
 export function FindingsList() {
   const { t } = useTranslation()
   const { findings } = useIntel()
+  const counts = severityCounts(findings)
   return (
     <>
       <div className="section-label">{t("dashboard.findings", { n: findings.length })}</div>
       {findings.length === 0 && <div className="hint">{t("dashboard.findingsEmpty")}</div>}
+      {findings.length > 0 && (
+        <div className="risk">
+          <div className="risk-bar">
+            {SEVERITIES.filter((s) => counts[s] > 0).map((s) => (
+              <span key={s} className="risk-seg" style={{ flex: counts[s], background: SEVERITY_COLOR[s] }} title={`${s} ${counts[s]}`} />
+            ))}
+          </div>
+          <div className="risk-legend">
+            {SEVERITIES.map((s) => (
+              <span key={s} className="risk-tick" style={{ opacity: counts[s] ? 1 : 0.4 }}>
+                <span className="risk-dot" style={{ background: SEVERITY_COLOR[s] }} />
+                {s} {counts[s]}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       {findings.map((f) => (
         <div key={f.id} className="finding-row">
           <span className="pill" style={{ flex: "none", color: `var(--sev-${f.severity})`, borderColor: `var(--sev-${f.severity})` }}>

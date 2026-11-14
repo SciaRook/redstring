@@ -1176,6 +1176,43 @@ h4 {
   padding: 0.143rem 0;
 }
 
+.risk {
+  margin-bottom: var(--sp-3);
+}
+
+.risk-bar {
+  display: flex;
+  height: 0.5rem;
+  gap: 1px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.risk-seg {
+  min-width: 2px;
+}
+
+.risk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin-top: var(--sp-2);
+  font-size: var(--fz-xs);
+  color: var(--text-2);
+}
+
+.risk-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.risk-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
