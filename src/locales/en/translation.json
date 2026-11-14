@@ -197,11 +197,12 @@
     "logo": "Logo",
     "logoAdd": "Add image",
     "logoChange": "Change image",
-    "exportMd": "Export Markdown",
-    "exportPdf": "Export a PDF",
     "pandocMissing": "pandoc not installed",
-    "mdWritten": "Markdown written: {{path}}",
-    "pdfWritten": "PDF written: {{path}}"
+    "exportMd": "Markdown",
+    "exportHtml": "HTML",
+    "exportDocx": "DOCX",
+    "exportPdf": "PDF",
+    "written": "Report written: {{path}}"
   },
   "engagement": {
     "openCase": "Open a case.",

@@ -181,13 +181,13 @@ export const api = {
   loadRules: () => invoke<RuleSet>("load_rules"),
   serviceMap: () => invoke<ServiceEntry[]>("service_map"),
   loadFindingLibrary: () => invoke<FindingLibrary>("load_finding_library"),
-  exportReport: (caseName: string, markdown: string, outDir: string, pdf: boolean, pdfName: string) =>
-    invoke<{ markdown: string; pdf: string | null }>("export_report", {
+  exportReport: (caseName: string, markdown: string, outDir: string, formats: string[], name: string) =>
+    invoke<{ markdown: string; pdf?: string; html?: string; docx?: string }>("export_report", {
       case: caseName,
       markdown,
       outDir,
-      pdf,
-      pdfName,
+      formats,
+      name,
     }),
   environment: () => invoke<{ pandoc: boolean; vaultExists: boolean; casesExists: boolean }>("environment"),
   importScan: (path: string) => invoke<ScanHost[]>("import_scan", { path }),

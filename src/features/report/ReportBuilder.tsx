@@ -224,13 +224,15 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     )
   }, [coverHtml, secBody, settings, current, nameIndex])
 
-  const exportReport = async (pdf: boolean) => {
+  const exportReport = async (format: "md" | "pdf" | "html" | "docx") => {
     if (!current || !settings || !pack || !ctx) return
     setBusy(true)
     try {
-      const name = pack.filename(ctx)
-      const res = await api.exportReport(current.meta.name, markdown, outDir, pdf, name)
-      onToast(pdf ? t("report.pdfWritten", { path: res.pdf }) : t("report.mdWritten", { path: res.markdown }))
+      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
+      const formats = format === "md" ? [] : [format]
+      const res = await api.exportReport(current.meta.name, markdown, outDir, formats, base)
+      const path = format === "md" ? res.markdown : res[format]
+      onToast(t("report.written", { path }))
       void openPath(outDir)
     } catch (e) {
       onToast(String(e))
@@ -319,14 +321,28 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
             >
               {t("report.pick")}
             </button>
-            <button disabled={busy} onClick={() => exportReport(false)}>
+            <button disabled={busy} onClick={() => exportReport("md")}>
               {t("report.exportMd")}
+            </button>
+            <button
+              disabled={busy || !env?.pandoc}
+              title={env?.pandoc ? "" : t("report.pandocMissing")}
+              onClick={() => exportReport("html")}
+            >
+              {t("report.exportHtml")}
+            </button>
+            <button
+              disabled={busy || !env?.pandoc}
+              title={env?.pandoc ? "" : t("report.pandocMissing")}
+              onClick={() => exportReport("docx")}
+            >
+              {t("report.exportDocx")}
             </button>
             <button
               className="primary"
               disabled={busy || !env?.pandoc}
               title={env?.pandoc ? "" : t("report.pandocMissing")}
-              onClick={() => exportReport(true)}
+              onClick={() => exportReport("pdf")}
             >
               {t("report.exportPdf")}
             </button>

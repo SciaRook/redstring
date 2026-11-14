@@ -222,20 +222,30 @@ fn export_report(
   case: String,
   markdown: String,
   out_dir: String,
-  pdf: bool,
-  pdf_name: String,
+  formats: Vec<String>,
+  name: String,
 ) -> Result<Value, String> {
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case)?;
   let out = PathBuf::from(&out_dir);
   std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
-  let mut result = serde_json::json!({"markdown": md_path, "pdf": Value::Null});
-  if pdf {
-    let pdf_path = settings::safe_join(&out, &pdf_name)?;
-    let template = s.resolve("RedString/templates/eisvogel.latex").ok();
-    export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &pdf_path, template.as_deref())?;
-    result["pdf"] = Value::String(pdf_path.to_string_lossy().into_owned());
+  let mut result = serde_json::json!({ "markdown": md_path });
+  for fmt in &formats {
+    let ext = match fmt.as_str() {
+      "pdf" => "pdf",
+      "html" => "html",
+      "docx" => "docx",
+      _ => continue,
+    };
+    let out_path = settings::safe_join(&out, &format!("{name}.{ext}"))?;
+    if fmt == "pdf" {
+      let template = s.resolve("RedString/templates/eisvogel.latex").ok();
+      export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &out_path, template.as_deref())?;
+    } else {
+      export::export_doc(&s.pandoc_path, std::path::Path::new(&md_path), &out_path)?;
+    }
+    result[fmt.as_str()] = Value::String(out_path.to_string_lossy().into_owned());
   }
   Ok(result)
 }

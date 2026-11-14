@@ -135,6 +135,26 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
   }
 }
 
+pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), String> {
+  let pandoc = resolve_pandoc(pandoc)
+    .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
+  let mut cmd = Command::new(pandoc);
+  cmd.arg(md_path)
+    .arg("-o")
+    .arg(out_path)
+    .arg("--from=markdown+raw_tex")
+    .arg("--standalone")
+    .arg("--toc")
+    .arg("--resource-path")
+    .arg(md_path.parent().unwrap_or(Path::new(".")));
+  let out = cmd.output().map_err(|e| e.to_string())?;
+  if out.status.success() {
+    Ok(())
+  } else {
+    Err(String::from_utf8_lossy(&out.stderr).into_owned())
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
