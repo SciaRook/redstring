@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog"
 import { openPath } from "@tauri-apps/plugin-opener";
+import { reportJson, findingsCsv, hostsCsv, credsCsv } from "./data";
 import { api } from "../../lib/api";
 import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
@@ -240,6 +241,36 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     setBusy(false)
   }
 
+  const exportJson = async () => {
+    if (!current || !pack || !ctx) return
+    setBusy(true)
+    try {
+      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
+      const path = await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds))
+      onToast(t("report.written", { path }))
+      void openPath(outDir)
+    } catch (e) {
+      onToast(String(e))
+    }
+    setBusy(false)
+  }
+
+  const exportCsv = async () => {
+    if (!current || !pack || !ctx) return
+    setBusy(true)
+    try {
+      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
+      await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes))
+      await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes))
+      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds))
+      onToast(t("report.dataWritten", { path: outDir }))
+      void openPath(outDir)
+    } catch (e) {
+      onToast(String(e))
+    }
+    setBusy(false)
+  }
+
   if (!current) return <div className="panel">{t("report.openCase")}</div>
 
   const activeSection = sections.find((s) => s.id === active)
@@ -337,6 +368,12 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
               onClick={() => exportReport("docx")}
             >
               {t("report.exportDocx")}
+            </button>
+            <button disabled={busy} onClick={exportJson}>
+              {t("report.exportJson")}
+            </button>
+            <button disabled={busy} onClick={exportCsv}>
+              {t("report.exportCsv")}
             </button>
             <button
               className="primary"

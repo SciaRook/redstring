@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Insert a finding from a library of common templates.
 - Optional report cover page with a logo, classification label and subtitle.
 - Export the report as HTML or DOCX in addition to Markdown and PDF.
+- Export case data as structured JSON or per-table CSV files.
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.

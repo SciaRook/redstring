@@ -201,6 +201,9 @@
     "exportMd": "Markdown",
     "exportHtml": "HTML",
     "exportDocx": "DOCX",
+    "exportJson": "JSON",
+    "exportCsv": "CSV",
+    "dataWritten": "Data written to: {{path}}",
     "exportPdf": "PDF",
     "written": "Report written: {{path}}"
   },

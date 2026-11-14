@@ -189,6 +189,8 @@ export const api = {
       formats,
       name,
     }),
+  exportData: (outDir: string, name: string, content: string) =>
+    invoke<string>("export_data", { outDir, name, content }),
   environment: () => invoke<{ pandoc: boolean; vaultExists: boolean; casesExists: boolean }>("environment"),
   importScan: (path: string) => invoke<ScanHost[]>("import_scan", { path }),
   snapshotCase: (caseName: string) => invoke<Snapshot>("snapshot_case", { case: caseName }),

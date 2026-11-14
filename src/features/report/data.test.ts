@@ -1,0 +1,38 @@
+import { describe, it, expect } from "vitest"
+import { reportData, findingsCsv, credsCsv } from "./data"
+import { HostNode } from "../canvas/types"
+import { Finding } from "../intel/types"
+import { Credential } from "../intel/types"
+
+const nodes: HostNode[] = [
+  { id: "1", position: { x: 0, y: 0 }, data: { label: "WEB01", type: "windows", ip: "10.0.0.5", os: "windows", status: "root", ports: [{ port: "80", service: "http" }] } },
+  { id: "2", position: { x: 0, y: 0 }, data: { label: "Kali", type: "attacker", ip: "10.0.0.1" } },
+]
+
+describe("report data export", () => {
+  it("json excludes the attacker and keeps ports", () => {
+    const data = reportData(nodes, [], [])
+    expect(data.hosts).toHaveLength(1)
+    expect(data.hosts[0].ports[0].port).toBe("80")
+  })
+
+  it("findings csv sorts by severity and has a header", () => {
+    const f: Finding[] = [
+      { id: "a", title: "Low one", severity: "low", status: "open", description: "" },
+      { id: "b", title: "Crit one", severity: "critical", status: "open", description: "" },
+    ]
+    const rows = findingsCsv(f, nodes).split("\r\n")
+    expect(rows[0]).toBe("title,severity,status,hosts,cwe,cve,cvss,description,remediation,references")
+    expect(rows[1]).toContain("Crit one")
+    expect(rows[2]).toContain("Low one")
+  })
+
+  it("csv escapes commas and quotes", () => {
+    const creds: Credential[] = [
+      { id: "c", username: 'a,b', secret: 'has "quote"', type: "password", domain: "", source: "", worksOn: [], notes: "" },
+    ]
+    const rows = credsCsv(creds).split("\r\n")
+    expect(rows[1]).toContain('"a,b"')
+    expect(rows[1]).toContain('"has ""quote"""')
+  })
+})

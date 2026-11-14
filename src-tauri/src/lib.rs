@@ -251,6 +251,15 @@ fn export_report(
 }
 
 #[tauri::command]
+fn export_data(out_dir: String, name: String, content: String) -> Result<String, String> {
+  let out = PathBuf::from(&out_dir);
+  std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+  let path = settings::safe_join(&out, &name)?;
+  std::fs::write(&path, content).map_err(|e| e.to_string())?;
+  Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
 fn environment(state: State<AppState>) -> Value {
   let s = cur(&state);
   serde_json::json!({
@@ -398,7 +407,7 @@ pub fn run() {
       get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
       read_note, write_note, save_image, read_canvas, write_canvas, read_session,
       write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report,
+      sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
       environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
       reference_sources, sync_reference, remove_reference, read_reference
     ])
