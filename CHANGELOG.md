@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export case data as structured JSON or per-table CSV files.
 - Redact credential secrets in every export with a per-case toggle.
 - The dashboard shows a severity breakdown bar with a count per severity above the findings list.
+- Report templates for Hack The Box, labs, internal network pentests, web app tests, forensics cases, and red team ops are now available.
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.
