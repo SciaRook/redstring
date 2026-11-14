@@ -30,6 +30,7 @@ interface ReportState {
   on: Record<string, boolean>
   order: string[]
   cover?: Cover
+  redact?: boolean
 }
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
@@ -43,6 +44,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
   const [onState, setOnState] = useState<Record<string, boolean>>({})
   const [order, setOrder] = useState<string[]>([])
   const [cover, setCover] = useState<Cover>(DEFAULT_COVER)
+  const [redact, setRedact] = useState(false)
   const [active, setActive] = useState("")
   const [outDir, setOutDir] = useState("")
   const [busy, setBusy] = useState(false)
@@ -91,6 +93,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       setOnState(state?.on ?? {})
       setOrder(state?.order ?? [])
       setCover(state?.cover ?? DEFAULT_COVER)
+      setRedact(state?.redact ?? false)
       setActive((prev) => (built.some((s) => s.id === prev) ? prev : built[0]?.id ?? ""))
     })()
     return () => {
@@ -115,11 +118,11 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       .map((x) => x.s)
   }, [defaults, overrides, onState, order])
 
-  const persist = (ov: Record<string, string>, on: Record<string, boolean>, ord: string[], cv: Cover = cover) => {
+  const persist = (ov: Record<string, string>, on: Record<string, boolean>, ord: string[], cv: Cover = cover, rd: boolean = redact) => {
     if (!current) return
     const ids = new Set(defaults.map((d) => d.id))
     const keep = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => ids.has(k)))
-    const doc: ReportState = { overrides: keep(ov), on: keep(on), order: ord.filter((id) => ids.has(id)), cover: cv }
+    const doc: ReportState = { overrides: keep(ov), on: keep(on), order: ord.filter((id) => ids.has(id)), cover: cv, redact: rd }
     void api.writeCaseDoc(current.meta.name, "report.json", doc)
   }
 
@@ -150,6 +153,11 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     persist(overrides, onState, order, next)
   }
 
+  const setRd = (on: boolean) => {
+    setRedact(on)
+    persist(overrides, onState, order, cover, on)
+  }
+
   const pickLogo = async (file: File) => {
     if (!current) return
     const dataUrl: string = await new Promise((res) => {
@@ -166,7 +174,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       .replace("{{hosts}}", hostTable(nodes))
       .replace("{{findings}}", findingsTable(findings, nodes))
       .replace("{{findings-detail}}", findingsDetail(findings, nodes))
-      .replace("{{creds}}", credsAppendix(creds))
+      .replace("{{creds}}", credsAppendix(creds, redact))
       .replace("{{activity}}", activityMarkdown(entries))
 
   const secBody = useMemo(
@@ -175,7 +183,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
         .filter((s) => s.on)
         .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
         .join("\n"),
-    [sections, nodes, creds, findings, entries]
+    [sections, nodes, creds, findings, entries, redact]
   )
 
   const markdown = useMemo(() => {
@@ -246,7 +254,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     setBusy(true)
     try {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      const path = await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds))
+      const path = await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds, redact))
       onToast(t("report.written", { path }))
       void openPath(outDir)
     } catch (e) {
@@ -262,7 +270,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes))
       await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes))
-      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds))
+      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, redact))
       onToast(t("report.dataWritten", { path: outDir }))
       void openPath(outDir)
     } catch (e) {
@@ -352,6 +360,10 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
             >
               {t("report.pick")}
             </button>
+            <label className="redact-toggle">
+              <input type="checkbox" checked={redact} onChange={(e) => setRd(e.target.checked)} />
+              {t("report.redact")}
+            </label>
             <button disabled={busy} onClick={() => exportReport("md")}>
               {t("report.exportMd")}
             </button>

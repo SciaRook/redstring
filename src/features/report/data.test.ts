@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { reportData, findingsCsv, credsCsv } from "./data"
+import { reportData, reportJson, findingsCsv, credsCsv } from "./data"
 import { HostNode } from "../canvas/types"
 import { Finding } from "../intel/types"
 import { Credential } from "../intel/types"
@@ -34,5 +34,15 @@ describe("report data export", () => {
     const rows = credsCsv(creds).split("\r\n")
     expect(rows[1]).toContain('"a,b"')
     expect(rows[1]).toContain('"has ""quote"""')
+  })
+
+  it("redacts the secret in csv and json when asked", () => {
+    const creds: Credential[] = [
+      { id: "c", username: "admin", secret: "hunter2", type: "password", domain: "", source: "", worksOn: [], notes: "" },
+    ]
+    expect(credsCsv(creds, true)).toContain("[redacted]")
+    expect(credsCsv(creds, true)).not.toContain("hunter2")
+    expect(reportJson([], [], creds, true)).not.toContain("hunter2")
+    expect(credsCsv(creds)).toContain("hunter2")
   })
 })

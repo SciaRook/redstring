@@ -1,6 +1,6 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types"
 import { HostNode } from "../canvas/types"
-import { assetNames } from "./assemble"
+import { assetNames, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
 
 const REAL_HOST = (n: HostNode) =>
@@ -10,7 +10,7 @@ function sortedFindings(findings: Finding[]): Finding[] {
   return [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 }
 
-export function reportData(nodes: HostNode[], findings: Finding[], creds: Credential[]) {
+export function reportData(nodes: HostNode[], findings: Finding[], creds: Credential[], redact = false) {
   return {
     hosts: nodes.filter(REAL_HOST).map((n) => ({
       label: n.data.hostname || n.data.label,
@@ -34,7 +34,7 @@ export function reportData(nodes: HostNode[], findings: Finding[], creds: Creden
     })),
     credentials: creds.map((c) => ({
       username: c.username,
-      secret: c.secret,
+      secret: redact ? REDACTED : c.secret,
       type: c.type,
       domain: c.domain,
       source: c.source,
@@ -43,8 +43,8 @@ export function reportData(nodes: HostNode[], findings: Finding[], creds: Creden
   }
 }
 
-export function reportJson(nodes: HostNode[], findings: Finding[], creds: Credential[]): string {
-  return JSON.stringify(reportData(nodes, findings, creds), null, 2)
+export function reportJson(nodes: HostNode[], findings: Finding[], creds: Credential[], redact = false): string {
+  return JSON.stringify(reportData(nodes, findings, creds, redact), null, 2)
 }
 
 function cell(v: string): string {
@@ -85,7 +85,7 @@ export function findingsCsv(findings: Finding[], nodes: HostNode[]): string {
   )
 }
 
-export function credsCsv(creds: Credential[]): string {
-  const rows = creds.map((c) => [c.username, c.secret, c.type, c.domain, c.source, c.worksOn.join(" ")])
+export function credsCsv(creds: Credential[], redact = false): string {
+  const rows = creds.map((c) => [c.username, redact ? REDACTED : c.secret, c.type, c.domain, c.source, c.worksOn.join(" ")])
   return csv(["username", "secret", "type", "domain", "source", "worksOn"], rows)
 }

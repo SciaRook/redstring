@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter } from "./assemble"
+import { hostTable, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
 import { HostNode } from "../canvas/types"
-import { Finding } from "../intel/types"
+import { Finding, Credential } from "../intel/types"
 
 const nodes: HostNode[] = [
   {
@@ -76,5 +76,12 @@ describe("report assemble", () => {
   it("front matter drops the title block in cover mode", () => {
     expect(frontMatter("T", "A", "D", false)).toContain('title: "T"')
     expect(frontMatter("T", "A", "D", true)).not.toContain("title:")
+  })
+
+  it("creds appendix redacts the secret when asked", () => {
+    const creds = [{ id: "c", username: "admin", secret: "hunter2", type: "password" as const, domain: "", source: "", worksOn: [], notes: "" }]
+    expect(credsAppendix(creds, true)).toContain("[redacted]")
+    expect(credsAppendix(creds, true)).not.toContain("hunter2")
+    expect(credsAppendix(creds)).toContain("hunter2")
   })
 })

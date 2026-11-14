@@ -2,6 +2,8 @@ import { Credential, Finding, SEVERITIES } from "../intel/types";
 import { HostNode } from "../canvas/types";
 import { baseScore, parseVector } from "../../lib/cvss";
 
+export const REDACTED = "[redacted]"
+
 function hostLabel(n: HostNode): string {
   return n.data.hostname || n.data.ip || n.data.label
 }
@@ -62,10 +64,10 @@ export function findingsDetail(findings: Finding[], nodes: HostNode[]): string {
     .join("\n\n")
 }
 
-export function credsAppendix(creds: Credential[]): string {
+export function credsAppendix(creds: Credential[], redact = false): string {
   if (creds.length === 0) return "_No credentials recorded._"
   const rows = creds.map(
-    (c) => `| ${c.domain ? c.domain + "\\\\" : ""}${c.username} | ${c.secret} | ${c.type} | ${c.worksOn.join(", ")} |`
+    (c) => `| ${c.domain ? c.domain + "\\\\" : ""}${c.username} | ${redact ? REDACTED : c.secret} | ${c.type} | ${c.worksOn.join(", ")} |`
   )
   return ["| Account | Secret | Type | Works on |", "|---|---|---|---|", ...rows].join("\n")
 }

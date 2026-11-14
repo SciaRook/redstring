@@ -1547,6 +1547,15 @@ h4 {
   flex: 1;
 }
 
+.redact-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fz-sm);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
 .report-split {
   flex: 1;
 }

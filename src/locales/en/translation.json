@@ -204,6 +204,7 @@
     "exportJson": "JSON",
     "exportCsv": "CSV",
     "dataWritten": "Data written to: {{path}}",
+    "redact": "Redact secrets",
     "exportPdf": "PDF",
     "written": "Report written: {{path}}"
   },
