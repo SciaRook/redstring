@@ -79,7 +79,7 @@ describe("report assemble", () => {
   })
 
   it("creds appendix redacts the secret when asked", () => {
-    const creds = [{ id: "c", username: "admin", secret: "hunter2", type: "password" as const, domain: "", source: "", worksOn: [], notes: "" }]
+    const creds: Credential[] = [{ id: "c", username: "admin", secret: "hunter2", type: "password", domain: "", source: "", worksOn: [], notes: "" }]
     expect(credsAppendix(creds, true)).toContain("[redacted]")
     expect(credsAppendix(creds, true)).not.toContain("hunter2")
     expect(credsAppendix(creds)).toContain("hunter2")
