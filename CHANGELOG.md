@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Findings link to one or more host nodes from the canvas instead of a free-text host name.
 - Attach captioned screenshots to a finding and render them in the report under that finding.
 - Insert a finding from a library of common templates.
+- Optional report cover page with a logo, classification label and subtitle.
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.

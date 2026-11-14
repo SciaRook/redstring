@@ -4,7 +4,9 @@
     "create": "Create",
     "save": "Save",
     "add": "Add",
-    "clear": "Clear"
+    "clear": "Clear",
+    "on": "On",
+    "off": "Off"
   },
   "cases": {
     "new": {
@@ -189,6 +191,12 @@
   "report": {
     "openCase": "Open a case to build its report.",
     "pick": "Pick",
+    "cover": "Cover page",
+    "classification": "Classification",
+    "subtitle": "Subtitle",
+    "logo": "Logo",
+    "logoAdd": "Add image",
+    "logoChange": "Change image",
     "exportMd": "Export Markdown",
     "exportPdf": "Export a PDF",
     "pandocMissing": "pandoc not installed",

@@ -81,6 +81,28 @@ export function numberFigures(md: string): string {
   })
 }
 
-export function frontMatter(title: string, author: string, date: string): string {
+export interface CoverInfo {
+  title: string
+  subtitle: string
+  classification: string
+  author: string
+  date: string
+  logo: string
+}
+
+export function coverBlock(c: CoverInfo): string {
+  const lines: string[] = []
+  if (c.classification) lines.push(`**${c.classification}**`, "")
+  if (c.logo) lines.push(`![[${c.logo}]]`, "")
+  lines.push(`# ${c.title}`)
+  if (c.subtitle) lines.push("", `_${c.subtitle}_`)
+  const meta = [c.author, c.date].filter(Boolean).join(" · ")
+  if (meta) lines.push("", meta)
+  lines.push("", "---", "")
+  return lines.join("\n")
+}
+
+export function frontMatter(title: string, author: string, date: string, cover = false): string {
+  if (cover) return ["---", "toc: true", "---", ""].join("\n")
   return ["---", `title: "${title}"`, `author: "${author}"`, `date: "${date}"`, "titlepage: true", "toc: true", "---", ""].join("\n")
 }

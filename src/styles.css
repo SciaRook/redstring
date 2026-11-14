@@ -815,6 +815,143 @@ h4 {
   max-width: 12rem;
 }
 
+.cover-bar {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.cover-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.cover-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cover-chevron {
+  flex: none;
+  color: var(--text-2);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.cover-bar[open] .cover-chevron {
+  transform: rotate(180deg);
+}
+
+.cover-label {
+  flex: 1;
+  font-weight: var(--fw-semibold);
+}
+
+.cover-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fz-sm);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.cover-switch input {
+  flex: none;
+}
+
+.cover-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.cover-logo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cover-logo-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.cover-logo-btn:hover {
+  border-color: var(--accent-dim);
+  color: var(--text);
+}
+
+.cover-logo-btn input {
+  display: none;
+}
+
+.cover-logo-name {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fz-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-cover {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-4) var(--sp-6);
+  margin-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.report-cover .rc-class {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: var(--fz-xs);
+  color: var(--warn);
+  margin-bottom: var(--sp-6);
+}
+
+.report-cover .rc-logo {
+  display: block;
+  margin: 0 auto var(--sp-5);
+  max-height: 7rem;
+  max-width: 60%;
+  border: none;
+  object-fit: contain;
+}
+
+.report-cover .rc-title {
+  margin: 0 0 var(--sp-2);
+  border: none;
+  padding: 0;
+  font-size: var(--fz-xl);
+}
+
+.report-cover .rc-sub {
+  color: var(--text-2);
+  font-size: var(--fz-lg);
+  margin-bottom: var(--sp-5);
+}
+
+.report-cover .rc-meta {
+  color: var(--text-3);
+  font-size: var(--fz-sm);
+}
+
 .results {
   overflow-y: auto;
 }

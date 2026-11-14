@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, findingsTable, findingsDetail, numberFigures } from "./assemble"
+import { hostTable, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter } from "./assemble"
 import { HostNode } from "../canvas/types"
 import { Finding } from "../intel/types"
 
@@ -56,5 +56,25 @@ describe("report assemble", () => {
   it("findings detail without evidence emits no evidence block", () => {
     const f: Finding[] = [{ id: "a", title: "X", severity: "low", status: "open", description: "" }]
     expect(findingsDetail(f, nodes)).not.toContain("**Evidence**")
+  })
+
+  it("cover block embeds logo and classification", () => {
+    const md = coverBlock({
+      title: "Engagement X",
+      subtitle: "External test",
+      classification: "CONFIDENTIAL",
+      author: "A. Tester",
+      date: "14/11/2026",
+      logo: "logo.png",
+    })
+    expect(md).toContain("**CONFIDENTIAL**")
+    expect(md).toContain("![[logo.png]]")
+    expect(md).toContain("# Engagement X")
+    expect(md).toContain("_External test_")
+  })
+
+  it("front matter drops the title block in cover mode", () => {
+    expect(frontMatter("T", "A", "D", false)).toContain('title: "T"')
+    expect(frontMatter("T", "A", "D", true)).not.toContain("title:")
   })
 })
