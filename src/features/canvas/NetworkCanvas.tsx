@@ -22,7 +22,7 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, HostData, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous } from "./types"
+import { HostNode, HostData, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
@@ -166,6 +166,15 @@ function Flow() {
     [rf, addNode]
   )
 
+  const onDragStop = useCallback(
+    (node: HostNode) => {
+      const cur = useCanvas.getState().nodes
+      const next = reparent(cur, node.id)
+      if (next !== cur) setGraph(next, useCanvas.getState().edges, true)
+    },
+    [setGraph]
+  )
+
   return (
     <div className="view">
       <div className="main" style={{ flex: 1 }}>
@@ -210,6 +219,7 @@ function Flow() {
             onDoubleClick={() => create("generic")}
             deleteKeyCode={["Delete", "Backspace"]}
             onNodesDelete={() => commit()}
+            onNodeDragStop={(_, node) => onDragStop(node as HostNode)}
             fitView
             minZoom={0.2}
             snapToGrid

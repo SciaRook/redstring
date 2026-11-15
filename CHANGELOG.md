@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Name a connection dot with an interface and mark it ingress or egress.
 - The canvas zoom and fit controls now follow the app theme.
 - Add resizable subnet group containers to the canvas from the toolbar.
+- Drop a host node inside a subnet node to make it part of that group. It moves and gets deleted with the subnet, dragging it out of a subnet detaches it.
 
 
 ## [0.7.0] - 2026-11-15

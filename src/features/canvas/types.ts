@@ -139,3 +139,47 @@ export function defaultOs(type: HostType): string {
   if (type === "linux" || type === "attacker") return "linux"
   return ""
 }
+
+function nodeSize(n: HostNode): { w: number; h: number } {
+  const sw = typeof n.style?.width === "number" ? n.style.width : 0
+  const sh = typeof n.style?.height === "number" ? n.style.height : 0
+  return { w: n.measured?.width ?? sw, h: n.measured?.height ?? sh }
+}
+
+function absPos(n: HostNode, byId: Record<string, HostNode>): { x: number; y: number } {
+  const p = n.parentId ? byId[n.parentId] : undefined
+  return p ? { x: p.position.x + n.position.x, y: p.position.y + n.position.y } : { x: n.position.x, y: n.position.y }
+}
+
+// Decide the dragged node's parent from its center
+export function reparent(nodes: HostNode[], draggedId: string): HostNode[] {
+  const byId: Record<string, HostNode> = Object.fromEntries(nodes.map((n) => [n.id, n]))
+  const node = byId[draggedId]
+  if (!node || node.data.type === "group") return nodes
+
+  const abs = absPos(node, byId)
+  const sz = nodeSize(node)
+  const cx = abs.x + sz.w / 2
+  const cy = abs.y + sz.h / 2
+
+  let target: HostNode | undefined
+  let targetArea = Infinity
+  for (const g of nodes) {
+    if (g.data.type !== "group" || g.id === draggedId) continue
+    const gs = nodeSize(g)
+    const inside = cx >= g.position.x && cx <= g.position.x + gs.w && cy >= g.position.y && cy <= g.position.y + gs.h
+    const area = gs.w * gs.h
+    if (inside && area < targetArea) {
+      target = g
+      targetArea = area
+    }
+  }
+
+  const newParent = target?.id
+  if ((newParent ?? undefined) === (node.parentId ?? undefined)) return nodes
+
+  const newPos = newParent
+    ? { x: abs.x - byId[newParent].position.x, y: abs.y - byId[newParent].position.y }
+    : abs
+  return nodes.map((n) => (n.id === draggedId ? { ...n, parentId: newParent, position: newPos } : n))
+}
