@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EDGE_PATH_TYPE, resolveRouting, dotsForSide, EdgeData } from "./types";
+import { EDGE_PATH_TYPE, resolveRouting, dotsForSide, sideContiguous, EdgeData } from "./types";
 
 describe("edge routing", () => {
   it("maps each routing to a react-flow path type", () => {
@@ -22,5 +22,13 @@ describe("edge routing", () => {
     expect(dotsForSide(["l0", "r0"], "l")).toEqual(["l0", "l1"])
     expect(dotsForSide(["r0", "r1"], "r")).toEqual(["r0", "r1", "r2"])
     expect(dotsForSide(["l0", "r0"], "r")).toEqual(["r0", "r1"])
+  })
+
+  it("flags a gap in a side's dots", () => {
+    const e = (source: string, sourceHandle: string, target: string, targetHandle: string) => ({ source, sourceHandle, target, targetHandle })
+    expect(sideContiguous([e("a", "r0", "b", "l0")], "b", "l")).toBe(true)
+    expect(sideContiguous([e("a", "r0", "b", "l1")], "b", "l")).toBe(false)
+    expect(sideContiguous([e("a", "r0", "b", "l0"), e("a", "r1", "b", "l1")], "b", "l")).toBe(true)
+    expect(sideContiguous([], "b", "l")).toBe(true)
   })
 })

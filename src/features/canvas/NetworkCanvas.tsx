@@ -8,6 +8,7 @@ import {
   addEdge,
   applyNodeChanges,
   applyEdgeChanges,
+  reconnectEdge,
   ReactFlowProvider,
   useReactFlow,
   Connection,
@@ -22,7 +23,7 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting } from "./types"
+import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
@@ -121,6 +122,18 @@ function Flow() {
     [nodes, edges, setGraph]
   )
 
+  const onReconnect = useCallback(
+    (oldEdge: RedEdge, newConn: Connection) => {
+      const next = reconnectEdge(oldEdge, newConn, edges) as RedEdge[]
+      const movedSource = newConn.source !== oldEdge.source || newConn.sourceHandle !== oldEdge.sourceHandle
+      const vacNode = movedSource ? oldEdge.source : oldEdge.target
+      const vacHandle = movedSource ? oldEdge.sourceHandle : oldEdge.targetHandle
+      if (vacHandle && !sideContiguous(next, vacNode, vacHandle[0] as "l" | "r")) return
+      setGraph(nodes, next, true)
+    },
+    [nodes, edges, setGraph]
+  )
+
   const create = useCallback(
     (type: HostType) => {
       const c = rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
@@ -169,6 +182,7 @@ function Flow() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            onReconnect={onReconnect}
             connectionMode={ConnectionMode.Loose}
             onNodeClick={(_, n) => select(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}

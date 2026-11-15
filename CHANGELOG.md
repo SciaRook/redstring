@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canvas connections can be routed as curved, straight, bent or 'microchip' paths, per connection.
 - Set a default edge routing globally, and per-connection type in Settings. Individual connection routing overrides both of these settings.
 - Nodes grow connection points as they are wires. Parallel connections can attach to their own dot instead of overlapping.
+- Drag either end of a connection onto another dot to reroute it without redrawing.
 
 ## [0.7.0] - 2026-11-15
 

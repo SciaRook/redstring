@@ -85,6 +85,20 @@ export function dotsForSide(used: string[], side: "l" | "r"): string[] {
   return Array.from({ length: max + 2 }, (_, i) => `${side}${i}`)
 }
 
+export function sideContiguous(
+  edges: { source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null }[],
+  nodeId: string,
+  side: "l" | "r",
+): boolean {
+  const idx: number[] = []
+  for (const e of edges) {
+    if (e.source === nodeId && e.sourceHandle && e.sourceHandle[0] === side) idx.push(Number(e.sourceHandle.slice(1)))
+    if (e.target === nodeId && e.targetHandle && e.targetHandle[0] === side) idx.push(Number(e.targetHandle.slice(1)))
+  }
+  const uniq = [...new Set(idx)].sort((a, b) => a - b)
+  return uniq.every((v, i) => v === i)
+}
+
 export type RedEdge = Edge<EdgeData>
 
 export const STATUS_COLOR: Record<Status, string> = {
