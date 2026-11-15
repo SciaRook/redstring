@@ -47,11 +47,13 @@ export type HostNode = Node<HostData>
 
 export type EdgeKind = "network" | "pivot" | "tunnel"
 export type EdgeStyle = "solid" | "dashed" | "dotted"
+export type EdgeRouting = "curved" | "straight" | "bent" | "microchip"
 
 export interface EdgeData {
   label?: string
   kind?: EdgeKind
   style?: EdgeStyle
+  routing?: EdgeRouting
   color?: string
   tool?: string
   tunnelKind?: string
@@ -59,6 +61,13 @@ export interface EdgeData {
   dest?: string
   active?: boolean
   [k: string]: unknown
+}
+
+export const EDGE_PATH_TYPE: Record<EdgeRouting, string> = {
+  curved: "default",
+  straight: "straight",
+  bent: "step",
+  microchip: "microchip",
 }
 
 export type RedEdge = Edge<EdgeData>

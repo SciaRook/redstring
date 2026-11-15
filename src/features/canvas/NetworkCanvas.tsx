@@ -21,10 +21,13 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL } from "./types"
+import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE } from "./types"
+import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
 
 const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "note", "command"]
+
+const edgeTypes = { microchip: MicrochipEdge }
 
 let idSeq = Date.now()
 function newId() {
@@ -76,6 +79,7 @@ function Flow() {
             ...e,
             label: badge,
             animated: tunnel && !!d.active,
+            type: EDGE_PATH_TYPE[d.routing ?? "curved"],
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
             labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
@@ -156,6 +160,7 @@ function Flow() {
             nodes={nodes}
             edges={styledEdges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}

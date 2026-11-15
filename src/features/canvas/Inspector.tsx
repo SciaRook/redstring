@@ -1,7 +1,7 @@
 import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
 import { useTranslation } from "react-i18next"
-import { HostData, Status, TYPE_LABEL, EdgeKind, EdgeStyle } from "./types"
+import { HostData, Status, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
 import { ROLES, render, Context } from "../../lib/template"
 import { Trash2, Copy } from "lucide-react"
 
@@ -205,6 +205,16 @@ function EdgeInspector({ id }: { id: string }) {
             <option value="dotted">dotted</option>
           </select>
         </div>
+      </div>
+      <div className="field">
+        <label>{t("inspector.routing")}</label>
+        <select value={d.routing ?? ""} onChange={(e) => up({ routing: (e.target.value || undefined) as EdgeRouting | undefined })}>
+          <option value="">default</option>
+          <option value="curved">curved</option>
+          <option value="straight">straight</option>
+          <option value="bent">bent</option>
+          <option value="microchip">microchip</option>
+        </select>
       </div>
       <Text label={t("inspector.color")} value={d.color} onChange={(v) => up({ color: v })} />
       {isTunnel && (
