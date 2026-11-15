@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react"
-import { Handle, Position, NodeProps, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
+import { Handle, Position, NodeProps, NodeResizer, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
 import {
   ArrowLeft,
   ArrowRight,
@@ -150,6 +150,7 @@ function GroupNodeView({ data, selected }: NodeProps) {
         background: "rgba(68,147,248,0.05)"
       }}
     >
+      <NodeResizer minWidth={120} minHeight={80} isVisible={selected} />
       <div style={{ padding: "0.286rem 0.571rem", fontSize: "0.786rem", color: "var(--text-dim)" }}>
         {d.label} {d.ip && <span className="mono">{d.ip}</span>}
       </div>

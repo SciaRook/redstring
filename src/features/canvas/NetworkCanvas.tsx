@@ -27,7 +27,7 @@ import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
 
-const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "note", "command"]
+const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "group", "note", "command"]
 
 const edgeTypes = { microchip: MicrochipEdge }
 
@@ -93,6 +93,11 @@ function Flow() {
     }, [edges, showTunnels, active, prefs.edgeRouting, prefs.edgeRoutingByKind]
   )
 
+  const sortedNodes = useMemo(
+    () => [...nodes].sort((a, b) => (a.type === "group" ? 0 : 1) - (b.type === "group" ? 0 : 1)),
+    [nodes]
+  )
+
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
       if (changes.some((c) => c.type === "position" && c.dragging) && !dragStart) {
@@ -155,6 +160,7 @@ function Flow() {
         type: rfType,
         position: { x: c.x + Math.random() * 60, y: c.y + Math.random() * 60 },
         data: { label: TYPE_LABEL[type], type, os: defaultOs(type), status: "unscanned" },
+        ...(type === "group" ? { style: { width: 260, height: 180 } } : {}),
       })
     },
     [rf, addNode]
@@ -187,10 +193,11 @@ function Flow() {
         </div>
         <div className="canvas-host">
           <ReactFlow
-            nodes={nodes}
+            nodes={sortedNodes}
             edges={styledEdges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
+            elevateNodesOnSelect={false}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}

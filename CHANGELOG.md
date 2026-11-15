@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Drag either end of a connection onto another dot to reroute it without redrawing.
 - Name a connection dot with an interface and mark it ingress or egress.
 - The canvas zoom and fit controls now follow the app theme.
+- Add resizable subnet group containers to the canvas from the toolbar.
 
 
 ## [0.7.0] - 2026-11-15
