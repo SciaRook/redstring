@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add resizable subnet group containers to the canvas from the toolbar.
 - Drop a host node inside a subnet node to make it part of that group. It moves and gets deleted with the subnet, dragging it out of a subnet detaches it.
 
+### Fixed
+- Subnet containers are legible in dark mode and no longer hide the hosts inside them on the minimap.
 
 ## [0.7.0] - 2026-11-15
 

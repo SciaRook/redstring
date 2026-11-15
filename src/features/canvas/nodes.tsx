@@ -145,13 +145,23 @@ function GroupNodeView({ data, selected }: NodeProps) {
       style={{
         width: "100%",
         height: "100%",
-        border: `1px dashed ${d.color || "var(--node-group-border)"}`,
+        border: `1.5px dashed ${d.color || "var(--node-group-border)"}`,
         borderRadius: "0.714rem",
-        background: "rgba(68,147,248,0.05)"
+        background: "var(--node-group-bg)",
       }}
     >
       <NodeResizer minWidth={120} minHeight={80} isVisible={selected} />
-      <div style={{ padding: "0.286rem 0.571rem", fontSize: "0.786rem", color: "var(--text-dim)" }}>
+      <div
+        style={{
+          padding: "0.286rem 0.571rem",
+          fontSize: "0.786rem",
+          color: "var(--text)",
+          background: "var(--node-group-head)",
+          borderTopLeftRadius: "0.643rem",
+          borderTopRightRadius: "0.643rem",
+          borderBottom: `1px dashed ${d.color || "var(--node-group-border)"}`,
+        }}
+      >
         {d.label} {d.ip && <span className="mono">{d.ip}</span>}
       </div>
     </div>

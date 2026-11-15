@@ -228,7 +228,15 @@ function Flow() {
           >
             <Background gap={16} color={cssColor("--surface-2", "#1b222c")} />
             <Controls />
-            <MiniMap pannable zoomable style={{ background: "var(--surface-1)" }} nodeColor={cssColor("--line", "#2b3542")} maskColor="rgba(0,0,0,0.5)" />
+            <MiniMap
+              pannable
+              zoomable
+              style={{ background: "var(--surface-1)" }}
+              nodeColor={(n) => (n.type === "group" ? "transparent" : cssColor("--line", "#2b3542"))}
+              nodeStrokeColor={(n) => (n.type === "group" ? cssColor("--node-group-border", "#5a7bb0") : "transparent")}
+              nodeStrokeWidth={2}
+              maskColor="rgba(0,0,0,0.5)"
+            />
           </ReactFlow>
         </div>
       </div>

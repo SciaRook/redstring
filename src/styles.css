@@ -53,7 +53,9 @@
   --sev-info: var(--text-dim);
 
   /* canvas node tokens */
-  --node-group-border: #3a4656;
+  --node-group-border: #5a7bb0;
+  --node-group-bg: transparent;
+  --node-group-head: rgba(68, 147, 248, 0.22);
   --node-note-bg: #2a2410;
   --node-note-border: #5a4d16;
 
@@ -148,7 +150,9 @@
   --muted-2: #6e7781;
   --sev-high: #bc4c00;
 
-  --node-group-border: #afb8c1;
+  --node-group-border: #6f90c4;
+  --node-group-bg: transparent;
+  --node-group-head: rgba(68, 147, 248, 0.14);
   --node-note-bg: #fff8c5;
   --node-note-border: #d4a72c;
 
@@ -1340,6 +1344,13 @@ h4 {
 
 .react-flow__controls-button svg {
   fill: currentColor;
+}
+
+.react-flow__node-group {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
 }
 
 .rf-node {
