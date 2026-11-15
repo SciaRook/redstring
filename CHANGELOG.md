@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set a default edge routing globally, and per-connection type in Settings. Individual connection routing overrides both of these settings.
 - Nodes grow connection points as they are wires. Parallel connections can attach to their own dot instead of overlapping.
 - Drag either end of a connection onto another dot to reroute it without redrawing.
+- Name a connection dot with an interface and mark it ingress or egress.
+
 
 ## [0.7.0] - 2026-11-15
 
@@ -30,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Report section edits, reordering, and show/hide choices now persist with the case instead of being discarded when the report is reopened.
+
 
 ## [0.6.0] - 2026-11-13
 

@@ -1,6 +1,8 @@
-import { memo, useEffect } from "react"
+import { memo, useEffect, useState } from "react"
 import { Handle, Position, NodeProps, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
 import {
+  ArrowLeft,
+  ArrowRight,
   Server,
   Monitor,
   Terminal,
@@ -13,7 +15,8 @@ import {
   StickyNote,
   SquareTerminal,
 } from "lucide-react"
-import { HostData, HostType, STATUS_COLOR, Status, dotsForSide } from "./types"
+import { HostData, HostType, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir } from "./types"
+import { useCanvas } from "../../store/canvas"
 
 const ICONS: Record<HostType, typeof Server> = {
   attacker: Terminal,
@@ -30,29 +33,80 @@ const ICONS: Record<HostType, typeof Server> = {
   command: SquareTerminal,
 }
 
-function SideDots() {
+function SideDots({ data }: { data: HostData }) {
   const id = useNodeId()
   const updateNodeInternals = useUpdateNodeInternals()
+  const { updateNode } = useCanvas()
   const conns = useNodeConnections({ id: id ?? undefined })
-  const used: string[] = []
+  const [editing, setEditing] = useState<string | null>(null)
+  const used = new Set<string>()
   for (const c of conns) {
-    if (c.source === id && c.sourceHandle) used.push(c.sourceHandle)
-    if (c.target === id && c.targetHandle) used.push(c.targetHandle)
+    if (c.source === id && c.sourceHandle) used.add(c.sourceHandle)
+    if (c.target === id && c.targetHandle) used.add(c.targetHandle)
   }
-  const left = dotsForSide(used, "l")
-  const right = dotsForSide(used, "r")
-  // Re-measure handles when a dot is added or repositioned, so edges follow
+  const dots = data.dots ?? {}
+  const hasMeta = (h: string) => !!(dots[h]?.iface || dots[h]?.dir)
+  // A dot stays while it has a connection OR its own metadata
+  const occupied = new Set(used)
+  for (const h of Object.keys(dots)) if (hasMeta(h)) occupied.add(h)
+  const left = dotsForSide([...occupied], "l")
+  const right = dotsForSide([...occupied], "r")
+  // Re-measure handles when a dot is added or repositioned
   useEffect(() => {
     if (id) updateNodeInternals(id)
   }, [id, left.length, right.length, updateNodeInternals])
+  const setMeta = (h: string, patch: Partial<DotMeta>) => {
+    if (id) updateNode(id, { dots: { ...dots, [h]: { ...dots[h], ...patch } } })
+  }
+  // Arrow direction depends on side
+  const glyph = (dir: "in" | "out" | undefined, side: "l" | "r") => {
+    if (!dir) return <span className="dot-dir-none" />
+    const pointsRight = (dir === "out" && side === "r") || (dir === "in" && side === "l")
+    return pointsRight ? <ArrowRight size={9} /> : <ArrowLeft size={9} />
+  }
+
+  const renderDots = (ids: string[], side: "l" | "r") =>
+    ids.map((h, i) => {
+      const top = `${((i + 1) / (ids.length + 1)) * 100}%`
+      const meta = dots[h]
+      const show = used.has(h) || hasMeta(h)
+      return (
+        <div key={h}>
+          <Handle id={h} type="source" position={side === "l" ? Position.Left : Position.Right} style={{ top }} />
+          {show && (
+            <div className={`dot-chip ${side}`} style={{ top }} onClick={(e) => e.stopPropagation()}>
+              <button className="dot-dir nodrag nopan" title="ingress / egress" onClick={() => setMeta(h, { dir: nextDir(meta?.dir) })}>
+                {glyph(meta?.dir, side)}
+              </button>
+              {editing === h ? (
+                <input
+                  className="dot-iface nodrag nopan"
+                  autoFocus
+                  defaultValue={meta?.iface ?? ""}
+                  onBlur={(e) => {
+                    setMeta(h, { iface: e.target.value.trim() || undefined })
+                    setEditing(null)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") (e.target as HTMLInputElement).blur()
+                    if (e.key === "Escape") setEditing(null)
+                  }}
+                />
+              ) : (
+                <span className="dot-iface nodrag nopan" onClick={() => setEditing(h)}>
+                  {meta?.iface || "+"}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )
+    })
+
   return (
     <>
-      {left.map((h, i) => (
-        <Handle key={h} id={h} type="source" position={Position.Left} style={{ top: `${((i + 1) / (left.length + 1)) * 100}%` }} />
-      ))}
-      {right.map((h, i) => (
-        <Handle key={h} id={h} type="source" position={Position.Right} style={{ top: `${((i + 1) / (right.length + 1)) * 100}%` }} />
-      ))}
+      {renderDots(left, "l")}
+      {renderDots(right, "r")}
     </>
   )
 }
@@ -63,8 +117,7 @@ function HostNodeView({ data, selected }: NodeProps) {
   const ring = STATUS_COLOR[(d.status as Status) ?? "unscanned"]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
-      <SideDots />
-      <div className="n-head"></div>
+      <SideDots data={d} />
       <div className="n-head">
         <span className="ring" style={{ background: ring }} />
         <Icon size={14} />
@@ -111,7 +164,7 @@ function NoteNodeView({ data, selected }: NodeProps) {
       className={`rf-node ${selected ? "sel" : ""}`}
       style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
-      <SideDots />
+      <SideDots data={d} />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
         {d.text || d.label || "note"}
       </div>
@@ -123,7 +176,7 @@ function CommandNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
-      <SideDots />
+      <SideDots data={d} />
       <div className="n-head">
         <SquareTerminal size={14} />
         <span>{d.label || "command"}</span>

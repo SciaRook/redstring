@@ -36,6 +36,7 @@ export interface HostData {
   lport?: string
   status?: Status
   ports?: Port[]
+  dots?: Record<string, DotMeta>
   color?: string
   note?: string
   text?: string
@@ -97,6 +98,15 @@ export function sideContiguous(
   }
   const uniq = [...new Set(idx)].sort((a, b) => a - b)
   return uniq.every((v, i) => v === i)
+}
+
+export interface DotMeta {
+  iface?: string
+  dir?: "in" | "out"
+}
+
+export function nextDir(cur?: "in" | "out"): "in" | "out" | undefined {
+  return cur === undefined ? "out" : cur === "out" ? "in" : undefined
 }
 
 export type RedEdge = Edge<EdgeData>

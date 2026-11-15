@@ -14,7 +14,6 @@ import {
   Connection,
   NodeChange,
   EdgeChange,
-  MarkerType,
   ConnectionMode,
 } from "@xyflow/react"
 import { nodeTypes } from "./nodes"
@@ -23,7 +22,7 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous } from "./types"
+import { HostNode, HostData, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
@@ -84,7 +83,6 @@ function Flow() {
             label: badge,
             animated: tunnel && !!d.active,
             type: EDGE_PATH_TYPE[resolveRouting(d, prefs.edgeRouting, prefs.edgeRoutingByKind)],
-            markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
             labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
             labelBgStyle: { fill: "var(--surface-2)" },
@@ -113,12 +111,26 @@ function Flow() {
   )
 
   const onConnect = useCallback(
-    (c: Connection) =>
+    (c: Connection) => {
+      // First time a dot is used, mark ingress/egress
+      const mark = (data: HostData, handle: string | null, dir: "in" | "out"): HostData => {
+        if (!handle) return data
+        const dots = data.dots ?? {}
+        if (dots[handle]?.dir) return data
+        return { ...data, dots: { ...dots, [handle]: { ...dots[handle], dir } } }
+      }
+      const withDir = nodes.map((n) => {
+        let data = n.data
+        if (n.id === c.source) data = mark(data, c.sourceHandle, "out")
+        if (n.id === c.target) data = mark(data, c.targetHandle, "in")
+        return data === n.data ? n : { ...n, data }
+      })
       setGraph(
-        nodes,
+        withDir,
         addEdge({ ...c, id: newId(), data: { kind: "network", style: "solid" } }, edges) as RedEdge[],
         true
-      ),
+      )
+    },
     [nodes, edges, setGraph]
   )
 
