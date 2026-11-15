@@ -1315,6 +1315,33 @@ h4 {
   position: relative;
 }
 
+.react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--surface-2);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}
+
 .rf-node {
   background: var(--bg-2);
   border: 1px solid var(--line);

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nodes grow connection points as they are wires. Parallel connections can attach to their own dot instead of overlapping.
 - Drag either end of a connection onto another dot to reroute it without redrawing.
 - Name a connection dot with an interface and mark it ingress or egress.
+- The canvas zoom and fit controls now follow the app theme.
 
 
 ## [0.7.0] - 2026-11-15
