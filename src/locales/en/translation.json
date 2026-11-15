@@ -65,6 +65,12 @@
       "working": "Working",
       "files": "{{n}} files",
       "indexed": "{{id}}: indexed {{n}} files"
+    },
+    "canvas": {
+      "title": "Canvas",
+      "hint": "Default routing for connections that do not set their own. A per-kind default overrides the global default, per-edge routing overrides both.",
+      "edgeRouting": "Default edge routing",
+      "byKind": "Per connection kind"
     }
   },
   "shell": {

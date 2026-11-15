@@ -70,6 +70,15 @@ export const EDGE_PATH_TYPE: Record<EdgeRouting, string> = {
   microchip: "microchip",
 }
 
+export function resolveRouting(
+  data: EdgeData,
+  globalDefault: EdgeRouting,
+  byKind: Partial<Record<EdgeKind, EdgeRouting>>,
+): EdgeRouting {
+  if (data.routing) return data.routing
+  return byKind[data.kind ?? "network"] ?? globalDefault
+}
+
 export type RedEdge = Edge<EdgeData>
 
 export const STATUS_COLOR: Record<Status, string> = {

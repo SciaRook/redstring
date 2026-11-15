@@ -21,7 +21,8 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE } from "./types"
+import { HostNode, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting } from "./types"
+import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
 
@@ -42,6 +43,7 @@ function Flow() {
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
   const active = useTheme((s) => s.active)
+  const prefs = useCanvasPrefs()
 
   const importScan = useCallback(async () => {
     const path = await open({
@@ -79,14 +81,14 @@ function Flow() {
             ...e,
             label: badge,
             animated: tunnel && !!d.active,
-            type: EDGE_PATH_TYPE[d.routing ?? "curved"],
+            type: EDGE_PATH_TYPE[resolveRouting(d, prefs.edgeRouting, prefs.edgeRoutingByKind)],
             markerEnd: { type: MarkerType.ArrowClosed, color },
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
             labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
             labelBgStyle: { fill: "var(--surface-2)" },
           }
         })
-    }, [edges, showTunnels, active]
+    }, [edges, showTunnels, active, prefs.edgeRouting, prefs.edgeRoutingByKind]
   )
 
   const onNodesChange = useCallback(
