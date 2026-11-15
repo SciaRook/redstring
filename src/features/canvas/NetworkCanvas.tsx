@@ -14,6 +14,7 @@ import {
   NodeChange,
   EdgeChange,
   MarkerType,
+  ConnectionMode,
 } from "@xyflow/react"
 import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
@@ -86,6 +87,8 @@ function Flow() {
             style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
             labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
             labelBgStyle: { fill: "var(--surface-2)" },
+            sourceHandle: e.sourceHandle ?? "r0",
+            targetHandle: e.targetHandle ?? "l0",
           }
         })
     }, [edges, showTunnels, active, prefs.edgeRouting, prefs.edgeRoutingByKind]
@@ -166,6 +169,7 @@ function Flow() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            connectionMode={ConnectionMode.Loose}
             onNodeClick={(_, n) => select(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}
             onPaneClick={() => select(null)}

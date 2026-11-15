@@ -79,6 +79,12 @@ export function resolveRouting(
   return byKind[data.kind ?? "network"] ?? globalDefault
 }
 
+export function dotsForSide(used: string[], side: "l" | "r"): string[] {
+  let max = -1
+  for (const h of used) if (h[0] === side) max = Math.max(max, Number(h.slice(1)) || 0)
+  return Array.from({ length: max + 2 }, (_, i) => `${side}${i}`)
+}
+
 export type RedEdge = Edge<EdgeData>
 
 export const STATUS_COLOR: Record<Status, string> = {

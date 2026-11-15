@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EDGE_PATH_TYPE, resolveRouting, EdgeData } from "./types";
+import { EDGE_PATH_TYPE, resolveRouting, dotsForSide, EdgeData } from "./types";
 
 describe("edge routing", () => {
   it("maps each routing to a react-flow path type", () => {
@@ -15,5 +15,12 @@ describe("edge routing", () => {
     expect(resolveRouting(net, "curved", { network: "straight" })).toBe("straight")
     expect(resolveRouting(net, "microchip", {})).toBe("microchip")
     expect(resolveRouting({}, "curved", {})).toBe("curved")
+  })
+
+  it("grows dots on a side: used ones plus one trailing empty", () => {
+    expect(dotsForSide([], "l")).toEqual(["l0"])
+    expect(dotsForSide(["l0", "r0"], "l")).toEqual(["l0", "l1"])
+    expect(dotsForSide(["r0", "r1"], "r")).toEqual(["r0", "r1", "r2"])
+    expect(dotsForSide(["l0", "r0"], "r")).toEqual(["r0", "r1"])
   })
 })

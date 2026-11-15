@@ -1,5 +1,5 @@
-import { memo } from "react"
-import { Handle, Position, NodeProps } from "@xyflow/react"
+import { memo, useEffect } from "react"
+import { Handle, Position, NodeProps, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
 import {
   Server,
   Monitor,
@@ -13,7 +13,7 @@ import {
   StickyNote,
   SquareTerminal,
 } from "lucide-react"
-import { HostData, HostType, STATUS_COLOR, Status } from "./types"
+import { HostData, HostType, STATUS_COLOR, Status, dotsForSide } from "./types"
 
 const ICONS: Record<HostType, typeof Server> = {
   attacker: Terminal,
@@ -30,13 +30,41 @@ const ICONS: Record<HostType, typeof Server> = {
   command: SquareTerminal,
 }
 
+function SideDots() {
+  const id = useNodeId()
+  const updateNodeInternals = useUpdateNodeInternals()
+  const conns = useNodeConnections({ id: id ?? undefined })
+  const used: string[] = []
+  for (const c of conns) {
+    if (c.source === id && c.sourceHandle) used.push(c.sourceHandle)
+    if (c.target === id && c.targetHandle) used.push(c.targetHandle)
+  }
+  const left = dotsForSide(used, "l")
+  const right = dotsForSide(used, "r")
+  // Re-measure handles when a dot is added or repositioned, so edges follow
+  useEffect(() => {
+    if (id) updateNodeInternals(id)
+  }, [id, left.length, right.length, updateNodeInternals])
+  return (
+    <>
+      {left.map((h, i) => (
+        <Handle key={h} id={h} type="source" position={Position.Left} style={{ top: `${((i + 1) / (left.length + 1)) * 100}%` }} />
+      ))}
+      {right.map((h, i) => (
+        <Handle key={h} id={h} type="source" position={Position.Right} style={{ top: `${((i + 1) / (right.length + 1)) * 100}%` }} />
+      ))}
+    </>
+  )
+}
+
 function HostNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
   const Icon = ICONS[d.type] ?? Box
   const ring = STATUS_COLOR[(d.status as Status) ?? "unscanned"]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
-      <Handle type="target" position={Position.Left} />
+      <SideDots />
+      <div className="n-head"></div>
       <div className="n-head">
         <span className="ring" style={{ background: ring }} />
         <Icon size={14} />
@@ -52,7 +80,6 @@ function HostNodeView({ data, selected }: NodeProps) {
           )}
         </div>
       )}
-      <Handle type="source" position={Position.Right} />
     </div>
   )
 }
@@ -84,11 +111,10 @@ function NoteNodeView({ data, selected }: NodeProps) {
       className={`rf-node ${selected ? "sel" : ""}`}
       style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
-      <Handle type="target" position={Position.Left} />
+      <SideDots />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
         {d.text || d.label || "note"}
       </div>
-      <Handle type="source" position={Position.Right} />
     </div>
   )
 }
@@ -97,7 +123,7 @@ function CommandNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
-      <Handle type="target" position={Position.Left} />
+      <SideDots />
       <div className="n-head">
         <SquareTerminal size={14} />
         <span>{d.label || "command"}</span>
@@ -105,7 +131,6 @@ function CommandNodeView({ data, selected }: NodeProps) {
       <div className="n-body mono" style={{ whiteSpace: "pre-wrap", color: "var(--ok)" }}>
         {d.text}
       </div>
-      <Handle type="source" position={Position.Right} />
     </div>
   )
 }
