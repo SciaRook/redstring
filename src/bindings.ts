@@ -5,11 +5,11 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<Settings>("get_settings", undefined, options),
-	saveSettings: (value: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { value }, options),
-	listCases: (options?: InvokeOptions) => __TAURI_INVOKE<CaseMeta[]>("list_cases", undefined, options),
-	createCase: (name: string, kind: string, description: string, targets: string[], options?: InvokeOptions) => __TAURI_INVOKE<CaseMeta>("create_case", { name, kind, description, targets }, options),
-	loadCase: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<CaseData>("load_case", { name }, options),
+	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<Settings_Serialize>("get_settings", undefined, options),
+	saveSettings: (value: Settings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { value }, options),
+	listCases: (options?: InvokeOptions) => __TAURI_INVOKE<CaseMeta_Serialize[]>("list_cases", undefined, options),
+	createCase: (name: string, kind: string, description: string, targets: string[], options?: InvokeOptions) => __TAURI_INVOKE<CaseMeta_Serialize>("create_case", { name, kind, description, targets }, options),
+	loadCase: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<CaseData_Serialize>("load_case", { name }, options),
 	deleteCase: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_case", { name }, options),
 	deleteAllCases: (options?: InvokeOptions) => __TAURI_INVOKE<number>("delete_all_cases", undefined, options),
 	addNote: (caseName: string, title: string, template: boolean, options?: InvokeOptions) => __TAURI_INVOKE<string>("add_note", { caseName, title, template }, options),
@@ -20,19 +20,19 @@ export const commands = {
 	writeCanvas: (caseName: string, canvas: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_canvas", { caseName, canvas }, options),
 	readSession: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("read_session", { caseName }, options),
 	writeSession: (caseName: string, session: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_session", { caseName, session }, options),
-	saveCaseMeta: (meta: CaseMeta, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_case_meta", { meta }, options),
+	saveCaseMeta: (meta: CaseMeta_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_case_meta", { meta }, options),
 	readCaseDoc: (caseName: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("read_case_doc", { caseName, name }, options),
 	writeCaseDoc: (caseName: string, name: string, value: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_case_doc", { caseName, name, value }, options),
 	nameIndex: (options?: InvokeOptions) => __TAURI_INVOKE<Value>("name_index", undefined, options),
 	syncIndex: (options?: InvokeOptions) => __TAURI_INVOKE<SyncStats>("sync_index", undefined, options),
 	search: (query: string, filter: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Hit[]>("search", { query, filter, limit }, options),
-	noteCodeBlocks: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<Value[]>("note_code_blocks", { path }, options),
-	loadRules: (options?: InvokeOptions) => __TAURI_INVOKE<RuleSet>("load_rules", undefined, options),
-	serviceMap: (options?: InvokeOptions) => __TAURI_INVOKE<ServiceEntry[]>("service_map", undefined, options),
-	loadFindingLibrary: (options?: InvokeOptions) => __TAURI_INVOKE<Library>("load_finding_library", undefined, options),
-	exportReport: (caseName: string, markdown: string, outDir: string, formats: string[], name: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("export_report", { caseName, markdown, outDir, formats, name }, options),
+	noteCodeBlocks: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeBlock[]>("note_code_blocks", { path }, options),
+	loadRules: (options?: InvokeOptions) => __TAURI_INVOKE<RuleSet_Serialize>("load_rules", undefined, options),
+	serviceMap: (options?: InvokeOptions) => __TAURI_INVOKE<ServiceEntry_Serialize[]>("service_map", undefined, options),
+	loadFindingLibrary: (options?: InvokeOptions) => __TAURI_INVOKE<Library_Serialize>("load_finding_library", undefined, options),
+	exportReport: (caseName: string, markdown: string, outDir: string, formats: string[], name: string, options?: InvokeOptions) => __TAURI_INVOKE<ReportPaths_Serialize>("export_report", { caseName, markdown, outDir, formats, name }, options),
 	exportData: (outDir: string, name: string, content: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_data", { outDir, name, content }, options),
-	environment: (options?: InvokeOptions) => __TAURI_INVOKE<Value>("environment", undefined, options),
+	environment: (options?: InvokeOptions) => __TAURI_INVOKE<EnvInfo>("environment", undefined, options),
 	importScan: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ScanHost[]>("import_scan", { path }, options),
 	snapshotCase: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot>("snapshot_case", { caseName }, options),
 	listSnapshots: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot[]>("list_snapshots", { caseName }, options),
@@ -47,28 +47,70 @@ export const commands = {
 /* Types */
 export type AppError = ({ Io: string }) & { Database?: never; Invalid?: never; NotFound?: never; Other?: never; Serialization?: never } | ({ NotFound: string }) & { Database?: never; Invalid?: never; Io?: never; Other?: never; Serialization?: never } | ({ Invalid: string }) & { Database?: never; Io?: never; NotFound?: never; Other?: never; Serialization?: never } | ({ Serialization: string }) & { Database?: never; Invalid?: never; Io?: never; NotFound?: never; Other?: never } | ({ Database: string }) & { Invalid?: never; Io?: never; NotFound?: never; Other?: never; Serialization?: never } | "Lock" | ({ Other: string }) & { Database?: never; Invalid?: never; Io?: never; NotFound?: never; Serialization?: never };
 
-export type CaseData = {
-	meta: CaseMeta,
+export type CaseData = CaseData_Serialize | CaseData_Deserialize;
+
+export type CaseData_Deserialize = {
+	meta: CaseMeta_Deserialize,
 	dir: string,
 	notes: NoteEntry[],
 };
 
-export type CaseMeta = {
+export type CaseData_Serialize = {
+	meta: CaseMeta_Serialize,
+	dir: string,
+	notes: NoteEntry[],
+};
+
+export type CaseMeta = CaseMeta_Serialize | CaseMeta_Deserialize;
+
+export type CaseMeta_Deserialize = {
 	name?: string,
 	kind?: string,
 	created?: string,
 	description?: string,
-	engagement?: Engagement,
+	engagement?: Engagement_Deserialize,
 	vars?: { [key in string]: string },
 };
 
-export type Engagement = {
+export type CaseMeta_Serialize = {
+	name: string,
+	kind: string,
+	created: string,
+	description: string,
+	engagement: Engagement_Serialize,
+	vars: { [key in string]: string },
+};
+
+export type CodeBlock = {
+	heading: string,
+	code: string,
+	line: number,
+};
+
+export type Engagement = Engagement_Serialize | Engagement_Deserialize;
+
+export type Engagement_Deserialize = {
 	client?: string,
 	scope?: string,
 	rulesOfEngagement?: string,
 	start?: string,
 	end?: string,
 	profileId?: string,
+};
+
+export type Engagement_Serialize = {
+	client: string,
+	scope: string,
+	rulesOfEngagement: string,
+	start: string,
+	end: string,
+	profileId: string,
+};
+
+export type EnvInfo = {
+	pandoc: boolean,
+	vaultExists: boolean,
+	casesExists: boolean,
 };
 
 export type Hit = {
@@ -81,8 +123,15 @@ export type Hit = {
 	inCode: boolean,
 };
 
-export type Library = {
-	templates: Template[],
+export type Library = Library_Serialize | Library_Deserialize;
+
+export type Library_Deserialize = {
+	templates: Template_Deserialize[],
+	errors: string[],
+};
+
+export type Library_Serialize = {
+	templates: Template_Serialize[],
 	errors: string[],
 };
 
@@ -91,7 +140,25 @@ export type NoteEntry = {
 	path: string,
 };
 
-export type RuleOut = {
+export type ReportPaths = ReportPaths_Serialize | ReportPaths_Deserialize;
+
+export type ReportPaths_Deserialize = {
+	markdown: string,
+	pdf?: string | null,
+	html?: string | null,
+	docx?: string | null,
+};
+
+export type ReportPaths_Serialize = {
+	markdown: string,
+	pdf: string | null,
+	html: string | null,
+	docx: string | null,
+};
+
+export type RuleOut = RuleOut_Serialize | RuleOut_Deserialize;
+
+export type RuleOut_Deserialize = {
 	id: string,
 	category: string,
 	title: string,
@@ -99,15 +166,37 @@ export type RuleOut = {
 	roles: string[],
 	inputs: { [key in string]: string },
 	when: string,
-	steps: Step[],
-	tunnel: Tunnel | null,
+	steps: Step_Deserialize[],
+	tunnel?: Tunnel_Deserialize | null,
 	source: string,
 	tags: string[],
 	origin: string,
 };
 
-export type RuleSet = {
-	rules: RuleOut[],
+export type RuleOut_Serialize = {
+	id: string,
+	category: string,
+	title: string,
+	description: string,
+	roles: string[],
+	inputs: { [key in string]: string },
+	when: string,
+	steps: Step_Serialize[],
+	tunnel: Tunnel_Serialize | null,
+	source: string,
+	tags: string[],
+	origin: string,
+};
+
+export type RuleSet = RuleSet_Serialize | RuleSet_Deserialize;
+
+export type RuleSet_Deserialize = {
+	rules: RuleOut_Deserialize[],
+	errors: string[],
+};
+
+export type RuleSet_Serialize = {
+	rules: RuleOut_Serialize[],
 	errors: string[],
 };
 
@@ -125,7 +214,9 @@ export type ScanPort = {
 	version: string,
 };
 
-export type ServiceEntry = {
+export type ServiceEntry = ServiceEntry_Serialize | ServiceEntry_Deserialize;
+
+export type ServiceEntry_Deserialize = {
 	port?: string,
 	service?: string,
 	label?: string,
@@ -133,7 +224,17 @@ export type ServiceEntry = {
 	checklist?: string[],
 };
 
-export type Settings = {
+export type ServiceEntry_Serialize = {
+	port: string,
+	service: string,
+	label: string,
+	rules: string[],
+	checklist: string[],
+};
+
+export type Settings = Settings_Serialize | Settings_Deserialize;
+
+export type Settings_Deserialize = {
 	vaultRoot?: string,
 	casesDir?: string,
 	dataDir?: string,
@@ -147,6 +248,22 @@ export type Settings = {
 	oscpId?: string,
 	author?: string,
 	lastCase?: string,
+};
+
+export type Settings_Serialize = {
+	vaultRoot: string,
+	casesDir: string,
+	dataDir: string,
+	attachmentsDir: string,
+	indexRoots: string[],
+	userRulesDir: string,
+	userFindingsDir: string,
+	lhost: string,
+	lport: string,
+	pandocPath: string,
+	oscpId: string,
+	author: string,
+	lastCase: string,
 };
 
 export type Snapshot = {
@@ -165,10 +282,18 @@ export type SourceStatus = {
 	files: number,
 };
 
-export type Step = {
+export type Step = Step_Serialize | Step_Deserialize;
+
+export type Step_Deserialize = {
 	on?: string,
 	label?: string,
 	cmd?: string,
+};
+
+export type Step_Serialize = {
+	on: string,
+	label: string,
+	cmd: string,
 };
 
 export type SyncStats = {
@@ -177,7 +302,9 @@ export type SyncStats = {
 	total: number,
 };
 
-export type Template = {
+export type Template = Template_Serialize | Template_Deserialize;
+
+export type Template_Deserialize = {
 	id?: string,
 	title?: string,
 	severity?: string,
@@ -190,13 +317,37 @@ export type Template = {
 	origin?: string,
 };
 
-export type Tunnel = {
+export type Template_Serialize = {
+	id: string,
+	title: string,
+	severity: string,
+	description: string,
+	remediation: string,
+	cwe: string,
+	cve: string,
+	references: string[],
+	cvss: string,
+	origin: string,
+};
+
+export type Tunnel = Tunnel_Serialize | Tunnel_Deserialize;
+
+export type Tunnel_Deserialize = {
 	tool?: string,
 	kind?: string,
 	from?: string,
 	to?: string,
 	listen?: string,
 	dest?: string,
+};
+
+export type Tunnel_Serialize = {
+	tool: string,
+	kind: string,
+	from: string,
+	to: string,
+	listen: string,
+	dest: string,
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };

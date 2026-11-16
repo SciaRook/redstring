@@ -52,7 +52,7 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
   future: [],
 
   load: async (caseName) => {
-    const data = await api.readCanvas(caseName)
+    const data = (await api.readCanvas(caseName)) as { nodes?: HostNode[]; edges?: RedEdge[] } | null
     set({
       caseName,
       nodes: data?.nodes ?? [],

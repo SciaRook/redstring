@@ -16,6 +16,7 @@ use cases::{CaseData, CaseMeta};
 use error::AppError;
 use index::{Hit, Index, SyncStats};
 use rules::RuleSet;
+use serde::Serialize;
 use serde_json::Value;
 use settings::Settings;
 use std::path::PathBuf;
@@ -25,6 +26,31 @@ use tauri::{Emitter, Manager, State};
 struct AppState {
   settings: Mutex<Settings>,
   index: Mutex<Index>,
+}
+
+#[derive(Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+struct EnvInfo {
+  pandoc: bool,
+  vault_exists: bool,
+  cases_exists: bool,
+}
+
+#[derive(Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+struct ReportPaths {
+  markdown: String,
+  pdf: Option<String>,
+  html: Option<String>,
+  docx: Option<String>,
+}
+
+#[derive(Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+struct CodeBlock {
+  heading: String,
+  code: String,
+  line: i64,
 }
 
 fn index_db_path() -> PathBuf {
@@ -217,11 +243,11 @@ fn search(state: State<AppState>, query: String, filter: String, limit: Option<u
 
 #[tauri::command]
 #[specta::specta]
-fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, AppError> {
+fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<CodeBlock>, AppError> {
   let blocks = state.index.lock()?.code_blocks(&path)?;
   Ok(blocks
     .into_iter()
-    .map(|(h, c, l)| serde_json::json!({"heading": h, "code": c, "line": l}))
+    .map(|(heading, code, line)| CodeBlock { heading, code, line })
     .collect())
 }
 
@@ -252,13 +278,13 @@ fn export_report(
   out_dir: String,
   formats: Vec<String>,
   name: String,
-) -> Result<Value, AppError> {
+) -> Result<ReportPaths, AppError> {
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case_name)?;
   let out = PathBuf::from(&out_dir);
   std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
-  let mut result = serde_json::json!({ "markdown": md_path });
+  let mut paths = ReportPaths { markdown: md_path.clone(), pdf: None, html: None, docx: None };
   for fmt in &formats {
     let ext = match fmt.as_str() {
       "pdf" => "pdf",
@@ -273,9 +299,15 @@ fn export_report(
     } else {
       export::export_doc(&s.pandoc_path, std::path::Path::new(&md_path), &out_path)?;
     }
-    result[fmt.as_str()] = Value::String(out_path.to_string_lossy().into_owned());
+    let p = out_path.to_string_lossy().into_owned();
+    match fmt.as_str() {
+      "pdf" => paths.pdf = Some(p),
+      "html" => paths.html = Some(p),
+      "docx" => paths.docx = Some(p),
+      _ => {}
+    }
   }
-  Ok(result)
+  Ok(paths)
 }
 
 #[tauri::command]
@@ -290,13 +322,13 @@ fn export_data(out_dir: String, name: String, content: String) -> Result<String,
 
 #[tauri::command]
 #[specta::specta]
-fn environment(state: State<AppState>) -> Value {
+fn environment(state: State<AppState>) -> EnvInfo {
   let s = cur(&state);
-  serde_json::json!({
-    "pandoc": &export::pandoc_available(&s.pandoc_path),
-    "vaultExists": s.vault().is_dir(),
-    "casesExists": s.cases_path().is_dir(),
-  })
+  EnvInfo {
+    pandoc: export::pandoc_available(&s.pandoc_path),
+    vault_exists: s.vault().is_dir(),
+    cases_exists: s.cases_path().is_dir(),
+  }
 }
 
 #[tauri::command]
@@ -426,12 +458,9 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     reference_sources, sync_reference, remove_reference, read_reference
   ])
   .dangerously_cast_bigints_to_number()
-  .disable_serde_phases()
 }
 
-// Regenerates ../src/bindings.ts from the command surface. Run with
-// `cargo run --bin gen_bindings` (debug only; needs the app's runtime DLLs,
-// which live next to the debug exe but not the test harness).
+// A binary rather than a test so it runs where the app's runtime DLLs resolve.
 #[cfg(debug_assertions)]
 pub fn export_bindings() -> Result<(), AppError> {
   specta_builder()
