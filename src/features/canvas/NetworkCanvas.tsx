@@ -15,7 +15,9 @@ import {
   NodeChange,
   EdgeChange,
   ConnectionMode,
+  Viewport,
 } from "@xyflow/react"
+import { loadViewport, saveViewport } from "./viewport"
 import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
@@ -38,7 +40,7 @@ function newId() {
 
 function Flow() {
   const { t } = useTranslation()
-  const { nodes, edges, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
+  const { nodes, edges, caseName, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
   const [dragStart, setDragStart] = useState(false)
@@ -175,6 +177,8 @@ function Flow() {
     [setGraph]
   )
 
+  const savedVp = useMemo(() => (caseName ? loadViewport(caseName) : null), [caseName])
+
   return (
     <div className="view">
       <div className="main" style={{ flex: 1 }}>
@@ -202,6 +206,7 @@ function Flow() {
         </div>
         <div className="canvas-host">
           <ReactFlow
+            key={caseName}
             nodes={sortedNodes}
             edges={styledEdges}
             nodeTypes={nodeTypes}
@@ -209,8 +214,11 @@ function Flow() {
             elevateNodesOnSelect={false}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            defaultViewport={savedVp ?? undefined}
+            fitView={!savedVp}
             onConnect={onConnect}
             onReconnect={onReconnect}
+            onMoveEnd={(_, vp: Viewport) => { if (caseName) saveViewport(caseName, vp) }}
             connectionMode={ConnectionMode.Loose}
             onNodeClick={(_, n) => select(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}
@@ -220,7 +228,6 @@ function Flow() {
             deleteKeyCode={["Delete", "Backspace"]}
             onNodesDelete={() => commit()}
             onNodeDragStop={(_, node) => onDragStop(node as HostNode)}
-            fitView
             minZoom={0.2}
             snapToGrid
             snapGrid={[15, 15]}

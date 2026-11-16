@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The canvas zoom and fit controls now follow the app theme.
 - Add resizable subnet group containers to the canvas from the toolbar.
 - Drop a host node inside a subnet node to make it part of that group. It moves and gets deleted with the subnet, dragging it out of a subnet detaches it.
+- The canvas remembers each case's pan and zoom and restores it when the case is reopened.
 
 ### Fixed
 - Subnet containers are legible in dark mode and no longer hide the hosts inside them on the minimap.
