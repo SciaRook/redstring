@@ -1100,6 +1100,63 @@ h4 {
   max-width: 16rem;
 }
 
+.cred-actions-cell {
+  white-space: nowrap;
+}
+
+.cred-expand svg {
+  transition: transform 0.12s ease;
+}
+
+.cred-expand.on svg {
+  transform: rotate(180deg);
+}
+
+.cracked-tag {
+  margin-left: var(--sp-1);
+  color: var(--warn);
+}
+
+.cred-detail td {
+  background: var(--surface-1);
+  border-top: none;
+}
+
+.cred-detail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-1);
+}
+
+.cred-detail-grid .field {
+  min-width: 11rem;
+}
+
+.cred-detail-notes {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.cred-crack-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.cred-crack-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .harvest-row {
   display: flex;
   align-items: center;

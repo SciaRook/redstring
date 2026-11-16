@@ -6,6 +6,8 @@ export interface CredVars {
   secret?: string
   pass?: string
   hash?: string
+  ntlm?: string
+  lm?: string
   domain?: string
   type?: string
   [k: string]: string | undefined
@@ -49,7 +51,7 @@ function specialDefault(raw: string, ctx: Context): string | undefined {
   return raw
 }
 
-const CRED_FIELDS = ["user", "secret", "pass", "hash", "domain", "type"]
+const CRED_FIELDS = ["user", "secret", "pass", "hash", "ntlm", "lm", "domain", "type"]
 
 function lookup(name: string, ctx: Context): string | undefined {
   if (name.includes("cred.")) {

@@ -17,7 +17,7 @@ const withCreds: Context = {
   creds: {
     administrator: { user: "Administrator", secret: "P@ss", pass: "P@ss", type: "password", domain: "CORP" },
     "corp\\administrator": { user: "Administrator", secret: "P@ss", pass: "P@ss", type: "password", domain: "CORP" },
-    "svc.sql": { user: "svcSql", secret: "aad3b:deadbeef", hash: "aad3b:deadbeef", type: "hash" },
+    "svc.sql": { user: "svcSql", secret: "aad3b:deadbeef", hash: "aad3b:deadbeef", lm: "aad3b", ntlm: "deadbeef", type: "hash" },
   },
 }
 
@@ -95,6 +95,11 @@ describe("cred tokens", () => {
   it("splits a dotted username on a known field only", () => {
     expect(render("{{cred.svc.sql.hash}}", withCreds).text).toBe("aad3b:deadbeef")
     expect(render("{{cred.svc.sql}}", withCreds).text).toBe("aad3b:deadbeef")
+  })
+
+  it("resolves the split ntlm and lm fields", () => {
+    expect(render("{{cred.svc.sql.ntlm}}", withCreds).text).toBe("deadbeef")
+    expect(render("{{cred.svc.sql.lm}}", withCreds).text).toBe("aad3b")
   })
 
   it("reports an unknown credential as missing", () => {

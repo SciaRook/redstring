@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { api, FindingTemplate } from "../../lib/api"
 import { useIntel } from "../../store/intel"
@@ -13,12 +13,13 @@ import {
   SECRET_TYPES,
   FINDING_STATUSES,
   SEVERITY_COLOR,
+  HASH_FORMATS,
   newId,
 } from "./types"
 import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
 import { useApp, resolveImage, storageBase } from "../../store/app"
 import { convertFileSrc } from "@tauri-apps/api/core"
-import { Plus, Trash2, Download, X } from "lucide-react"
+import { Plus, Trash2, Download, X, ChevronDown } from "lucide-react"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
@@ -29,6 +30,29 @@ function CredVault() {
   const { creds, setCreds } = useIntel()
   const { nodes } = useCanvas()
   const hosts = nodes.filter((n) => n.data.ip).map((n) => ({ ip: n.data.ip!, label: n.data.label }))
+  const [open, setOpen] = useState<string | null>(null)
+  const hashCreds = creds.filter((c) => c.type === "hash")
+  const credLabel = (c: Credential) => `${c.domain ? `${c.domain}\\` : ""}${c.username || t("intel.creds.noUser")}`
+
+  const addCracked = (hash: Credential) => {
+    const id = newId("c")
+    setCreds([
+      {
+        id,
+        username: hash.username,
+        secret: "",
+        type: "password",
+        domain: hash.domain,
+        source: hash.source,
+        worksOn: hash.worksOn,
+        notes: "",
+        crackedFrom: hash.id,
+        capturedVia: "cracked",
+      },
+      ...creds,
+    ])
+    setOpen(id)
+  }
 
   const harvested = useMemo(() => {
     const out: Credential[] = []
@@ -86,7 +110,8 @@ function CredVault() {
         </thead>
         <tbody>
           {creds.map((c) => (
-            <tr key={c.id}>
+            <Fragment key={c.id}>
+            <tr>
               <td>
                 <input className="mono" value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
               </td>
@@ -101,6 +126,7 @@ function CredVault() {
                     </option>
                   ))}
                 </select>
+                {c.crackedFrom && <span className="tag cracked-tag" title={t("intel.creds.crackedFromTip")}>{t("intel.creds.crackedTag")}</span>}
               </td>
               <td>
                 <input className="mono" value={c.domain} onChange={(e) => up(c.id, { domain: e.target.value })} />
@@ -122,12 +148,86 @@ function CredVault() {
                   ))}
                 </div>
               </td>
-              <td>
+              <td className="cred-actions-cell">
+                <button
+                  className={`icon-btn cred-expand ${open === c.id ? "on" : ""}`}
+                  title={t("intel.creds.details")}
+                  onClick={() => setOpen(open === c.id ? null : c.id)}
+                >
+                  <ChevronDown size={13} />
+                </button>
                 <button className="icon-btn" onClick={() => setCreds(creds.filter((x) => x.id !== c.id))}>
                   <Trash2 size={13} />
                 </button>
               </td>
             </tr>
+            {open === c.id && (
+              <tr className="cred-detail">
+                <td colSpan={CRED_COLS.length + 1}>
+                  <div className="cred-detail-grid">
+                    {c.type === "hash" && (
+                      <div className="field">
+                        <label>{t("intel.creds.hashFormat")}</label>
+                        <select
+                          value={c.hashFormat ?? ""}
+                          onChange={(e) => up(c.id, { hashFormat: (e.target.value || undefined) as Credential["hashFormat"] })}
+                        >
+                          <option value="">{t("intel.creds.hashFormatNone")}</option>
+                          {HASH_FORMATS.map((h) => (
+                            <option key={h} value={h}>{h}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    {c.type === "password" && (
+                      <div className="field">
+                        <label>{t("intel.creds.crackedFrom")}</label>
+                        <select
+                          value={c.crackedFrom ?? ""}
+                          onChange={(e) => up(c.id, { crackedFrom: e.target.value || undefined })}
+                        >
+                          <option value="">{t("intel.creds.crackedFromNone")}</option>
+                          {hashCreds
+                            .filter((h) => h.id !== c.id)
+                            .map((h) => (
+                              <option key={h.id} value={h.id}>{credLabel(h)}</option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
+                    <div className="field">
+                      <label>{t("intel.creds.capturedVia")}</label>
+                      <input
+                        value={c.capturedVia ?? ""}
+                        placeholder={t("intel.creds.capturedViaPlaceholder")}
+                        onChange={(e) => up(c.id, { capturedVia: e.target.value || undefined })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label>{t("intel.creds.capturedAt")}</label>
+                      <input
+                        type="date"
+                        value={c.capturedAt ?? ""}
+                        onChange={(e) => up(c.id, { capturedAt: e.target.value || undefined })}
+                      />
+                    </div>
+                    <div className="field cred-detail-notes">
+                      <label>{t("intel.creds.notes")}</label>
+                      <input
+                        value={String(c.notes ?? "")}
+                        onChange={(e) => up(c.id, { notes: e.target.value })}
+                      />
+                    </div>
+                    {c.type === "hash" && (
+                      <button className="cred-crack-btn" onClick={() => addCracked(c)}>
+                        <Plus size={13} /> {t("intel.creds.addCracked")}
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>

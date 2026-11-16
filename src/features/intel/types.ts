@@ -2,6 +2,46 @@ export type SecretType = "password" | "hash" | "key" | "token"
 export type Severity = "info" | "low" | "medium" | "high" | "critical"
 export type FindingStatus = "open" | "exploited" | "reported"
 
+export type HashFormat =
+  | "ntlm"
+  | "ntlmv2"
+  | "lm"
+  | "netntlmv1"
+  | "netntlmv2"
+  | "kerberos"
+  | "dcc2"
+  | "bcrypt"
+  | "md5"
+  | "sha"
+  | "other"
+
+export const HASH_FORMATS: HashFormat[] = [
+  "ntlm",
+  "ntlmv2",
+  "lm",
+  "netntlmv1",
+  "netntlmv2",
+  "kerberos",
+  "dcc2",
+  "bcrypt",
+  "md5",
+  "sha",
+  "other",
+]
+
+// Split an "LM:NT" hash into its parts; a lone value is treated as the NT hash.
+export function splitNtlm(secret: string): { lm?: string; ntlm?: string } {
+  const s = secret.trim()
+  if (!s) return {}
+  const i = s.indexOf(":")
+  if (i >= 0) {
+    const lm = s.slice(0, i).trim()
+    const ntlm = s.slice(i + 1).trim()
+    return { lm: lm || undefined, ntlm: ntlm || undefined }
+  }
+  return { ntlm: s }
+}
+
 export interface EvidenceItem {
   id: string
   image: string
@@ -17,6 +57,10 @@ export interface Credential {
   source: string
   worksOn: string[]
   notes: String
+  hashFormat?: HashFormat
+  crackedFrom?: string
+  capturedVia?: string
+  capturedAt?: string
 }
 
 export interface Finding {

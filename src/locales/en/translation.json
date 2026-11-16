@@ -138,7 +138,19 @@
       "fromCanvas": "From canvas nodes",
       "addToVault": "Add to vault",
       "noUser": "(no user)",
-      "col": { "user": "User", "secret": "Secret", "type": "Type", "domain": "Domain", "source": "Source", "worksOn": "Works on" }
+      "col": { "user": "User", "secret": "Secret", "type": "Type", "domain": "Domain", "source": "Source", "worksOn": "Works on" },
+      "details": "Details",
+      "hashFormat": "Hash format",
+      "hashFormatNone": "(unset)",
+      "crackedFrom": "Cracked from",
+      "crackedFromNone": "(not cracked)",
+      "crackedTag": "cracked",
+      "crackedFromTip": "This password was cracked from a captured hash.",
+      "addCracked": "Add cracked password",
+      "capturedVia": "Captured via",
+      "capturedViaPlaceholder": "tool or method (secretsdump, Responder, mimikatz)",
+      "capturedAt": "Captured at",
+      "notes": "Notes"
     },
     "findings": {
       "title": "Findings",

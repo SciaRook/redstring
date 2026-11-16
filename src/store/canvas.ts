@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { api, ScanHost } from "../lib/api"
 import { HostData, HostNode, RedEdge, HostType, Port } from "../features/canvas/types"
-import type { Credential } from "../features/intel/types"
+import { splitNtlm, type Credential } from "../features/intel/types"
 import type { Context, NodeVars, Role, CredVars } from "../lib/template"
 
 interface Snapshot {
@@ -217,6 +217,7 @@ export function buildCredMap(creds: Credential[]): Record<string, CredVars> {
   const map: Record<string, CredVars> = {}
   for (const c of creds) {
     if (!c.username) continue
+    const nt = c.type === "hash" ? splitNtlm(c.secret) : {}
     const vars: CredVars = {
       user: c.username,
       secret: c.secret,
@@ -224,6 +225,8 @@ export function buildCredMap(creds: Credential[]): Record<string, CredVars> {
       type: c.type,
       pass: c.type === "password" ? c.secret : undefined,
       hash: c.type === "hash" ? c.secret : undefined,
+      ntlm: nt.ntlm,
+      lm: nt.lm,
     }
     const key = c.username.toLowerCase()
     if (!(key in map)) map[key] = vars
