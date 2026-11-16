@@ -43,8 +43,7 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
       .children()
       .find(|n| n.has_tag_name("status"))
       .and_then(|n| n.attribute("state"))
-      .map(|s| s == "up")
-      .unwrap_or(true);
+      .map_or(true, |s| s == "up");
     if !state_up {
       continue;
     }
@@ -74,8 +73,7 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
         .children()
         .find(|n| n.has_tag_name("state"))
         .and_then(|n| n.attribute("state"))
-        .map(|s| s == "open")
-        .unwrap_or(false);
+        .is_some_and(|s| s == "open");
       if !open {
         continue;
       }

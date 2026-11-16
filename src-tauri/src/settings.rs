@@ -89,7 +89,7 @@ impl Settings {
   }
 
   pub fn resolve(&self, rel: &str) -> Result<PathBuf, AppError> {
-    safe_join(&&self.storage_base(), rel)
+    safe_join(&self.storage_base(), rel)
   }
 
   #[allow(dead_code)]

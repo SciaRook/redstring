@@ -179,7 +179,7 @@ pub fn list_notes(base: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
       path: to_rel(base, e.path()),
     })
     .collect();
-  notes.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+  notes.sort_by_key(|a| a.name.to_lowercase());
   notes
 }
 

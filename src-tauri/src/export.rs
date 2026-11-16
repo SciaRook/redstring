@@ -70,7 +70,7 @@ pub fn build_bundle(
 }
 
 fn runs(path: &Path) -> bool {
-  Command::new(path).arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+  Command::new(path).arg("--version").output().is_ok_and(|o| o.status.success())
 }
 
 fn configured_path(configured: &str) -> Option<std::path::PathBuf> {
@@ -87,11 +87,10 @@ fn configured_path(configured: &str) -> Option<std::path::PathBuf> {
 }
 
 pub fn resolve_pandoc(configured: &str) -> Option<std::path::PathBuf> {
-  if let Some(p) = configured_path(configured) {
-    if runs(&p) {
+  if let Some(p) = configured_path(configured)
+    && runs(&p) {
       return Some(p);
     }
-  }
   if runs(Path::new("pandoc")) {
     return Some(Path::new("pandoc").to_path_buf());
   }
@@ -123,11 +122,10 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
     .arg("colorlinks=true")
     .arg("--resource-path")
     .arg(md_path.parent().unwrap_or(Path::new(".")));
-  if let Some(t) = template {
-    if t.is_file() {
+  if let Some(t) = template
+    && t.is_file() {
       cmd.arg("--template").arg(t);
     }
-  }
   let out = cmd.output().map_err(|e| AppError::Other(e.to_string()))?;
   if out.status.success() {
     Ok(())

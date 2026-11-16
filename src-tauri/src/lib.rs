@@ -58,7 +58,7 @@ fn index_db_path() -> PathBuf {
 }
 
 fn cur(s: &State<AppState>) -> Settings {
-  s.settings.lock().unwrap_or_else(|e| e.into_inner()).clone()
+  s.settings.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
 }
 
 #[tauri::command]
@@ -432,11 +432,10 @@ fn start_watcher(app: tauri::AppHandle) {
             last = std::time::Instant::now();
             let st: State<AppState> = app.state();
             let s = cur(&st);
-            if let Ok(stats) = st.index.lock().unwrap_or_else(|e| e.into_inner()).sync(&s.vault(), &s.index_roots, &s.cases_dir) {
-              if stats.indexed + stats.removed > 0 {
+            if let Ok(stats) = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.vault(), &s.index_roots, &s.cases_dir)
+              && stats.indexed + stats.removed > 0 {
                 let _ = app.emit("index-updated", &stats);
               }
-            }
           }
         }
         Ok(Err(_)) => {}
@@ -486,11 +485,11 @@ pub fn run() {
       }
       let vault_ok = s.vault().is_dir();
       if vault_ok {
-        let _ = st.index.lock().unwrap_or_else(|e| e.into_inner()).sync(&s.vault(), &s.index_roots, &s.cases_dir);
+        let _ = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.vault(), &s.index_roots, &s.cases_dir);
       }
       let ref_root = refs::reference_root();
       for src in refs::status().into_iter().filter(|s| s.synced) {
-        let _ = st.index.lock().unwrap_or_else(|e| e.into_inner()).index_reference(&ref_root, &src.id);
+        let _ = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).index_reference(&ref_root, &src.id);
       }
       if vault_ok {
         start_watcher(handle);

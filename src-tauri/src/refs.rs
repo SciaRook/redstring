@@ -88,7 +88,7 @@ pub fn status() -> Vec<SourceStatus> {
 }
 
 pub fn git_available() -> bool {
-  Command::new("git").arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+  Command::new("git").arg("--version").output().is_ok_and(|o| o.status.success())
 }
 
 fn run_git(dir: Option<&str>, args: &[&str]) -> Result<(), AppError> {
