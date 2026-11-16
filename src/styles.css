@@ -843,7 +843,7 @@ h4 {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(line);
+  border: 1px dashed var(--line);
   border-radius: var(--radius-sm);
   color: var(--text-3);
   cursor: pointer;
@@ -1743,7 +1743,7 @@ input.dot-iface {
 }
 
 .rule-head {
-  padding: var(var(--sp-3));
+  padding: var(--sp-3);
   display: flex;
   gap: var(--sp-2);
   align-items: baseline;
