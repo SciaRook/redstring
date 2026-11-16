@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-#[derive(Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(Serialize, Clone, Debug, Default, PartialEq, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ScanPort {
     pub port: String,
@@ -15,7 +15,7 @@ pub struct ScanPort {
     pub version: String,
 }
 
-#[derive(Serialize, Clone, Debug, Default, PartialEq)]
+#[derive(Serialize, Clone, Debug, Default, PartialEq, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ScanHost {
   pub ip: String,

@@ -16,7 +16,7 @@ pub struct Section {
   pub line: usize,
 }
 
-#[derive(Serialize, Debug, Clone)]
+#[derive(Serialize, Debug, Clone, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Hit {
   pub path: String,
@@ -28,7 +28,7 @@ pub struct Hit {
   pub in_code: bool,
 }
 
-#[derive(Serialize, Debug, Clone, Default)]
+#[derive(Serialize, Debug, Clone, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncStats {
   pub indexed: usize,

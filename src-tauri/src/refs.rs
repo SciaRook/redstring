@@ -39,7 +39,7 @@ pub const SOURCES: &[Source] = &[
   },
 ];
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SourceStatus {
   pub id: String,

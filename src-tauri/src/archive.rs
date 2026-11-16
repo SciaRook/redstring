@@ -7,7 +7,7 @@ use zip::write::SimpleFileOptions;
 
 const SNAP_DIR: &str = ".snapshots";
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
   pub name: String,

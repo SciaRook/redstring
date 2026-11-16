@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 pub const TARGET_TEMPLATE: &str = include_str!("../../templates/notes/target.md");
 pub const OVERVIEW_TEMPLATE: &str = include_str!("../../templates/notes/overview.md");
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Engagement {
   pub client: String,
@@ -20,7 +20,7 @@ pub struct Engagement {
   pub profile_id: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct CaseMeta {
   pub name: String,
@@ -31,14 +31,14 @@ pub struct CaseMeta {
   pub vars: BTreeMap<String, String>,
 }
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct NoteEntry {
   pub name: String,
   pub path: String,
 }
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct CaseData {
   pub meta: CaseMeta,

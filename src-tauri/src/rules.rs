@@ -17,7 +17,7 @@ pub const BUNDLED: &[(&str, &str)] = &[
   ("metasploit.yaml", include_str!("../../rules/metasploit.yaml")),
 ];
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Step {
   pub on: String,
@@ -25,7 +25,7 @@ pub struct Step {
   pub cmd: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Tunnel {
   pub tool: String,
@@ -56,7 +56,7 @@ pub struct Rule {
   pub origin: String,
 }
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RuleOut {
   pub id: String,
@@ -73,7 +73,7 @@ pub struct RuleOut {
   pub origin: String,
 }
 
-#[derive(Serialize, Clone, Debug, Default)]
+#[derive(Serialize, Clone, Debug, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RuleSet {
   pub rules: Vec<RuleOut>,
@@ -117,7 +117,7 @@ fn normalize(r: Rule) -> RuleOut {
   }
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ServiceEntry {
   pub port: String,

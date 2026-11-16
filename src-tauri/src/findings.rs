@@ -5,7 +5,7 @@ use std::path::Path;
 
 pub const BUNDLED: &[(&str, &str)] = &[("common.yaml", include_str!("../../findings/common.yaml"))];
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Template {
   pub id: String,
@@ -20,7 +20,7 @@ pub struct Template {
   pub origin: String,
 }
 
-#[derive(Serialize, Clone, Debug, Default)]
+#[derive(Serialize, Clone, Debug, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Library {
   pub templates: Vec<Template>,
