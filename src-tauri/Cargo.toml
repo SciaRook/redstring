@@ -39,6 +39,9 @@ tempfile = "3.27.0"
 chacha20poly1305 = "0.10"
 keyring = "4.2.0"
 thiserror = "2"
+specta = { version = "=2.0.0-rc.28", features = ["derive", "function"] }
+specta-typescript = "=0.0.15"
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 
 [lints.rust]
 unsafe_code = "forbid"
