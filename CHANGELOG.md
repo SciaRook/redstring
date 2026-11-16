@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A searchable node library with more new node types: Switches, VPN gateways, jump hosts, cloud resources, wireless APs, file shares, mail servers, AD Certificate Services and domain users.
 - Add a node by clicking it in the node library or dragging it onto the canvas.
 
+### Changed
+- Double-clicking the canvas no longer adds a host.
+
 ### Fixed
 - Subnet containers are legible in dark mode and no longer hide the hosts inside them on the minimap.
 

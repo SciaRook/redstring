@@ -252,7 +252,6 @@ function Flow() {
               setLibOpen(false)
             }}
             onPaneContextMenu={(e) => e.preventDefault()}
-            onDoubleClick={() => create("generic")}
             deleteKeyCode={["Delete", "Backspace"]}
             onNodesDelete={() => commit()}
             onNodeDragStop={(_, node) => onDragStop(node as HostNode)}
