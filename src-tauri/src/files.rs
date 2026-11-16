@@ -8,7 +8,7 @@ pub fn skip_dir(name: &str) -> bool {
   name.starts_with('.') || name == "node_modules"
 }
 
-#[derive(Default, serde::Serialize)]
+#[derive(Default, serde::Serialize, specta::Type)]
 pub struct NameIndex {
   pub files: HashMap<String, String>,
   pub notes: HashMap<String, String>,

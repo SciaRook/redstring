@@ -222,9 +222,8 @@ fn write_case_doc(state: State<AppState>, case_name: String, name: String, value
 
 #[tauri::command]
 #[specta::specta]
-fn name_index(state: State<AppState>) -> Value {
-  let idx = files::build_name_index(&cur(&state).vault());
-  serde_json::json!({"files": idx.files, "notes": idx.notes})
+fn name_index(state: State<AppState>) -> files::NameIndex {
+  files::build_name_index(&cur(&state).vault())
 }
 
 #[tauri::command]

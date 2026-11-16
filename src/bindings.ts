@@ -23,7 +23,7 @@ export const commands = {
 	saveCaseMeta: (meta: CaseMeta_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_case_meta", { meta }, options),
 	readCaseDoc: (caseName: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("read_case_doc", { caseName, name }, options),
 	writeCaseDoc: (caseName: string, name: string, value: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_case_doc", { caseName, name, value }, options),
-	nameIndex: (options?: InvokeOptions) => __TAURI_INVOKE<Value>("name_index", undefined, options),
+	nameIndex: (options?: InvokeOptions) => __TAURI_INVOKE<NameIndex>("name_index", undefined, options),
 	syncIndex: (options?: InvokeOptions) => __TAURI_INVOKE<SyncStats>("sync_index", undefined, options),
 	search: (query: string, filter: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Hit[]>("search", { query, filter, limit }, options),
 	noteCodeBlocks: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeBlock[]>("note_code_blocks", { path }, options),
@@ -133,6 +133,11 @@ export type Library_Deserialize = {
 export type Library_Serialize = {
 	templates: Template_Serialize[],
 	errors: string[],
+};
+
+export type NameIndex = {
+	files: { [key in string]: string },
+	notes: { [key in string]: string },
 };
 
 export type NoteEntry = {

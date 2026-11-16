@@ -3,7 +3,7 @@
 // read shape; Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
-export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot } from "../bindings"
+export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex } from "../bindings"
 export type { Settings_Serialize as Settings } from "../bindings"
 export type { CaseMeta_Serialize as CaseMeta } from "../bindings"
 export type { Engagement_Serialize as Engagement } from "../bindings"
@@ -36,6 +36,7 @@ export const api = {
   writeSession: (caseName: string, session: unknown) => commands.writeSession(caseName, session as Value),
   saveCaseMeta: commands.saveCaseMeta,
   syncIndex: commands.syncIndex,
+  nameIndex: commands.nameIndex,
   search: (query: string, filter: string, limit?: number) => commands.search(query, filter, limit ?? null),
   noteCodeBlocks: commands.noteCodeBlocks,
   // Case docs are opaque per-feature JSON, so the caller names the shape.

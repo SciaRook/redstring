@@ -1,6 +1,5 @@
 import { create } from "zustand"
-import { invoke } from "@tauri-apps/api/core"
-import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry } from "../lib/api"
+import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry, NameIndex } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
 import { isValidKind, type TabKind } from "../lib/viewKinds"
 export type { TabKind }
@@ -10,11 +9,6 @@ export interface Tab {
   kind: TabKind
   title: string
   path?: string
-}
-
-export interface NameIndex {
-  files: Record<string, string>
-  notes: Record<string, string>
 }
 
 export interface Session {
@@ -76,7 +70,7 @@ export const useApp = create<AppStore>((set, get) => ({
     const [settings, env, nameIndex, rules, serviceMap] = await Promise.all([
       api.getSettings(),
       api.environment(),
-      invoke<NameIndex>("name_index"),
+      api.nameIndex(),
       api.loadRules(),
       api.serviceMap(),
     ])
@@ -89,7 +83,7 @@ export const useApp = create<AppStore>((set, get) => ({
 
   saveSettings: async(s) => {
     await api.saveSettings(s)
-    const [env, nameIndex] = await Promise.all([api.environment(), invoke<NameIndex>("name_index")])
+    const [env, nameIndex] = await Promise.all([api.environment(), api.nameIndex()])
     set({ settings: s, env, nameIndex })
     await get().refreshCases()
   },
@@ -121,7 +115,8 @@ export const useApp = create<AppStore>((set, get) => ({
         if (overview) tabs = [{ id: overview.path, kind: "note", title: overview.name, path: overview.path }]
       }
     }
-    const active = tabs.find((t) => t.id === session?.activeTab) ? session!.activeTab : tabs[0]?.id ?? ""
+    const sessionTab = session ? tabs.find((t) => t.id === session.activeTab) : undefined
+    const active = sessionTab?.id ?? tabs[0]?.id ?? ""
     set({ current: data, tabs, activeTab: active, cursors: session?.cursors ?? {}, dirty: new Set() })
     const s = get().settings
     if (s) await api.saveSettings({ ...s, lastCase: name })
@@ -188,7 +183,7 @@ export const useApp = create<AppStore>((set, get) => ({
     const { current } = get()
     if (!current) return
     const data = await api.loadCase(current.meta.name)
-    const nameIndex = await invoke<NameIndex>("name_index")
+    const nameIndex = await api.nameIndex()
     set({ current: data, nameIndex })
   },
 
