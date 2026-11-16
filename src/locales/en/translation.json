@@ -162,7 +162,9 @@
     "activity": {
       "title": "Activity log",
       "placeholder": "Log a step, then Enter",
-      "empty": "Nothing logged yet."
+      "empty": "Nothing logged yet.",
+      "ranCommand": "Ran command: {{title}}",
+      "usedPayload": "Used payload: {{title}}"
     }
   },
   "commands": {

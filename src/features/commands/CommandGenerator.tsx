@@ -2,13 +2,12 @@ import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas, contextFrom } from "../../store/canvas";
+import { useActivity } from "../../store/activity";
 import { Rule } from "../../lib/api";
 import { render, evalWhen, Context } from "../../lib/template";
 import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
 import { useIntel } from "../../store/intel";
-
-const { creds } = useIntel()
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {
@@ -22,6 +21,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
   const { rules, settings, current, openTab, activeTab, tabs } = useApp()
   const activeIsNote = tabs.find((t) => t.id === activeTab)?.kind === "note"
   const { nodes, addNode, setGraph, edges } = useCanvas()
+  const { creds } = useIntel()
   const [cat, setCat] = useState("all")
   const [query, setQuery] = useState("")
   const [overrides, setOverrides] = useState<Record<string, Record<string, string>>>({})
@@ -51,6 +51,13 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
   const copy = (text: string) => {
     void navigator.clipboard.writeText(text)
     onToast(t("commands.copied"))
+  }
+
+  const logUse = (rule: Rule) => {
+    const text = t("intel.activity.ranCommand", { title: rule.title })
+    const { entries, add } = useActivity.getState()
+    if (entries[0]?.kind === "command" && entries[0]?.text === text) return
+    add(text, "command")
   }
 
   const credHandles = useMemo(() => {
@@ -212,14 +219,14 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                         </span>
                       )}
                       <span className={r.missing.length ? "cmd-missing" : ""}>{r.text}</span>
-                      <button className="icon-btn cmd-copy" onClick={() => copy(r.text)}>
+                      <button className="icon-btn cmd-copy" onClick={() => { copy(r.text); logUse(rule) }}>
                         <Copy size={12} />
                       </button>
                     </div>
                   )
                 })}
                 <div className="cmd-actions">
-                  <button onClick={() => copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n"))}>
+                  <button onClick={() => { copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n")); logUse(rule) }}>
                     <Copy size={12} /> {t("commands.copyAll")}
                   </button>
                   {activeIsNote && (
@@ -228,6 +235,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
                         const body = rule.steps.map((s) => render(s.cmd, ctx).text).join("\n")
                         insertIntoNote(`### ${rule.title}\n\n\`\`\`\n${body}\n\`\`\`\n`)
                         onToast(t("commands.inserted"))
+                        logUse(rule)
                       }}
                     >
                       <FileDown size={12} /> {t("commands.insert")}

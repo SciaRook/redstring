@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
+import { useActivity } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
 import { PAYLOADS, GROUPS, Group, Platform } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
@@ -54,6 +55,13 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
   const copy = (text: string) => {
     void navigator.clipboard.writeText(text)
     onToast(t("payloads.copied"))
+  }
+
+  const logUse = (label: string) => {
+    const text = t("intel.activity.usedPayload", { title: label })
+    const { entries, add } = useActivity.getState()
+    if (entries[0]?.kind === "payload" && entries[0]?.text === text) return
+    add(text, "payload")
   }
 
   return (
@@ -117,7 +125,7 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
                   <span className="tag">{p.platform}</span>
                   {p.encodable && enc !== "raw" && <span className="tag user">{enc}</span>}
                   <span className="spacer" />
-                  <button className="icon-btn" onClick={() => copy(text)}>
+                  <button className="icon-btn" onClick={() => { copy(text); logUse(p.label) }}>
                     <Copy size={12} /> {t("payloads.copy")}
                   </button>
                   {activeIsNote && (
@@ -126,6 +134,7 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
                       onClick={() => {
                         insertIntoNote("```\n" + text + "\n```\n")
                         onToast(t("payloads.inserted"))
+                        logUse(p.label)
                       }}
                     >
                       <FileDown size={12} /> {t("payloads.insert")}
