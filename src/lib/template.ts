@@ -126,7 +126,7 @@ function applyFilter(value: string, filter: string): string {
   }
 }
 
-export type Encoding = "raw" | "b64" | "url" | "doubleurl" | "pwsh_b64"
+export type Encoding = "raw" | "b64" | "url" | "doubleurl" | "pwsh_b64" | "hex"
 
 export function encode(value: string, kind: Encoding): string {
   switch (kind) {
@@ -138,6 +138,10 @@ export function encode(value: string, kind: Encoding): string {
       return encodeURIComponent(encodeURIComponent(value))
     case "pwsh_b64":
       return toUtf16LeB64(value)
+    case "hex":
+      return Array.from(new TextEncoder().encode(value))
+        .map((b) => `\\x${b.toString(16).padStart(2, "0")}`)
+        .join("")
     default:
       return value
   }

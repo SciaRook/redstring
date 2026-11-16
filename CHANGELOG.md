@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A startup loading screen that shows what the app is loading, and shows a retry if startup fails.
 - Scan import reads Nessus .nessus files, adding their hosts to the canvas and their vulnerabilities to the findings vault.
 - A Cracking menu turns password patterns like !{{PASS}}$1234 into a hashcat rule file, previews each rule against a sample word, and builds the hashcat command with the mode set from a captured hash.
+- More payloads: OpenSSL, awk, telnet, busybox reverse shells. Also added language-native binds and extra msfvenom formats, as well as new Webshell and File transfer groups.
+- A hex encoder is available in the payload generator.
 
 ### Changed
 - Double-clicking the canvas no longer adds a host.

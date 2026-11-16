@@ -13,6 +13,7 @@ const ENCODINGS: { id: Encoding; label: string }[] = [
   { id: "pwsh_b64", label: "pwsh -enc" },
   { id: "url", label: "url" },
   { id: "doubleurl", label: "double url" },
+  { id: "hex", label: "hex \\x" },
 ]
 
 const PLATFORMS: (Platform | "all")[] = ["all", "linux", "windows"]

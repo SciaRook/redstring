@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { render, evalWhen, Context } from "./template"
+import { render, evalWhen, Context, encode } from "./template"
 
 const base: Context = {
   inputs: { port: "445", lport: "4455" },
@@ -60,6 +60,10 @@ describe("template render", () => {
 
   it("input overrides empty role field via default chain", () => {
     expect(render("-L {{lport}}:{{target.ip}}:{{port}}", base).text).toBe("-L 4455:172.16.50.10:445")
+  })
+
+  it("hex-encodes bytes", () => {
+    expect(encode("AB!", "hex")).toBe("\\x41\\x42\\x21")
   })
 })
 
