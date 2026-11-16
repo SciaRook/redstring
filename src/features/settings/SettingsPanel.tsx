@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { useTheme, Theme } from "../../store/theme"
 import { useEffect, useState } from "react"
 import { ask, open } from "@tauri-apps/plugin-dialog"
@@ -94,7 +95,7 @@ function DataPrivacy() {
       const path = await api.exportAll(dir)
       setMsg(t("settings.privacy.exported", { path }))
     } catch (e) {
-      setMsg(String(e))
+      setMsg(errorMessage(e))
     }
     setBusy(false)
   }
@@ -110,7 +111,7 @@ function DataPrivacy() {
       const n = await deleteAllCases()
       setMsg(t("settings.privacy.erased", { n }))
     } catch (e) {
-      setMsg(String(e))
+      setMsg(errorMessage(e))
     }
     setBusy(false)
   }
@@ -149,7 +150,7 @@ function ReferenceManager() {
       setMsg(t("settings.reference.indexed", { id, n }))
       await refresh()
     } catch (e) {
-      setMsg(String(e))
+      setMsg(errorMessage(e))
     }
     setBusy("")
   }
@@ -160,7 +161,7 @@ function ReferenceManager() {
       await api.removeReference(id)
       await refresh()
     } catch (e) {
-      setMsg(String(e))
+      setMsg(errorMessage(e))
     }
     setBusy("")
   }

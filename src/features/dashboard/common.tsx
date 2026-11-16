@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { ReactNode, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { open } from "@tauri-apps/plugin-dialog"
@@ -30,7 +31,7 @@ export function DashHead({ right }: { right?: ReactNode }) {
       setSnapCount((c) => c + 1)
       flash(t("dashboard.snapshotSaved", { name: s.name }))
     } catch (e) {
-      flash(String(e))
+      flash(errorMessage(e))
     }
   }
 
@@ -42,7 +43,7 @@ export function DashHead({ right }: { right?: ReactNode }) {
       const path = await api.exportCase(current.meta.name, dest)
       flash(t("dashboard.exported", { path }))
     } catch (e) {
-      flash(String(e))
+      flash(errorMessage(e))
     }
   }
 

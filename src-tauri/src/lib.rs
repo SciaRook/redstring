@@ -1,6 +1,7 @@
 mod archive;
 mod cases;
 mod crypto;
+mod error;
 mod export;
 mod files;
 mod findings;
@@ -12,6 +13,7 @@ mod settings;
 
 use base64::Engine;
 use cases::{CaseData, CaseMeta};
+use error::AppError;
 use index::{Hit, Index, SyncStats};
 use rules::RuleSet;
 use serde_json::Value;
@@ -39,7 +41,7 @@ fn get_settings(state: State<AppState>) -> Settings {
 }
 
 #[tauri::command]
-fn save_settings(app: tauri::AppHandle, state: State<AppState>, value: Settings) -> Result<(), String> {
+fn save_settings(app: tauri::AppHandle, state: State<AppState>, value: Settings) -> Result<(), AppError> {
   settings::save(&value)?;
   let base = value.storage_base();
   if !base.as_os_str().is_empty() {
@@ -61,116 +63,116 @@ fn create_case(
   kind: String,
   description: String,
   targets: Vec<String>,
-) -> Result<CaseMeta, String> {
-  cases::create(&cur(&state).cases_path(), &name, &kind, &description, &targets)
+) -> Result<CaseMeta, AppError> {
+  cases::create(&cur(&state).cases_path(), &name, &kind, &description, &targets).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn load_case(state: State<AppState>, name: String) -> Result<CaseData, String> {
+fn load_case(state: State<AppState>, name: String) -> Result<CaseData, AppError> {
   let s = cur(&state);
-  cases::load(&s.storage_base(), &s.cases_path(), &name)
+  cases::load(&s.storage_base(), &s.cases_path(), &name).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn delete_case(state: State<AppState>, name: String) -> Result<(), String> {
-  cases::delete(&cur(&state).cases_path(), &name)
+fn delete_case(state: State<AppState>, name: String) -> Result<(), AppError> {
+  cases::delete(&cur(&state).cases_path(), &name).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn delete_all_cases(state: State<AppState>) -> Result<usize, String> {
-  cases::delete_all(&cur(&state).cases_path())
+fn delete_all_cases(state: State<AppState>) -> Result<usize, AppError> {
+  cases::delete_all(&cur(&state).cases_path()).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn add_note(state: State<AppState>, case: String, title: String, template: bool) -> Result<String, String> {
+fn add_note(state: State<AppState>, case: String, title: String, template: bool) -> Result<String, AppError> {
   let s = cur(&state);
   let p = cases::add_note(&s.cases_path(), &case, &title, template)?;
   Ok(settings::to_rel(&s.storage_base(), &p))
 }
 
 #[tauri::command]
-fn read_note(state: State<AppState>, path: String) -> Result<String, String> {
+fn read_note(state: State<AppState>, path: String) -> Result<String, AppError> {
   let p = cur(&state). resolve(&path)?;
-  std::fs::read_to_string(p).map_err(|e| e.to_string())
+  std::fs::read_to_string(p).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn write_note(state: State<AppState>, path: String, content: String) -> Result<(), String> {
+fn write_note(state: State<AppState>, path: String, content: String) -> Result<(), AppError> {
   let p = cur(&state).resolve(&path)?;
-  files::write_atomic(&p, content.as_bytes())
+  files::write_atomic(&p, content.as_bytes()).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<String, String> {
+fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<String, AppError> {
   let s = cur(&state);
   let dir = cases::case_dir(&s.cases_path(), &case)?;
   let (meta, b64) = data_url.split_once(',').ok_or("invalid data url")?;
   let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
   let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
-  files::save_image(&dir, &bytes, ext)
+  files::save_image(&dir, &bytes, ext).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn read_canvas(state: State<AppState>, case: String) -> Result<Value, String> {
+fn read_canvas(state: State<AppState>, case: String) -> Result<Value, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   Ok(cases::read_json(&dir, "canvas.json", serde_json::json!({"nodes": [], "edges": []})))
 }
 
 #[tauri::command]
-fn write_canvas(state: State<AppState>, case: String, canvas: Value) -> Result<(), String> {
+fn write_canvas(state: State<AppState>, case: String, canvas: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  cases::write_json(&dir, "canvas.json", &canvas)
+  cases::write_json(&dir, "canvas.json", &canvas).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn read_session(state: State<AppState>, case: String) -> Result<Value, String> {
+fn read_session(state: State<AppState>, case: String) -> Result<Value, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   Ok(cases::read_json(&dir, ".session.json", Value::Null))
 }
 
 #[tauri::command]
-fn write_session(state: State<AppState>, case: String, session: Value) -> Result<(), String> {
+fn write_session(state: State<AppState>, case: String, session: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  cases::write_json(&dir, ".session.json", &session)
+  cases::write_json(&dir, ".session.json", &session).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), String> {
+fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &meta.name)?;
-  cases::write_meta(&dir, &meta)
+  cases::write_meta(&dir, &meta).map_err(AppError::from)
 }
 
 const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json", "report.json"];
 
 const SECRET_DOCS: &[&str] = &["creds.json"];
 
-fn case_doc_name(name: &str) -> Result<&'static str, String> {
+fn case_doc_name(name: &str) -> Result<&'static str, AppError> {
   CASE_DOCS
     .iter()
     .find(|f| **f == name)
     .copied()
-    .ok_or_else(|| format!("unknown case document: {name}"))
+    .ok_or_else(|| AppError::NotFound(format!("unknown case document: {name}")))
 }
 
 #[tauri::command]
-fn read_case_doc(state: State<AppState>, case: String, name: String) -> Result<Value, String> {
+fn read_case_doc(state: State<AppState>, case: String, name: String) -> Result<Value, AppError> {
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   if SECRET_DOCS.contains(&file) {
-    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?)
+    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?).map_err(AppError::from)
   } else {
     Ok(cases::read_json(&dir, file, Value::Array(vec![])))
   }
 }
 
 #[tauri::command]
-fn write_case_doc(state: State<AppState>, case: String, name: String, value: Value) -> Result<(), String> {
+fn write_case_doc(state: State<AppState>, case: String, name: String, value: Value) -> Result<(), AppError> {
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   if SECRET_DOCS.contains(&file) {
-    cases::write_secret_json(&dir, file, &value, &crypto::key()?)
+    cases::write_secret_json(&dir, file, &value, &crypto::key()?).map_err(AppError::from)
   } else {
-    cases::write_json(&dir, file, &value)
+    cases::write_json(&dir, file, &value).map_err(AppError::from)
   }
 }
 
@@ -181,19 +183,19 @@ fn name_index(state: State<AppState>) -> Value {
 }
 
 #[tauri::command]
-fn sync_index(state: State<AppState>) -> Result<SyncStats, String> {
+fn sync_index(state: State<AppState>) -> Result<SyncStats, AppError> {
   let s = cur(&state);
   let mut idx = state.index.lock().unwrap();
-  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir)
+  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, String> {
-  state.index.lock().unwrap().search(&query, &filter, limit.unwrap_or(60))
+fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, AppError> {
+  state.index.lock().unwrap().search(&query, &filter, limit.unwrap_or(60)).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, String> {
+fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, AppError> {
   let blocks = state.index.lock().unwrap().code_blocks(&path)?;
   Ok(blocks
     .into_iter()
@@ -224,7 +226,7 @@ fn export_report(
   out_dir: String,
   formats: Vec<String>,
   name: String,
-) -> Result<Value, String> {
+) -> Result<Value, AppError> {
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case)?;
   let out = PathBuf::from(&out_dir);
@@ -251,7 +253,7 @@ fn export_report(
 }
 
 #[tauri::command]
-fn export_data(out_dir: String, name: String, content: String) -> Result<String, String> {
+fn export_data(out_dir: String, name: String, content: String) -> Result<String, AppError> {
   let out = PathBuf::from(&out_dir);
   std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
   let path = settings::safe_join(&out, &name)?;
@@ -270,24 +272,24 @@ fn environment(state: State<AppState>) -> Value {
 }
 
 #[tauri::command]
-fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, String> {
-  scan::parse_file(std::path::Path::new(&path))
+fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, AppError> {
+  scan::parse_file(std::path::Path::new(&path)).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn snapshot_case(state: State<AppState>, case: String) -> Result<archive::Snapshot, String> {
+fn snapshot_case(state: State<AppState>, case: String) -> Result<archive::Snapshot, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  archive::snapshot(&dir)
+  archive::snapshot(&dir).map_err(AppError::from)
 }
 
 #[tauri::command]
-fn list_snapshots(state: State<AppState>, case: String) -> Result<Vec<archive::Snapshot>, String> {
+fn list_snapshots(state: State<AppState>, case: String) -> Result<Vec<archive::Snapshot>, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   Ok(archive::list(&dir))
 }
 
 #[tauri::command]
-fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result<String, String> {
+fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result<String, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
   let dest = std::path::Path::new(&dest_dir).join(format!("{case}.zip"));
   archive::zip_dir(&dir, &dest)?;
@@ -295,7 +297,7 @@ fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result
 }
 
 #[tauri::command]
-fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, String> {
+fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, AppError> {
   let root = cur(&state).cases_path();
   if !root.is_dir() {
     return Err("no cases to export".into());
@@ -312,23 +314,26 @@ fn reference_sources() -> Vec<refs::SourceStatus> {
 }
 
 #[tauri::command]
-fn sync_reference(state: State<AppState>, id: String) -> Result<usize, String> {
+fn sync_reference(state: State<AppState>, id: String) -> Result<usize, AppError> {
   let count = refs::sync(&id)?;
   state.index.lock().unwrap().index_reference(&refs::reference_root(), &id)?;
   Ok(count)
 }
 
 #[tauri::command]
-fn remove_reference(state: State<AppState>, id: String) -> Result<(), String> {
+fn remove_reference(state: State<AppState>, id: String) -> Result<(), AppError> {
   refs::remove(&id)?;
-  state.index.lock().unwrap().clear_reference(&id)
+  state.index.lock()?.clear_reference(&id)?;
+  Ok(())
 }
 
 #[tauri::command]
-fn read_reference(path: String) -> Result<String, String> {
-  let rel = path.strip_prefix("@ref/").ok_or("not a reference path")?;
+fn read_reference(path: String) -> Result<String, AppError> {
+  let rel = path
+    .strip_prefix("@ref/")
+    .ok_or_else(|| AppError::Invalid("not a reference path".to_string()))?;
   let full = settings::safe_join(&refs::reference_root(), rel)?;
-  std::fs::read_to_string(full).map_err(|e| e.to_string())
+  std::fs::read_to_string(full).map_err(AppError::from)
 }
 
 fn start_watcher(app: tauri::AppHandle) {

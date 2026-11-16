@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { useCallback, useMemo, useState, type DragEvent } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -60,7 +61,7 @@ function Flow() {
       setNote(t("canvas.imported", { count: hosts.length, added, updated }))
       setTimeout(() => rf.fitView({ duration: 300 }), 50)
     } catch (e) {
-      setNote(String(e))
+      setNote(errorMessage(e))
     }
     setTimeout(() => setNote(""), 4000)
   }, [mergeScan, rf, t])

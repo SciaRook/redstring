@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../lib/api";
@@ -15,7 +16,7 @@ export default function ReferenceViewer({ path }: { path: string }) {
     api
       .readReference(path)
       .then((c) => active && setContent(c))
-      .catch((e) => active && setErr(String(e)))
+      .catch((e) => active && setErr(errorMessage(e)))
     return () => {
       active = false;
     }

@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
@@ -32,7 +33,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
       await openCase(name.trim())
       onClose()
     } catch (e) {
-      setError(String(e))
+      setError(errorMessage(e))
       setBusy(false)
     }
   }

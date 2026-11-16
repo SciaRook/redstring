@@ -1,3 +1,4 @@
+import { errorMessage } from "./lib/errors"
 import { useEffect, useState, useCallback } from "react"
 import type { KeyboardEvent as ReactKeyboardEvent } from "react"
 import { useApp } from "./store/app"
@@ -94,7 +95,7 @@ export default function App() {
       app.openTab({ id: path, kind: "note", title: newNote.trim(), path })
       setNewNote("")
     } catch (e) {
-      showToast(String(e))
+      showToast(errorMessage(e))
     }
   }
 
@@ -108,7 +109,7 @@ export default function App() {
       await app.deleteCase(name)
       showToast(`Deleted ${name}`)
     } catch (e) {
-      showToast(String(e))
+      showToast(errorMessage(e))
     }
   }
 

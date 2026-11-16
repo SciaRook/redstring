@@ -1,3 +1,4 @@
+import { errorMessage } from "../../lib/errors"
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -248,7 +249,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       onToast(t("report.written", { path }))
       void openPath(outDir)
     } catch (e) {
-      onToast(String(e))
+      onToast(errorMessage(e))
     }
     setBusy(false)
   }
@@ -262,7 +263,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       onToast(t("report.written", { path }))
       void openPath(outDir)
     } catch (e) {
-      onToast(String(e))
+      onToast(errorMessage(e))
     }
     setBusy(false)
   }
@@ -278,7 +279,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
       onToast(t("report.dataWritten", { path: outDir }))
       void openPath(outDir)
     } catch (e) {
-      onToast(String(e))
+      onToast(errorMessage(e))
     }
     setBusy(false)
   }
