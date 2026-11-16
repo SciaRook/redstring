@@ -92,9 +92,9 @@ fn delete_all_cases(state: State<AppState>) -> Result<usize, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn add_note(state: State<AppState>, case: String, title: String, template: bool) -> Result<String, AppError> {
+fn add_note(state: State<AppState>, case_name: String, title: String, template: bool) -> Result<String, AppError> {
   let s = cur(&state);
-  let p = cases::add_note(&s.cases_path(), &case, &title, template)?;
+  let p = cases::add_note(&s.cases_path(), &case_name, &title, template)?;
   Ok(settings::to_rel(&s.storage_base(), &p))
 }
 
@@ -114,9 +114,9 @@ fn write_note(state: State<AppState>, path: String, content: String) -> Result<(
 
 #[tauri::command]
 #[specta::specta]
-fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<String, AppError> {
+fn save_image(state: State<AppState>, case_name: String, data_url: String) -> Result<String, AppError> {
   let s = cur(&state);
-  let dir = cases::case_dir(&s.cases_path(), &case)?;
+  let dir = cases::case_dir(&s.cases_path(), &case_name)?;
   let (meta, b64) = data_url.split_once(',').ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
   let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
   let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| AppError::Other(e.to_string()))?;
@@ -125,29 +125,29 @@ fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<
 
 #[tauri::command]
 #[specta::specta]
-fn read_canvas(state: State<AppState>, case: String) -> Result<Value, AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn read_canvas(state: State<AppState>, case_name: String) -> Result<Value, AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   Ok(cases::read_json(&dir, "canvas.json", serde_json::json!({"nodes": [], "edges": []})))
 }
 
 #[tauri::command]
 #[specta::specta]
-fn write_canvas(state: State<AppState>, case: String, canvas: Value) -> Result<(), AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn write_canvas(state: State<AppState>, case_name: String, canvas: Value) -> Result<(), AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   cases::write_json(&dir, "canvas.json", &canvas).map_err(AppError::from)
 }
 
 #[tauri::command]
 #[specta::specta]
-fn read_session(state: State<AppState>, case: String) -> Result<Value, AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn read_session(state: State<AppState>, case_name: String) -> Result<Value, AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   Ok(cases::read_json(&dir, ".session.json", Value::Null))
 }
 
 #[tauri::command]
 #[specta::specta]
-fn write_session(state: State<AppState>, case: String, session: Value) -> Result<(), AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn write_session(state: State<AppState>, case_name: String, session: Value) -> Result<(), AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   cases::write_json(&dir, ".session.json", &session).map_err(AppError::from)
 }
 
@@ -172,9 +172,9 @@ fn case_doc_name(name: &str) -> Result<&'static str, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn read_case_doc(state: State<AppState>, case: String, name: String) -> Result<Value, AppError> {
+fn read_case_doc(state: State<AppState>, case_name: String, name: String) -> Result<Value, AppError> {
   let file = case_doc_name(&name)?;
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   if SECRET_DOCS.contains(&file) {
     cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?).map_err(AppError::from)
   } else {
@@ -184,9 +184,9 @@ fn read_case_doc(state: State<AppState>, case: String, name: String) -> Result<V
 
 #[tauri::command]
 #[specta::specta]
-fn write_case_doc(state: State<AppState>, case: String, name: String, value: Value) -> Result<(), AppError> {
+fn write_case_doc(state: State<AppState>, case_name: String, name: String, value: Value) -> Result<(), AppError> {
   let file = case_doc_name(&name)?;
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   if SECRET_DOCS.contains(&file) {
     cases::write_secret_json(&dir, file, &value, &crypto::key()?).map_err(AppError::from)
   } else {
@@ -247,14 +247,14 @@ fn load_finding_library(state: State<AppState>) -> findings::Library {
 #[specta::specta]
 fn export_report(
   state: State<AppState>,
-  case: String,
+  case_name: String,
   markdown: String,
   out_dir: String,
   formats: Vec<String>,
   name: String,
 ) -> Result<Value, AppError> {
   let s = cur(&state);
-  let case_dir = cases::case_dir(&s.cases_path(), &case)?;
+  let case_dir = cases::case_dir(&s.cases_path(), &case_name)?;
   let out = PathBuf::from(&out_dir);
   std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
@@ -307,23 +307,23 @@ fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn snapshot_case(state: State<AppState>, case: String) -> Result<archive::Snapshot, AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn snapshot_case(state: State<AppState>, case_name: String) -> Result<archive::Snapshot, AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   archive::snapshot(&dir).map_err(AppError::from)
 }
 
 #[tauri::command]
 #[specta::specta]
-fn list_snapshots(state: State<AppState>, case: String) -> Result<Vec<archive::Snapshot>, AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
+fn list_snapshots(state: State<AppState>, case_name: String) -> Result<Vec<archive::Snapshot>, AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   Ok(archive::list(&dir))
 }
 
 #[tauri::command]
 #[specta::specta]
-fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result<String, AppError> {
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case)?;
-  let dest = std::path::Path::new(&dest_dir).join(format!("{case}.zip"));
+fn export_case(state: State<AppState>, case_name: String, dest_dir: String) -> Result<String, AppError> {
+  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
+  let dest = std::path::Path::new(&dest_dir).join(format!("{case_name}.zip"));
   archive::zip_dir(&dir, &dest)?;
   Ok(dest.to_string_lossy().into_owned())
 }
@@ -416,10 +416,34 @@ fn start_watcher(app: tauri::AppHandle) {
   });
 }
 
+fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
+  tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
+    get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
+    read_note, write_note, save_image, read_canvas, write_canvas, read_session,
+    write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
+    sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
+    environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
+    reference_sources, sync_reference, remove_reference, read_reference
+  ])
+  .dangerously_cast_bigints_to_number()
+  .disable_serde_phases()
+}
+
+// Regenerates ../src/bindings.ts from the command surface. Run with
+// `cargo run --bin gen_bindings` (debug only; needs the app's runtime DLLs,
+// which live next to the debug exe but not the test harness).
+#[cfg(debug_assertions)]
+pub fn export_bindings() -> Result<(), AppError> {
+  specta_builder()
+    .export(specta_typescript::Typescript::default(), "../src/bindings.ts")
+    .map_err(|e| AppError::Other(e.to_string()))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let settings = settings::load();
   let index = Index::open(&index_db_path()).expect("open index db");
+  let builder = specta_builder();
   tauri::Builder::default()
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_dialog::init())
@@ -445,14 +469,7 @@ pub fn run() {
       }
       Ok(())
     })
-    .invoke_handler(tauri::generate_handler![
-      get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
-      read_note, write_note, save_image, read_canvas, write_canvas, read_session,
-      write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
-      sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
-      environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
-      reference_sources, sync_reference, remove_reference, read_reference
-    ])
+    .invoke_handler(builder.invoke_handler())
     .run(tauri::generate_context!())
     .expect("error while running tauri application");
 }
