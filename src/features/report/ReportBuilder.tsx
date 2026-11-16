@@ -2,7 +2,6 @@ import { errorMessage } from "../../lib/errors"
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog"
 import { openPath } from "@tauri-apps/plugin-opener";
 import { reportJson, findingsCsv, hostsCsv, credsCsv } from "./data";
 import { api } from "../../lib/api";
@@ -13,26 +12,13 @@ import { useActivity, activityMarkdown } from "../../store/activity";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
+import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
-import { ChevronUp, ChevronDown, X } from "lucide-react";
-
-interface Cover {
-  on: boolean
-  classification: string
-  subtitle: string
-  logo: string
-}
-
-const DEFAULT_COVER: Cover = { on: false, classification: "", subtitle: "", logo: "" }
-
-interface ReportState {
-  overrides: Record<string, string>
-  on: Record<string, boolean>
-  order: string[]
-  cover?: Cover
-  redact?: boolean
-}
+import { Cover, DEFAULT_COVER, ReportState } from "./reportState";
+import { CoverForm } from "./CoverForm";
+import { ReportToolbar, ExportFormat } from "./ReportToolbar";
+import { ChevronUp, ChevronDown } from "lucide-react";
 
 export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
   const { t } = useTranslation()
@@ -64,28 +50,8 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     let cancelled = false
     setOutDir(`${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`)
     const caseName = current.meta.name
-    const targets = current.notes.filter((n) => n.name !== "00-overview")
     ;(async () => {
-      const targetSections = await Promise.all(
-        targets.map(async (n) => {
-          const body = await api.readNote(n.path)
-          const stripped = body.replace(/^#\s+.*\n/, "")
-          return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
-        })
-      )
-      const lead = pack.lead(ctx)
-      const tail = pack.tail(ctx)
-      const auto: Section[] = [
-        { id: "auto-hosts", title: "Host Summary", on: true, body: "{{hosts}}" },
-        { id: "auto-findings", title: "Findings Summary", on: true, body: "{{findings}}" },
-        { id: "auto-findings-detail", title: "Findings Detail", on: false, body: "{{findings-detail}}" },
-      ]
-      const appendix: Section[] = [
-        { id: "auto-creds", title: "Appendix: Credentials", on: true, body: "{{creds}}" },
-        { id: "auto-activity", title: "Appendix: Activity Log", on: false, body: "{{activity}}" },
-        { id: "cleanup", title: "House Cleaning", on: true, body: "All uploaded tools and artifacts were removed from the targets after testing." },
-      ]
-      const built = [...lead, ...auto, ...tail, ...targetSections, ...appendix]
+      const built = await buildDefaultSections(current, ctx)
       const saved = await api.readCaseDoc<ReportState | unknown[]>(caseName, "report.json")
       if (cancelled) return
       const state = saved && !Array.isArray(saved) ? (saved as ReportState) : null
@@ -238,50 +204,48 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     )
   }, [coverHtml, secBody, settings, current, nameIndex])
 
-  const exportReport = async (format: "md" | "pdf" | "html" | "docx") => {
-    if (!current || !settings || !pack || !ctx) return
+  const runExport = async (action: () => Promise<void>) => {
     setBusy(true)
     try {
+      await action()
+    } catch (e) {
+      onToast(errorMessage(e))
+    }
+    setBusy(false)
+  }
+
+  const exportReport = (format: ExportFormat) => {
+    if (!current || !pack || !ctx) return
+    void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       const formats = format === "md" ? [] : [format]
       const res = await api.exportReport(current.meta.name, markdown, outDir, formats, base)
       const path = format === "md" ? res.markdown : res[format]
       onToast(t("report.written", { path }))
       void openPath(outDir)
-    } catch (e) {
-      onToast(errorMessage(e))
-    }
-    setBusy(false)
+    })
   }
 
-  const exportJson = async () => {
+  const exportJson = () => {
     if (!current || !pack || !ctx) return
-    setBusy(true)
-    try {
+    void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       const path = await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds, redact))
       onToast(t("report.written", { path }))
       void openPath(outDir)
-    } catch (e) {
-      onToast(errorMessage(e))
-    }
-    setBusy(false)
+    })
   }
 
-  const exportCsv = async () => {
+  const exportCsv = () => {
     if (!current || !pack || !ctx) return
-    setBusy(true)
-    try {
+    void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes))
       await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes))
       await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, redact))
       onToast(t("report.dataWritten", { path: outDir }))
       void openPath(outDir)
-    } catch (e) {
-      onToast(errorMessage(e))
-    }
-    setBusy(false)
+    })
   }
 
   if (!current) return <div className="panel">{t("report.openCase")}</div>
@@ -311,96 +275,19 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
           ))}
         </div>
         <div className="main" style={{ flex: 1 }}>
-          <details className="cover-bar">
-            <summary className="cover-summary">
-              <ChevronDown size={14} className="cover-chevron" />
-              <span className="cover-label">{t("report.cover")}</span>
-              <label className="cover-switch" onClick={(e) => e.stopPropagation()}>
-                <input type="checkbox" checked={cover.on} onChange={(e) => setCov({ on: e.target.checked })} />
-                {cover.on ? t("common.on") : t("common.off")}
-              </label>
-            </summary>
-            <div className="cover-form">
-              <div className="field">
-                <label>{t("report.classification")}</label>
-                <input value={cover.classification} onChange={(e) => setCov({ classification: e.target.value })} />
-              </div>
-              <div className="field">
-                <label>{t("report.subtitle")}</label>
-                <input value={cover.subtitle} onChange={(e) => setCov({ subtitle: e.target.value })} />
-              </div>
-              <div className="field">
-                <label>{t("report.logo")}</label>
-                <div className="cover-logo-row">
-                  <label className="cover-logo-btn">
-                    {cover.logo ? t("report.logoChange") : t("report.logoAdd")}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0]
-                        if (f) void pickLogo(f)
-                        e.target.value = ""
-                      }}
-                    />
-                  </label>
-                  {cover.logo && (
-                    <button className="icon-btn" title={t("common.clear")} onClick={() => setCov({ logo: "" })}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
-                {cover.logo && <span className="cover-logo-name mono">{cover.logo}</span>}
-              </div>
-            </div>
-          </details>
-          <div className="toolbar">
-            <input className="mono report-out" value={outDir} onChange={(e) => setOutDir(e.target.value)} />
-            <button
-              className="icon-btn"
-              onClick={async () => {
-                const d = await open({ directory: true, defaultPath: settings?.vaultRoot })
-                if (typeof d === "string") setOutDir(d)
-              }}
-            >
-              {t("report.pick")}
-            </button>
-            <label className="redact-toggle">
-              <input type="checkbox" checked={redact} onChange={(e) => setRd(e.target.checked)} />
-              {t("report.redact")}
-            </label>
-            <button disabled={busy} onClick={() => exportReport("md")}>
-              {t("report.exportMd")}
-            </button>
-            <button
-              disabled={busy || !env?.pandoc}
-              title={env?.pandoc ? "" : t("report.pandocMissing")}
-              onClick={() => exportReport("html")}
-            >
-              {t("report.exportHtml")}
-            </button>
-            <button
-              disabled={busy || !env?.pandoc}
-              title={env?.pandoc ? "" : t("report.pandocMissing")}
-              onClick={() => exportReport("docx")}
-            >
-              {t("report.exportDocx")}
-            </button>
-            <button disabled={busy} onClick={exportJson}>
-              {t("report.exportJson")}
-            </button>
-            <button disabled={busy} onClick={exportCsv}>
-              {t("report.exportCsv")}
-            </button>
-            <button
-              className="primary"
-              disabled={busy || !env?.pandoc}
-              title={env?.pandoc ? "" : t("report.pandocMissing")}
-              onClick={() => exportReport("pdf")}
-            >
-              {t("report.exportPdf")}
-            </button>
-          </div>
+          <CoverForm cover={cover} onChange={setCov} onPickLogo={pickLogo} />
+          <ReportToolbar
+            outDir={outDir}
+            setOutDir={setOutDir}
+            redact={redact}
+            setRedact={setRd}
+            busy={busy}
+            pandocReady={!!env?.pandoc}
+            pickDefaultPath={settings?.vaultRoot}
+            onExport={exportReport}
+            onExportJson={exportJson}
+            onExportCsv={exportCsv}
+          />
           <div className="editor-wrap report-split">
             <div className="cm-host">
               {activeSection && (
