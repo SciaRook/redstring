@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use serde::Serialize;
 use std::fs;
 use std::path::Path;
@@ -34,8 +35,8 @@ fn os_family(text: &str) -> String {
   }
 }
 
-pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, String> {
-  let doc = roxmltree::Document::parse(content).map_err(|e| e.to_string())?;
+pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
+  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Other(e.to_string()))?;
   let mut hosts = vec![];
   for host in doc.descendants().filter(|n| n.has_tag_name("host")) {
     let state_up = host
@@ -145,8 +146,8 @@ pub fn parse_gnmap(content: &str) -> Vec<ScanHost> {
   hosts
 }
 
-pub fn parse_file(path: &Path) -> Result<Vec<ScanHost>, String> {
-  let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
+pub fn parse_file(path: &Path) -> Result<Vec<ScanHost>, AppError> {
+  let content = fs::read_to_string(path).map_err(|e| AppError::Other(e.to_string()))?;
   let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
   if ext == "xml" || content.trim_start().starts_with("<?xml") || content.contains("<nmaprun") {
       return parse_xml(&content);

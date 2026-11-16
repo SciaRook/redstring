@@ -74,17 +74,3 @@ impl<T> From<std::sync::PoisonError<T>> for AppError {
     AppError::Lock
   }
 }
-
-// Migration bridges: modules that still return String errors propagate
-// through ? into an AppError. Removed once every module returns AppError.
-impl From<String> for AppError {
-  fn from(s: String) -> Self {
-    AppError::Other(s)
-  }
-}
-
-impl From<&str> for AppError {
-  fn from(s: &str) -> Self {
-    AppError::Other(s.to_string())
-  }
-}

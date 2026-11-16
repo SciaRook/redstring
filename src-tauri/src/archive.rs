@@ -22,9 +22,9 @@ fn skip(name: &str) -> bool {
 
 pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), AppError> {
   if let Some(parent) = dest.parent() {
-    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
   }
-  let file = File::create(dest).map_err(|e| e.to_string())?;
+  let file = File::create(dest).map_err(|e| AppError::Other(e.to_string()))?;
   let mut zip = zip::ZipWriter::new(file);
   let opts = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
   let mut buf = vec![];
@@ -34,21 +34,21 @@ pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), AppError> {
     .flatten()
   {
     let path = entry.path();
-    let rel = path.strip_prefix(src).map_err(|e| e.to_string())?;
+    let rel = path.strip_prefix(src).map_err(|e| AppError::Other(e.to_string()))?;
     if rel.as_os_str().is_empty() {
       continue;
     }
     let name = rel.to_string_lossy().replace('\\', "/");
     if entry.file_type().is_dir() {
-      zip.add_directory(format!("{name}/"), opts).map_err(|e| e.to_string())?;
+      zip.add_directory(format!("{name}/"), opts).map_err(|e| AppError::Other(e.to_string()))?;
     } else if entry.file_type().is_file() {
-      zip.start_file(name, opts).map_err(|e| e.to_string())?;
+      zip.start_file(name, opts).map_err(|e| AppError::Other(e.to_string()))?;
       buf.clear();
-      File::open(path).and_then(|mut f| f.read_to_end(&mut buf)).map_err(|e| e.to_string())?;
-      zip.write_all(&buf).map_err(|e| e.to_string())?;
+      File::open(path).and_then(|mut f| f.read_to_end(&mut buf)).map_err(|e| AppError::Other(e.to_string()))?;
+      zip.write_all(&buf).map_err(|e| AppError::Other(e.to_string()))?;
     }
   }
-  zip.finish().map_err(|e| e.to_string())?;
+  zip.finish().map_err(|e| AppError::Other(e.to_string()))?;
   Ok(())
 }
 
@@ -57,7 +57,7 @@ pub fn snapshot(case_dir: &Path) -> Result<Snapshot, AppError> {
   let name = format!("{stamp}.zip");
   let dest = case_dir.join(SNAP_DIR).join(&name);
   zip_dir(case_dir, &dest)?;
-  let meta = fs::metadata(&dest).map_err(|e| e.to_string())?;
+  let meta = fs::metadata(&dest).map_err(|e| AppError::Other(e.to_string()))?;
   Ok(Snapshot {
     name,
     path: dest.to_string_lossy().into_owned(),

@@ -106,9 +106,9 @@ fn write_note(state: State<AppState>, path: String, content: String) -> Result<(
 fn save_image(state: State<AppState>, case: String, data_url: String) -> Result<String, AppError> {
   let s = cur(&state);
   let dir = cases::case_dir(&s.cases_path(), &case)?;
-  let (meta, b64) = data_url.split_once(',').ok_or("invalid data url")?;
+  let (meta, b64) = data_url.split_once(',').ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
   let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
-  let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
+  let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| AppError::Other(e.to_string()))?;
   files::save_image(&dir, &bytes, ext).map_err(AppError::from)
 }
 
@@ -230,7 +230,7 @@ fn export_report(
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case)?;
   let out = PathBuf::from(&out_dir);
-  std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+  std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
   let mut result = serde_json::json!({ "markdown": md_path });
   for fmt in &formats {
@@ -255,9 +255,9 @@ fn export_report(
 #[tauri::command]
 fn export_data(out_dir: String, name: String, content: String) -> Result<String, AppError> {
   let out = PathBuf::from(&out_dir);
-  std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+  std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
   let path = settings::safe_join(&out, &name)?;
-  std::fs::write(&path, content).map_err(|e| e.to_string())?;
+  std::fs::write(&path, content).map_err(|e| AppError::Other(e.to_string()))?;
   Ok(path.to_string_lossy().into_owned())
 }
 
@@ -300,7 +300,7 @@ fn export_case(state: State<AppState>, case: String, dest_dir: String) -> Result
 fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, AppError> {
   let root = cur(&state).cases_path();
   if !root.is_dir() {
-    return Err("no cases to export".into());
+    return Err(AppError::Invalid("no cases to export".to_string()));
   }
   let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
   let dest = std::path::Path::new(&dest_dir).join(format!("RedString-export-{stamp}.zip"));

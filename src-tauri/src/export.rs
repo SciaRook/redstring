@@ -56,7 +56,7 @@ pub fn build_bundle(
   markdown: &str,
 ) -> Result<String, AppError> {
   let idx = build_name_index(vault);
-  fs::create_dir_all(out_dir.join("media")).map_err(|e| e.to_string())?;
+  fs::create_dir_all(out_dir.join("media")).map_err(|e| AppError::Other(e.to_string()))?;
   let (converted, media) = convert_links(markdown, &idx, vault, case_dir, "media/");
   for m in media {
     let src = Path::new(&m);
@@ -65,7 +65,7 @@ pub fn build_bundle(
     }
   }
   let md_path = out_dir.join("report.md");
-  fs::write(&md_path, converted).map_err(|e| e.to_string())?;
+  fs::write(&md_path, converted).map_err(|e| AppError::Other(e.to_string()))?;
   Ok(md_path.to_string_lossy().into_owned())
 }
 
@@ -111,7 +111,7 @@ pub fn pandoc_available(pandoc: &str) -> bool {
 
 pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Option<&Path>) -> Result<(), AppError> {
   let pandoc = resolve_pandoc(pandoc)
-    .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
+    .ok_or_else(|| AppError::NotFound("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc".to_string()))?;
   let mut cmd = Command::new(pandoc);
   cmd.arg(md_path)
     .arg("-o")
@@ -128,7 +128,7 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
       cmd.arg("--template").arg(t);
     }
   }
-  let out = cmd.output().map_err(|e| e.to_string())?;
+  let out = cmd.output().map_err(|e| AppError::Other(e.to_string()))?;
   if out.status.success() {
     Ok(())
   } else {
@@ -138,7 +138,7 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
 
 pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), AppError> {
   let pandoc = resolve_pandoc(pandoc)
-    .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
+    .ok_or_else(|| AppError::NotFound("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc".to_string()))?;
   let mut cmd = Command::new(pandoc);
   cmd.arg(md_path)
     .arg("-o")
@@ -148,7 +148,7 @@ pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), A
     .arg("--toc")
     .arg("--resource-path")
     .arg(md_path.parent().unwrap_or(Path::new(".")));
-  let out = cmd.output().map_err(|e| e.to_string())?;
+  let out = cmd.output().map_err(|e| AppError::Other(e.to_string()))?;
   if out.status.success() {
     Ok(())
   } else {
