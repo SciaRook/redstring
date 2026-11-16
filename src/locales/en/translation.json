@@ -272,7 +272,7 @@
     "addNode": "Add node"
   },
   "inspector": {
-    "empty": "Select a node or connection to edit it. Double-click the canvas background to add a host.",
+    "empty": "Select a node or connection to edit it.",
     "nextSteps": "Next steps",
     "label": "Label",
     "ip": "IP",
