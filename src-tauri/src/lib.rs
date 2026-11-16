@@ -94,26 +94,26 @@ fn create_case(
   description: String,
   targets: Vec<String>,
 ) -> Result<CaseMeta, AppError> {
-  cases::create(&cur(&state).cases_path(), &name, &kind, &description, &targets).map_err(AppError::from)
+  cases::create(&cur(&state).cases_path(), &name, &kind, &description, &targets)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn load_case(state: State<AppState>, name: String) -> Result<CaseData, AppError> {
   let s = cur(&state);
-  cases::load(&s.storage_base(), &s.cases_path(), &name).map_err(AppError::from)
+  cases::load(&s.storage_base(), &s.cases_path(), &name)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn delete_case(state: State<AppState>, name: String) -> Result<(), AppError> {
-  cases::delete(&cur(&state).cases_path(), &name).map_err(AppError::from)
+  cases::delete(&cur(&state).cases_path(), &name)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn delete_all_cases(state: State<AppState>) -> Result<usize, AppError> {
-  cases::delete_all(&cur(&state).cases_path()).map_err(AppError::from)
+  cases::delete_all(&cur(&state).cases_path())
 }
 
 #[tauri::command]
@@ -135,7 +135,7 @@ fn read_note(state: State<AppState>, path: String) -> Result<String, AppError> {
 #[specta::specta]
 fn write_note(state: State<AppState>, path: String, content: String) -> Result<(), AppError> {
   let p = cur(&state).resolve(&path)?;
-  files::write_atomic(&p, content.as_bytes()).map_err(AppError::from)
+  files::write_atomic(&p, content.as_bytes())
 }
 
 #[tauri::command]
@@ -146,7 +146,7 @@ fn save_image(state: State<AppState>, case_name: String, data_url: String) -> Re
   let (meta, b64) = data_url.split_once(',').ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
   let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
   let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| AppError::Other(e.to_string()))?;
-  files::save_image(&dir, &bytes, ext).map_err(AppError::from)
+  files::save_image(&dir, &bytes, ext)
 }
 
 #[tauri::command]
@@ -160,7 +160,7 @@ fn read_canvas(state: State<AppState>, case_name: String) -> Result<Value, AppEr
 #[specta::specta]
 fn write_canvas(state: State<AppState>, case_name: String, canvas: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  cases::write_json(&dir, "canvas.json", &canvas).map_err(AppError::from)
+  cases::write_json(&dir, "canvas.json", &canvas)
 }
 
 #[tauri::command]
@@ -174,14 +174,14 @@ fn read_session(state: State<AppState>, case_name: String) -> Result<Value, AppE
 #[specta::specta]
 fn write_session(state: State<AppState>, case_name: String, session: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  cases::write_json(&dir, ".session.json", &session).map_err(AppError::from)
+  cases::write_json(&dir, ".session.json", &session)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &meta.name)?;
-  cases::write_meta(&dir, &meta).map_err(AppError::from)
+  cases::write_meta(&dir, &meta)
 }
 
 const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json", "report.json"];
@@ -202,7 +202,7 @@ fn read_case_doc(state: State<AppState>, case_name: String, name: String) -> Res
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   if SECRET_DOCS.contains(&file) {
-    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?).map_err(AppError::from)
+    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?)
   } else {
     Ok(cases::read_json(&dir, file, Value::Array(vec![])))
   }
@@ -214,9 +214,9 @@ fn write_case_doc(state: State<AppState>, case_name: String, name: String, value
   let file = case_doc_name(&name)?;
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   if SECRET_DOCS.contains(&file) {
-    cases::write_secret_json(&dir, file, &value, &crypto::key()?).map_err(AppError::from)
+    cases::write_secret_json(&dir, file, &value, &crypto::key()?)
   } else {
-    cases::write_json(&dir, file, &value).map_err(AppError::from)
+    cases::write_json(&dir, file, &value)
   }
 }
 
@@ -231,13 +231,13 @@ fn name_index(state: State<AppState>) -> files::NameIndex {
 fn sync_index(state: State<AppState>) -> Result<SyncStats, AppError> {
   let s = cur(&state);
   let mut idx = state.index.lock()?;
-  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir).map_err(AppError::from)
+  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, AppError> {
-  state.index.lock()?.search(&query, &filter, limit.unwrap_or(60)).map_err(AppError::from)
+  state.index.lock()?.search(&query, &filter, limit.unwrap_or(60))
 }
 
 #[tauri::command]
@@ -333,14 +333,14 @@ fn environment(state: State<AppState>) -> EnvInfo {
 #[tauri::command]
 #[specta::specta]
 fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, AppError> {
-  scan::parse_file(std::path::Path::new(&path)).map_err(AppError::from)
+  scan::parse_file(std::path::Path::new(&path))
 }
 
 #[tauri::command]
 #[specta::specta]
 fn snapshot_case(state: State<AppState>, case_name: String) -> Result<archive::Snapshot, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  archive::snapshot(&dir).map_err(AppError::from)
+  archive::snapshot(&dir)
 }
 
 #[tauri::command]

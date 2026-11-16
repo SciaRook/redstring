@@ -61,7 +61,7 @@ pub fn validate_name(name: &str) -> Result<(), AppError> {
 
 pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, AppError> {
   validate_name(name)?;
-  safe_join(cases_root, name).map_err(AppError::from)
+  safe_join(cases_root, name)
 }
 
 pub fn list(cases_root: &Path) -> Vec<CaseMeta> {
