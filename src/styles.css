@@ -769,6 +769,55 @@ h4 {
   white-space: nowrap;
 }
 
+.overflow-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  overflow: auto;
+}
+
+.ovf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.ovf-row input {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.ovf-num {
+  flex: 0 0 6rem;
+  min-width: 6rem;
+}
+
+.ovf-result {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--fz-xs);
+}
+
+.ovf-out {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre;
+}
+
+.ovf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
 .spacer {
   flex: 1;
 }

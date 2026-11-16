@@ -107,6 +107,7 @@
     "commands": "Commands",
     "payloads": "Payloads",
     "cracking": "Cracking",
+    "overflow": "Overflow",
     "intel": "Intel",
     "report": "Report",
     "engagement": "Engagement",
@@ -325,5 +326,30 @@
     "mode": "Hash mode",
     "fromVault": "From vault",
     "pickHash": "Pick a captured hash..."
+  },
+  "overflow": {
+    "target": "Target & fuzz",
+    "host": "Host",
+    "port": "Port",
+    "prefix": "Command prefix",
+    "copyFuzzer": "Copy fuzzer",
+    "pattern": "Cyclic pattern",
+    "length": "Length",
+    "copyPattern": "Copy pattern",
+    "offsetIs": "offset {{n}}",
+    "notFound": "not in pattern",
+    "useOffset": "Use as offset",
+    "badchars": "Bad characters",
+    "exclude": "Exclude",
+    "byteCount": "{{n}} bytes",
+    "monaCompare": "Compare in the debugger (!mona compare -f bytearray.bin -a <esp>)",
+    "shellcode": "Shellcode",
+    "copyMsf": "Copy msfvenom",
+    "copyMona": "Copy mona jmp",
+    "exploit": "Exploit",
+    "offset": "Offset",
+    "copyExploit": "Copy exploit",
+    "copied": "Copied",
+    "saved": "Saved {{path}}"
   }
 }

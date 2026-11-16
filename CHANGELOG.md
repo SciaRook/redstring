@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Cracking menu turns password patterns like !{{PASS}}$1234 into a hashcat rule file, previews each rule against a sample word, and builds the hashcat command with the mode set from a captured hash.
 - More payloads: OpenSSL, awk, telnet, busybox reverse shells. Also added language-native binds and extra msfvenom formats, as well as new Webshell and File transfer groups.
 - A hex encoder is available in the payload generator.
+- An Overflow menu for stack buffer-overflow work, with cyclic pattern creation and offset finder, bad-character arrays, a fuzzer and exploit skeleton, and the msfvenom shellcode command, sharing offset and bad-char state across stages.
 
 ### Changed
 - Double-clicking the canvas no longer adds a host.
