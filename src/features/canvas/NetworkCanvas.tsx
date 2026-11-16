@@ -24,12 +24,10 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, HostData, RedEdge, HostType, defaultOs, TYPE_LABEL, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
+import { HostNode, HostData, RedEdge, HostType, NODE_TYPES, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
-
-const ADD_TYPES: HostType[] = ["attacker", "windows", "linux", "dc", "web", "db", "firewall", "router", "generic", "group", "note", "command"]
 
 const edgeTypes = { microchip: MicrochipEdge }
 
@@ -156,13 +154,13 @@ function Flow() {
   const create = useCallback(
     (type: HostType) => {
       const c = rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
-      const rfType = type === "note" ? "note" : type === "command" ? "command" : type === "group" ? "group" : "host"
+      const def = nodeTypeDef(type)
       addNode({
         id: newId(),
-        type: rfType,
+        type: def.view,
         position: { x: c.x + Math.random() * 60, y: c.y + Math.random() * 60 },
-        data: { label: TYPE_LABEL[type], type, os: defaultOs(type), status: "unscanned" },
-        ...(type === "group" ? { style: { width: 260, height: 180 } } : {}),
+        data: { label: def.label, type, os: def.os ?? "", status: "unscanned" },
+        ...(def.view === "group" ? { style: { width: 260, height: 180 } } : {}),
       })
     },
     [rf, addNode]
@@ -184,9 +182,9 @@ function Flow() {
       <div className="main" style={{ flex: 1 }}>
         <div className="toolbar">
           <Plus size={14} />
-          {ADD_TYPES.map((ty) => (
-            <button key={ty} className="tool-add" onClick={() => create(ty)}>
-              {TYPE_LABEL[ty]}
+          {NODE_TYPES.map((d) => (
+            <button key={d.type} className="tool-add" onClick={() => create(d.type)}>
+              {d.label}
             </button>
           ))}
           <span className="spacer" />

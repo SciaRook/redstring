@@ -15,22 +15,21 @@ import {
   StickyNote,
   SquareTerminal,
 } from "lucide-react"
-import { HostData, HostType, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir } from "./types"
+import { HostData, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
 import { useCanvas } from "../../store/canvas"
 
-const ICONS: Record<HostType, typeof Server> = {
-  attacker: Terminal,
-  windows: Monitor,
-  linux: Server,
-  dc: Crown,
-  web: Globe,
-  db: Database,
-  firewall: Shield,
-  router: Network,
-  generic: Box,
-  group: Box,
-  note: StickyNote,
-  command: SquareTerminal,
+const ICONS: Record<NodeIcon, typeof Server> = {
+  terminal: Terminal,
+  monitor: Monitor,
+  server: Server,
+  crown: Crown,
+  globe: Globe,
+  database: Database,
+  shield: Shield,
+  network: Network,
+  box: Box,
+  "sticky-note": StickyNote,
+  "square-terminal": SquareTerminal,
 }
 
 function SideDots({ data }: { data: HostData }) {
@@ -113,7 +112,7 @@ function SideDots({ data }: { data: HostData }) {
 
 function HostNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
-  const Icon = ICONS[d.type] ?? Box
+  const Icon = ICONS[nodeTypeDef(d.type).icon] ?? Box
   const ring = STATUS_COLOR[(d.status as Status) ?? "unscanned"]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>

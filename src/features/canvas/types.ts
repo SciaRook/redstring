@@ -119,25 +119,63 @@ export const STATUS_COLOR: Record<Status, string> = {
   root: "var(--status-root)",
 }
 
-export const TYPE_LABEL: Record<HostType, string> = {
-  attacker: "Attacker",
-  windows: "Windows",
-  linux: "Linux",
-  dc: "Domain Controller",
-  web: "Web App",
-  db: "Database",
-  firewall: "Firewall",
-  router: "Router",
-  generic: "Host",
-  group: "Subnet",
-  note: "Note",
-  command: "Command",
+export type NodeCategory = "endpoint" | "infrastructure" | "service" | "identity" | "structure"
+
+// Which React Flow node view renders a type
+export type NodeView = "host" | "group" | "note" | "command"
+
+// Icon keys resolved to lucide components
+export const NODE_ICONS = [
+  "terminal",
+  "monitor",
+  "server",
+  "crown",
+  "globe",
+  "database",
+  "shield",
+  "network",
+  "box",
+  "sticky-note",
+  "square-terminal",
+] as const
+export type NodeIcon = (typeof NODE_ICONS)[number]
+
+export interface NodeTypeDef {
+  type: HostType
+  label: string
+  icon: NodeIcon
+  category: NodeCategory
+  view: NodeView
+  os?: string
 }
 
+export const NODE_TYPES: NodeTypeDef[] = [
+  { type: "attacker", label: "Attacker", icon: "terminal", category: "endpoint", view: "host", os: "linux" },
+  { type: "windows", label: "Windows", icon: "monitor", category: "endpoint", view: "host", os: "windows" },
+  { type: "linux", label: "Linux", icon: "server", category: "endpoint", view: "host", os: "linux" },
+  { type: "dc", label: "Domain Controller", icon: "crown", category: "identity", view: "host", os: "windows" },
+  { type: "web", label: "Web App", icon: "globe", category: "service", view: "host" },
+  { type: "db", label: "Database", icon: "database", category: "service", view: "host" },
+  { type: "firewall", label: "Firewall", icon: "shield", category: "infrastructure", view: "host" },
+  { type: "router", label: "Router", icon: "network", category: "infrastructure", view: "host" },
+  { type: "generic", label: "Host", icon: "box", category: "infrastructure", view: "host" },
+  { type: "group", label: "Subnet", icon: "box", category: "structure", view: "group" },
+  { type: "note", label: "Note", icon: "sticky-note", category: "structure", view: "note" },
+  { type: "command", label: "Command", icon: "square-terminal", category: "structure", view: "command" },
+]
+
+const BY_TYPE = Object.fromEntries(NODE_TYPES.map((d) => [d.type, d])) as Record<HostType, NodeTypeDef>
+
+export function nodeTypeDef(type: HostType): NodeTypeDef {
+  return BY_TYPE[type] ?? BY_TYPE.generic
+}
+
+export const TYPE_LABEL = Object.fromEntries(
+  NODE_TYPES.map((d) => [d.type, d.label]),
+) as Record<HostType, string>
+
 export function defaultOs(type: HostType): string {
-  if (type === "windows" || type === "dc") return "windows"
-  if (type === "linux" || type === "attacker") return "linux"
-  return ""
+  return nodeTypeDef(type).os ?? ""
 }
 
 function nodeSize(n: HostNode): { w: number; h: number } {
