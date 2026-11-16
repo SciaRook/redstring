@@ -43,7 +43,7 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
       .children()
       .find(|n| n.has_tag_name("status"))
       .and_then(|n| n.attribute("state"))
-      .map_or(true, |s| s == "up");
+      .is_none_or(|s| s == "up");
     if !state_up {
       continue;
     }
@@ -105,6 +105,8 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
   Ok(hosts)
 }
 
+// The pattern is a compile-time constant and cannot fail to parse.
+#[allow(clippy::expect_used)]
 fn gnmap_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
   R.get_or_init(|| Regex::new(r"Host:\s+(\S+)\s+\(([^)]*)\)\s+Ports:\s+(.+)").expect("valid static regex"))

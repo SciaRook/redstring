@@ -411,11 +411,10 @@ fn start_watcher(app: tauri::AppHandle) {
     cur(&st)
   };
   let (tx, rx) = std::sync::mpsc::channel();
-  let mut watcher = match notify::recommended_watcher(move |res| {
+  let Ok(mut watcher) = notify::recommended_watcher(move |res| {
     let _ = tx.send(res);
-  }) {
-    Ok(w) => w,
-    Err(_) => return,
+  }) else {
+    return;
   };
   let root = s.vault();
   if watcher.watch(&root, RecursiveMode::Recursive).is_err() {
@@ -438,8 +437,7 @@ fn start_watcher(app: tauri::AppHandle) {
               }
           }
         }
-        Ok(Err(_)) => {}
-        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+        Ok(Err(_)) | Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
         Err(_) => break,
       }
     }
@@ -466,6 +464,8 @@ pub fn export_bindings() -> Result<(), AppError> {
     .map_err(|e| AppError::Other(e.to_string()))
 }
 
+// Startup failures are unrecoverable and should abort the app.
+#[allow(clippy::expect_used)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let settings = settings::load();

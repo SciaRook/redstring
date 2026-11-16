@@ -6,11 +6,14 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::OnceLock;
 
+// The pattern is a compile-time constant and cannot fail to parse.
+#[allow(clippy::expect_used)]
 fn embed_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
   R.get_or_init(|| Regex::new(r"!\[\[([^\]]+)\]\]").expect("valid static regex"))
 }
 
+#[allow(clippy::expect_used)]
 fn link_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
   R.get_or_init(|| Regex::new(r"\[\[([^\]]+)\]\]").expect("valid static regex"))

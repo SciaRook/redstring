@@ -52,6 +52,17 @@ pedantic = { level = "warn", priority = -1 }
 unwrap_used = "deny"
 expect_used = "warn"
 todo = "deny"
+# Tauri commands must take owned arguments deserialized from IPC.
+needless_pass_by_value = "allow"
+# This crate is an application binary, not a documented public library.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Domain field names like rules_of_engagement legitimately echo the type.
+struct_field_names = "allow"
+# Internal file names we create are always lowercase.
+case_sensitive_file_extension_comparisons = "allow"
+# Asserting is_empty reads clearly in tests.
+assert_is_empty = "allow"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

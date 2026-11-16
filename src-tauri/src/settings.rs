@@ -140,10 +140,7 @@ mod tests {
 
   #[test]
   fn data_root_defaults_to_vault_then_overrides() {
-    let mut s = Settings::default();
-    s.vault_root = "V".into();
-    s.cases_dir = "Cases".into();
-    s.data_dir = String::new();
+    let mut s = Settings { vault_root: "V".into(), cases_dir: "Cases".into(), data_dir: String::new(), ..Default::default() };
     assert_eq!(s.cases_path(), PathBuf::from("V").join("Cases"));
     assert_eq!(s.storage_base(), PathBuf::from("V"));
 

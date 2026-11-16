@@ -117,7 +117,7 @@ fn mtime(p: &Path) -> i64 {
     .and_then(|m| m.modified())
     .ok()
     .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-    .map_or(0, |d| d.as_millis() as i64)
+    .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0))
 }
 
 impl Index {
@@ -157,7 +157,7 @@ impl Index {
     for s in chunk(&content) {
       tx.execute(
         "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-        params![rel, title, s.heading, s.body, s.code, kind, s.line as i64],
+        params![rel, title, s.heading, s.body, s.code, kind, i64::try_from(s.line).unwrap_or(0)],
       )
       .map_err(AppError::from)?;
     }
@@ -208,7 +208,7 @@ impl Index {
       for s in chunk(&content) {
         tx.execute(
           "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, 'reference', ?6)",
-          params![path, title, s.heading, s.body, s.code, s.line as i64],
+          params![path, title, s.heading, s.body, s.code, i64::try_from(s.line).unwrap_or(0)],
         )
         .map_err(AppError::from)?;
       }
@@ -282,7 +282,7 @@ impl Index {
     );
     let mut stmt = self.conn.prepare(&sql).map_err(AppError::from)?;
     let rows = stmt
-      .query_map(params![expr, limit as i64], |r| {
+      .query_map(params![expr, i64::try_from(limit).unwrap_or(i64::MAX)], |r| {
         let body: String = r.get(5)?;
         let code: String = r.get(6)?;
         let in_code = filter == "code" || (!body.contains('\u{2}') && code.contains('\u{2}'));

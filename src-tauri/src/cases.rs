@@ -215,9 +215,8 @@ pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), AppError>
 }
 
 pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> Result<Value, AppError> {
-  let bytes = match fs::read(dir.join(file)) {
-    Ok(b) => b,
-    Err(_) => return Ok(fallback),
+  let Ok(bytes) = fs::read(dir.join(file)) else {
+    return Ok(fallback);
   };
   let plain = if crate::crypto::is_encrypted(&bytes) {
     crate::crypto::decrypt(key, &bytes)?

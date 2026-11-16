@@ -58,9 +58,10 @@ pub fn decrypt(key: &[u8], data: &[u8]) -> Result<Vec<u8>, AppError> {
 }
 
 fn to_hex(b: &[u8]) -> String {
+  use std::fmt::Write as _;
   let mut s = String::with_capacity(b.len() * 2);
   for x in b {
-    s.push_str(&format!("{x:02x}"));
+    let _ = write!(s, "{x:02x}");
   }
   s
 }
