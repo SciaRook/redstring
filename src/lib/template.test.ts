@@ -12,6 +12,15 @@ const base: Context = {
   settings: { lhost: "192.168.45.200", lport: "4444" },
 }
 
+const withCreds: Context = {
+  ...base,
+  creds: {
+    administrator: { user: "Administrator", secret: "P@ss", pass: "P@ss", type: "password", domain: "CORP" },
+    "corp\\administrator": { user: "Administrator", secret: "P@ss", pass: "P@ss", type: "password", domain: "CORP" },
+    "svc.sql": { user: "svcSql", secret: "aad3b:deadbeef", hash: "aad3b:deadbeef", type: "hash" },
+  },
+}
+
 describe("template render", () => {
   it("expands bare role as ip and bare input", () => {
     const r = render("nmap -p{{port}} {{target}}", base)
@@ -66,5 +75,36 @@ describe("evalWhen", () => {
   it("and / or", () => {
     expect(evalWhen("target.os == windows && pivot.os == linux", base)).toBe(true)
     expect(evalWhen("target.os == linux || pivot.os == linux", base)).toBe(true)
+  })
+})
+
+describe("cred tokens", () => {
+  it("defaults a bare cred handle to its secret", () => {
+    expect(render("{{cred.administrator}}", withCreds).text).toBe("P@ss")
+  })
+
+  it("resolves named cred fields", () => {
+    expect(render("{{cred.administrator.user}}", withCreds).text).toBe("Administrator")
+    expect(render("{{cred.administrator.pass}}", withCreds).text).toBe("P@ss")
+  })
+
+  it("resolves a domain-qualified handle case-insensitively", () => {
+    expect(render("{{cred.CORP\\administrator.pass}}", withCreds).text).toBe("P@ss")
+  })
+
+  it("splits a dotted username on a known field only", () => {
+    expect(render("{{cred.svc.sql.hash}}", withCreds).text).toBe("aad3b:deadbeef")
+    expect(render("{{cred.svc.sql}}", withCreds).text).toBe("aad3b:deadbeef")
+  })
+
+  it("reports an unknown credential as missing", () => {
+    const r = render("{{cred.nobody.secret}}", withCreds)
+    expect(r.text).toBe("<cred.nobody.secret>")
+    expect(r.missing).toContain("cred.nobody.secret")
+  })
+
+  it("reads cred fields inside a when condition", () => {
+    expect(evalWhen("cred.administrator.type == password", withCreds)).toBe(true)
+    expect(evalWhen("cred.administrator.type == hash", withCreds)).toBe(false)
   })
 })

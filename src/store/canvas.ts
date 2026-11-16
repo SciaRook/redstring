@@ -1,7 +1,8 @@
 import { create } from "zustand"
 import { api, ScanHost } from "../lib/api"
 import { HostData, HostNode, RedEdge, HostType, Port } from "../features/canvas/types"
-import type { Context, NodeVars, Role } from "../lib/template"
+import type { Credential } from "../features/intel/types"
+import type { Context, NodeVars, Role, CredVars } from "../lib/template"
 
 interface Snapshot {
   nodes: HostNode[]
@@ -212,11 +213,34 @@ export function buildRoleMap(nodes: HostNode[]): Partial<Record<Role, NodeVars>>
   return roles
 }
 
+export function buildCredMap(creds: Credential[]): Record<string, CredVars> {
+  const map: Record<string, CredVars> = {}
+  for (const c of creds) {
+    if (!c.username) continue
+    const vars: CredVars = {
+      user: c.username,
+      secret: c.secret,
+      domain: c.domain || undefined,
+      type: c.type,
+      pass: c.type === "password" ? c.secret : undefined,
+      hash: c.type === "hash" ? c.secret : undefined,
+    }
+    const key = c.username.toLowerCase()
+    if (!(key in map)) map[key] = vars
+    if (c.domain) {
+      const dk = `${c.domain.toLowerCase()}\\${key}`
+      if (!(dk in map)) map[dk] = vars
+    }
+  }
+  return map
+}
+
 export function contextFrom(
   nodes: HostNode[],
   inputs: Record<string, string>,
   vars: Record<string, string>,
-  settings: { lhost? :string; lport?: string }
+  settings: { lhost? :string; lport?: string },
+  creds: Credential[] = []
 ): Context {
-  return { inputs, roles: buildRoleMap(nodes), vars, settings }
+  return { inputs, roles: buildRoleMap(nodes), vars, settings, creds: buildCredMap(creds) }
 }

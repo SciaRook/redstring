@@ -1,6 +1,16 @@
 export const ROLES = ["attacker", "pivot", "pivot2", "target", "dc"] as const
 export type Role = (typeof ROLES)[number]
 
+export interface CredVars {
+  user?: string
+  secret?: string
+  pass?: string
+  hash?: string
+  domain?: string
+  type?: string
+  [k: string]: string | undefined
+}
+
 export interface NodeVars {
   ip?: string
   hostname?: string
@@ -18,6 +28,7 @@ export interface Context {
   roles: Partial<Record<Role, NodeVars>>
   vars: Record<string, string>
   settings: { lhost?: string; lport?: string; [k: string]: string | undefined }
+  creds?: Record<string, CredVars>
 }
 
 export interface Rendered {
@@ -38,7 +49,21 @@ function specialDefault(raw: string, ctx: Context): string | undefined {
   return raw
 }
 
+const CRED_FIELDS = ["user", "secret", "pass", "hash", "domain", "type"]
+
 function lookup(name: string, ctx: Context): string | undefined {
+  if (name.includes("cred.")) {
+    const rest = name.slice(5)
+    const dot = rest.lastIndexOf(".")
+    let handle = rest
+    let field = "secret"
+    if (dot >= 0 && CRED_FIELDS.includes(rest.slice(dot + 1).toLowerCase())) {
+      handle = rest.slice(0, dot)
+      field = rest.slice(dot + 1).toLowerCase()
+    }
+    const v = ctx.creds?.[handle.toLowerCase()]?.[field]
+    return v !== undefined && v !== "" ? v : undefined
+  }
   if (name.includes(".")) {
     const [role, field] = name.split(".")
     if (isRole(role)) {

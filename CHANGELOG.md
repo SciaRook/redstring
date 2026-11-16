@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The canvas remembers each case's pan and zoom and restores it when the case is reopened.
 - A searchable node library with more new node types: Switches, VPN gateways, jump hosts, cloud resources, wireless APs, file shares, mail servers, AD Certificate Services and domain users.
 - Add a node by clicking it in the node library or dragging it onto the canvas.
+- Commands can reference captured credentials from the vault with cred tokens, for example {{cred.administrator.hash}}. The command panel lists the available credential tokens.
 
 ### Changed
 - Double-clicking the canvas no longer adds a host.

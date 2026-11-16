@@ -179,7 +179,9 @@
     "inserted": "Inserted into note",
     "drawTunnel": "Draw tunnel",
     "tunnelDrawn": "Tunnel drawn: {{from}} → {{to}}",
-    "tunnelFallback": "Assign roles on canvas nodes to link the tunnel. Added a command note instead."
+    "tunnelFallback": "Assign roles on canvas nodes to link the tunnel. Added a command note instead.",
+    "credTokens": "Credential tokens",
+    "credTokenHint": "Copy the token. Fields: secret (default), user, pass, hash, domain, type. Also cred.DOMAIN\\user."
   },
   "payloads": {
     "all": "All",

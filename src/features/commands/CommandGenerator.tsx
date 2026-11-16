@@ -6,6 +6,9 @@ import { Rule } from "../../lib/api";
 import { render, evalWhen, Context } from "../../lib/template";
 import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
+import { useIntel } from "../../store/intel";
+
+const { creds } = useIntel()
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {
@@ -49,6 +52,18 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
     void navigator.clipboard.writeText(text)
     onToast(t("commands.copied"))
   }
+
+  const credHandles = useMemo(() => {
+    const seen = new Set<string>()
+    const out: string[] = []
+    for (const c of creds) {
+      const k = c.username?.trim()
+      if (!k || seen.has(k.toLowerCase())) continue
+      seen.add(k.toLowerCase())
+      out.push(k)
+    }
+    return out
+  }, [creds])
 
   const openSource = (source: string) => {
     if (!source) return
@@ -119,6 +134,21 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
             <span className="tag">{n}</span>
           </div>
         ))}
+        {credHandles.length > 0 && (
+          <div className="cred-tokens">
+            <div className="cred-tokens-head">{t("commands.credTokens")}</div>
+            {credHandles.map((h) => (
+              <button
+                key={h}
+                className="cred-token"
+                title={t("commands.credTokenHint")}
+                onClick={() => copy(`{{cred.${h}.secret}}`)}
+              >
+                {`cred.${h}`}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="panel" style={{ flex: 1 }}>
         {!current && <div className="hint">{t("commands.noCaseHint")}</div>}
@@ -129,7 +159,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
         ))}
         {filtered.map((rule) => {
           const ins = { ...rule.inputs, ...(overrides[rule.id] ?? {}) }
-          const ctx = contextFrom(nodes, ins, vars, settingsVars)
+          const ctx = contextFrom(nodes, ins, vars, settingsVars, creds)
           const whenOk = evalWhen(rule.when, ctx)
           const missingRoles = rolesPresent(rule, ctx)
           const disabled = !whenOk
