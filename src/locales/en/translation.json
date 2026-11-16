@@ -73,6 +73,13 @@
       "byKind": "Per connection kind"
     }
   },
+  "boot": {
+    "workspace": "Loading workspace...",
+    "cases": "Loading cases...",
+    "openingCase": "Opening {{name}}...",
+    "error": "Startup failed",
+    "retry": "Retry"
+  },
   "shell": {
     "noTab": "No tab open",
     "notBuilt": "This view isn't built yet",

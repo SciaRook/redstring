@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react"
 import { useApp } from "./store/app"
 import { useCanvas } from "./store/canvas"
 import type { TabKind } from "./store/app"
+import BootScreen from "./features/shell/BootScreen"
 import SettingsPanel from "./features/settings/SettingsPanel"
 import CommandPalette from "./features/search/CommandPalette"
 import Explorer from "./features/shell/Explorer"
@@ -225,6 +226,7 @@ export default function App() {
       <StatusBar />
       {showNew && <NewCaseDialog onClose={() => setShowNew(false)} />}
       <CommandPalette />
+      <BootScreen />
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Commands can reference captured credentials from the vault with cred tokens, for example {{cred.administrator.hash}}. The command panel lists the available credential tokens.
 - Copying or inserting a command, or copying or inserting a payload, is recorded in the activity log automatically.
 - Credentials carry more depth: a hash format, a link to the hash a password was cracked from, and capture metadata (how and when). Hash credentials expose their NT and LM halves as cred tokens ({{cred.user.ntlm}}) for pass-the-hash.
+- A startup loading screen that shows what the app is loading, and shows a retry if startup fails.
 
 ### Changed
 - Double-clicking the canvas no longer adds a host.

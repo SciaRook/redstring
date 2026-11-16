@@ -2,7 +2,13 @@ import { create } from "zustand"
 import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry, NameIndex } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
 import { isValidKind, type TabKind } from "../lib/viewKinds"
+import { errorMessage } from "../lib/errors"
 export type { TabKind }
+
+export type BootState =
+  | { phase: "loading"; step: "workspace" | "cases" | "openingCase"; caseName?: string }
+  | { phase: "ready" }
+  | { phase: "error"; message: string }
 
 export interface Tab {
   id: string
@@ -19,6 +25,7 @@ export interface Session {
 }
 
 interface AppStore {
+  boot: BootState
   settings: Settings | null
   cases: CaseMeta[]
   current: CaseData | null
@@ -53,6 +60,7 @@ interface AppStore {
 let sessionTimer: number | undefined
 
 export const useApp = create<AppStore>((set, get) => ({
+  boot: { phase: "loading", step: "workspace" },
   settings: null,
   cases: [],
   current: null,
@@ -67,17 +75,26 @@ export const useApp = create<AppStore>((set, get) => ({
   dirty: new Set(),
 
   init: async() => {
-    const [settings, env, nameIndex, rules, serviceMap] = await Promise.all([
-      api.getSettings(),
-      api.environment(),
-      api.nameIndex(),
-      api.loadRules(),
-      api.serviceMap(),
-    ])
-    set({ settings, env, nameIndex, rules, serviceMap })
-    await get().refreshCases()
-    if (settings.lastCase && get().cases.some((c) => c.name === settings.lastCase)) {
-      await get().openCase(settings.lastCase)
+    const setBoot = (boot: BootState) => set({ boot })
+    setBoot({ phase: "loading", step: "workspace" })
+    try {
+      const [settings, env, nameIndex, rules, serviceMap] = await Promise.all([
+        api.getSettings(),
+        api.environment(),
+        api.nameIndex(),
+        api.loadRules(),
+        api.serviceMap(),
+      ])
+      set({ settings, env, nameIndex, rules, serviceMap })
+      setBoot({  phase: "loading", step: "cases" })
+      await get().refreshCases()
+      if (settings.lastCase && get().cases.some((c) => c.name === settings.lastCase)) {
+        setBoot({ phase: "loading", step: "openingCase", caseName: settings.lastCase })
+        await get().openCase(settings.lastCase)
+      }
+      setBoot({ phase: "ready" })
+    } catch(e) {
+      setBoot({ phase: "error", message: errorMessage(e) })
     }
   },
 

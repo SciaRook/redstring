@@ -557,6 +557,49 @@ h4 {
   font-size: var(--fz-2xl);
 }
 
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.boot-word {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.boot-status {
+  color: var(--text-2);
+  font-size: var(--fz-xs);
+}
+
+.boot-error {
+  max-width: 32rem;
+  text-align: center;
+  color: var(--accent);
+  font-size: var(--fz-xs);
+}
+
+.boot-retry {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: var(--sp-1) var(--sp-3);
+  cursor: pointer;
+}
+
+.boot-retry:hover {
+  border-color: var(--accent);
+}
+
 .editor-wrap {
   display: grid;
   grid-template-columns: 1fr 1fr;
