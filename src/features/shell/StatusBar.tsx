@@ -21,18 +21,20 @@ export default function StatusBar() {
   const [indexMsg, setIndexMsg] = useState("")
 
   useEffect(() => {
-    let un: (() => void) | undefined
+    let uns: Array<() => void> = []
     let timer: number | undefined
+    void listen("index-start", () => {
+      if (timer) window.clearTimeout(timer)
+      setIndexMsg(t("status.indexing"))
+    }).then((f) => uns.push(f))
     void listen<SyncStats>("index-updated", (e) => {
       setIndexMsg(t("status.indexed", { n: e.payload.indexed }))
       if (timer) window.clearTimeout(timer)
       timer = window.setTimeout(() => setIndexMsg(""), 4000)
-    }).then((f) => {
-      un = f
-    })
+    }).then((f) => uns.push(f))
     return () => {
       if (timer) window.clearTimeout(timer)
-      un?.()
+      uns.forEach((u) => u())
     }
   }, [t])
 

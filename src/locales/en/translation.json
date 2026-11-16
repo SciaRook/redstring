@@ -117,6 +117,7 @@
     "hosts": "Hosts",
     "findings": "Findings",
     "creds": "Credentials",
+    "indexing": "Indexing...",
     "indexed": "Indexed {{n}} files",
     "unsaved": "{{n}} unsaved"
   },

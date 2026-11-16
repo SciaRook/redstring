@@ -444,6 +444,36 @@ fn start_watcher(app: tauri::AppHandle) {
   });
 }
 
+fn startup_index(app: tauri::AppHandle) {
+  let st: State<AppState> = app.state();
+  let s = cur(&st);
+  let vault_ok = s.vault().is_dir();
+  let _ = app.emit("index-start", ());
+  let mut stats = SyncStats::default();
+  if vault_ok {
+    if let Ok(done) = st
+      .index
+      .lock()
+      .unwrap_or_else(std::sync::PoisonError::into_inner)
+      .sync(&s.vault(), &s.index_roots, &s.cases_dir)
+    {
+      stats = done;
+    }
+  }
+  let ref_root = refs::reference_root();
+  for src in refs::status().into_iter().filter(|x| x.synced) {
+    let _ = st
+      .index
+      .lock()
+      .unwrap_or_else(std::sync::PoisonError::into_inner)
+      .index_reference(&ref_root, &src.id);
+  }
+  let _ = app.emit("index-updated", &stats);
+  if vault_ok {
+    start_watcher(app);
+  }
+}
+
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
   tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
     get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
@@ -457,7 +487,6 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
 }
 
 // A binary rather than a test so it runs where the app's runtime DLLs resolve.
-#[cfg(debug_assertions)]
 pub fn export_bindings() -> Result<(), AppError> {
   specta_builder()
     .export(specta_typescript::Typescript::default(), "../src/bindings.ts")
@@ -483,17 +512,7 @@ pub fn run() {
       if !base.as_os_str().is_empty() {
         let _ = app.asset_protocol_scope().allow_directory(&base, true);
       }
-      let vault_ok = s.vault().is_dir();
-      if vault_ok {
-        let _ = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.vault(), &s.index_roots, &s.cases_dir);
-      }
-      let ref_root = refs::reference_root();
-      for src in refs::status().into_iter().filter(|s| s.synced) {
-        let _ = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).index_reference(&ref_root, &src.id);
-      }
-      if vault_ok {
-        start_watcher(handle);
-      }
+      std::thread::spawn(move || startup_index(handle));
       Ok(())
     })
     .invoke_handler(builder.invoke_handler())
