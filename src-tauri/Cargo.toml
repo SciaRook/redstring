@@ -6,6 +6,7 @@ authors = ["TheOriginalBob0705"]
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/TheOriginalBob0705/redstring"
+default-run = "redstring"
 
 # See more keys and their definitionss at https://docs.rust-lang.org/cargo/reference/manifest.html
 
