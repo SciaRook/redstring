@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::settings::config_dir;
 use serde::Serialize;
 use std::fs;
@@ -90,7 +91,7 @@ pub fn git_available() -> bool {
   Command::new("git").arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
 }
 
-fn run_git(dir: Option<&str>, args: &[&str]) -> Result<(), String> {
+fn run_git(dir: Option<&str>, args: &[&str]) -> Result<(), AppError> {
   let mut cmd = Command::new("git");
   cmd.arg("-c").arg("core.longpaths=true");
   if let Some(d) = dir {
@@ -100,13 +101,13 @@ fn run_git(dir: Option<&str>, args: &[&str]) -> Result<(), String> {
   if out.status.success() {
     Ok(())
   } else {
-    Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).trim().to_string()))
   }
 }
 
 const SPARSE: &[&str] = &["**/*.md", "**/*.markdown", "*.md"];
 
-pub fn sync(id: &str) -> Result<usize, String> {
+pub fn sync(id: &str) -> Result<usize, AppError> {
   let src = find(id).ok_or_else(|| format!("unknown source: {id}"))?;
   if !git_available() {
     return Err("git is required to sync reference sources".into());
@@ -132,7 +133,7 @@ pub fn sync(id: &str) -> Result<usize, String> {
   Ok(count_md(&dir))
 }
 
-pub fn remove(id: &str) -> Result<(), String> {
+pub fn remove(id: &str) -> Result<(), AppError> {
   find(id).ok_or_else(|| format!("unknown source: {id}"))?;
   let dir = reference_root().join(id);
   if dir.is_dir() {

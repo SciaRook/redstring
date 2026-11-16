@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::settings::to_rel;
 use std::collections::HashMap;
 use std::fs;
@@ -63,7 +64,7 @@ pub fn unique_image_name(dir: &Path, ext: &str) -> PathBuf {
   p
 }
 
-pub fn save_image(case_dir: &Path, bytes: &[u8], ext: &str) -> Result<String, String> {
+pub fn save_image(case_dir: &Path, bytes: &[u8], ext: &str) -> Result<String, AppError> {
   let ext = match ext.to_lowercase().as_str() {
     "jpeg" | "jpg" => "jpg",
     "gif" => "gif",
@@ -71,19 +72,19 @@ pub fn save_image(case_dir: &Path, bytes: &[u8], ext: &str) -> Result<String, St
     _ => "png",
   };
   let dir = case_dir.join("images");
-  fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+  fs::create_dir_all(&dir).map_err(AppError::from)?;
   let path = unique_image_name(&dir, ext);
-  fs::write(&path, bytes).map_err(|e| e.to_string())?;
+  fs::write(&path, bytes).map_err(AppError::from)?;
   Ok(path.file_name().unwrap_or_default().to_string_lossy().into_owned())
 }
 
-pub fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
+pub fn write_atomic(path: &Path, content: &[u8]) -> Result<(), AppError> {
   if let Some(parent) = path.parent() {
-    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    fs::create_dir_all(parent).map_err(AppError::from)?;
   }
   let tmp = path.with_extension("rs-tmp");
-  fs::write(&tmp, content).map_err(|e| e.to_string())?;
-  fs::rename(&tmp, path).map_err(|e| e.to_string())
+  fs::write(&tmp, content).map_err(AppError::from)?;
+  fs::rename(&tmp, path).map_err(AppError::from)
 }
 
 #[cfg(test)]

@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use serde::Serialize;
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -19,7 +20,7 @@ fn skip(name: &str) -> bool {
   name == SNAP_DIR || name.ends_with(".rs-tmp") || name.ends_with(".tmp")
 }
 
-pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), String> {
+pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), AppError> {
   if let Some(parent) = dest.parent() {
     fs::create_dir_all(parent).map_err(|e| e.to_string())?;
   }
@@ -51,7 +52,7 @@ pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), String> {
   Ok(())
 }
 
-pub fn snapshot(case_dir: &Path) -> Result<Snapshot, String> {
+pub fn snapshot(case_dir: &Path) -> Result<Snapshot, AppError> {
   let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
   let name = format!("{stamp}.zip");
   let dest = case_dir.join(SNAP_DIR).join(&name);

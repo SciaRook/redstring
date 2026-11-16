@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::files::skip_dir;
 use crate::settings::to_rel;
 use rusqlite::{Connection, params};
@@ -121,20 +122,20 @@ fn mtime(p: &Path) -> i64 {
 }
 
 impl Index {
-  pub fn open(path: &Path) -> Result<Self, String> {
+  pub fn open(path: &Path) -> Result<Self, AppError> {
     if let Some(parent) = path.parent() {
-      fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+      fs::create_dir_all(parent).map_err(AppError::from)?;
     }
-    let conn = Connection::open(path).map_err(|e| e.to_string())?;
+    let conn = Connection::open(path).map_err(AppError::from)?;
     Self::init(conn)
   }
 
   #[cfg_attr(not(test), allow(dead_code))]
-  pub fn memory() -> Result<Self, String> {
-    Self::init(Connection::open_in_memory().map_err(|e| e.to_string())?)
+  pub fn memory() -> Result<Self, AppError> {
+    Self::init(Connection::open_in_memory().map_err(AppError::from)?)
   }
 
-  fn init(conn: Connection) -> Result<Self, String> {
+  fn init(conn: Connection) -> Result<Self, AppError> {
     conn.execute_batch(
       "PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime INTEGER NOT NULL);
@@ -143,49 +144,49 @@ impl Index {
               tokenize = 'unicode61 remove_diacritics 2'
             );",
     )
-    .map_err(|e| e.to_string())?;
+    .map_err(AppError::from)?;
     Ok(Self { conn })
   }
 
-  pub fn index_file(&mut self, vault: &Path, full: &Path, cases_dir: &str) -> Result<(), String> {
+  pub fn index_file(&mut self, vault: &Path, full: &Path, cases_dir: &str) -> Result<(), AppError> {
     let rel = to_rel(vault, full);
-    let content = fs::read_to_string(full).map_err(|e| e.to_string())?;
+    let content = fs::read_to_string(full).map_err(AppError::from)?;
     let title = full.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let kind = if rel.starts_with(&format!("{cases_dir}/")) { "case" } else { "note" };
-    let tx = self.conn.transaction().map_err(|e| e.to_string())?;
-    tx.execute("DELETE FROM sections WHERE path = ?1", [&rel]).map_err(|e| e.to_string())?;
+    let tx = self.conn.transaction().map_err(AppError::from)?;
+    tx.execute("DELETE FROM sections WHERE path = ?1", [&rel]).map_err(AppError::from)?;
     for s in chunk(&content) {
       tx.execute(
         "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         params![rel, title, s.heading, s.body, s.code, kind, s.line as i64],
       )
-      .map_err(|e| e.to_string())?;
+      .map_err(AppError::from)?;
     }
     tx.execute(
       "INSERT INTO files(path, mtime) VALUES (?1, ?2) ON CONFLICT(path) DO UPDATE SET mtime = excluded.mtime",
       params![rel, mtime(full)],
     )
-    .map_err(|e| e.to_string())?;
-    tx.commit().map_err(|e| e.to_string())
+    .map_err(AppError::from)?;
+    tx.commit().map_err(AppError::from)
   }
 
-  pub fn remove_file(&mut self, rel: &str) -> Result<(), String> {
-    self.conn.execute("DELETE FROM sections WHERE path = ?1", [rel]).map_err(|e| e.to_string())?;
-    self.conn.execute("DELETE FROM files WHERE path = ?1", [rel]).map_err(|e| e.to_string())?;
+  pub fn remove_file(&mut self, rel: &str) -> Result<(), AppError> {
+    self.conn.execute("DELETE FROM sections WHERE path = ?1", [rel]).map_err(AppError::from)?;
+    self.conn.execute("DELETE FROM files WHERE path = ?1", [rel]).map_err(AppError::from)?;
     Ok(())
   }
 
-  pub fn clear_reference(&mut self, id: &str) -> Result<(), String> {
+  pub fn clear_reference(&mut self, id: &str) -> Result<(), AppError> {
     self.conn
       .execute("DELETE FROM sections WHERE path LIKE ?1", [format!("@ref/{id}/%")])
-      .map_err(|e| e.to_string())?;
+      .map_err(AppError::from)?;
     Ok(())
   }
 
-  pub fn index_reference(&mut self, ref_root: &std::path::Path, id: &str) -> Result<usize, String> {
+  pub fn index_reference(&mut self, ref_root: &std::path::Path, id: &str) -> Result<usize, AppError> {
     self.clear_reference(id)?;
     let dir = ref_root.join(id);
-    let tx = self.conn.transaction().map_err(|e| e.to_string())?;
+    let tx = self.conn.transaction().map_err(AppError::from)?;
     let mut count = 0;
     for e in walkdir::WalkDir::new(&dir)
       .into_iter()
@@ -210,24 +211,24 @@ impl Index {
           "INSERT INTO sections(path, title, heading, body, code, kind, line) VALUES (?1, ?2, ?3, ?4, ?5, 'reference', ?6)",
           params![path, title, s.heading, s.body, s.code, s.line as i64],
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::from)?;
       }
       count += 1;
     }
-    tx.commit().map_err(|e| e.to_string())?;
+    tx.commit().map_err(AppError::from)?;
     Ok(count)
   }
 
-  pub fn sync(&mut self, vault: &Path, roots: &[String], cases_dir: &str) -> Result<SyncStats, String> {
+  pub fn sync(&mut self, vault: &Path, roots: &[String], cases_dir: &str) -> Result<SyncStats, AppError> {
     let roots: Vec<PathBuf> = if roots.is_empty() {
       vec![vault.to_path_buf()]
     } else {
       roots.iter().map(|r| vault.join(r)).collect()
     };
     let known: Vec<(String, i64)> = {
-      let mut stmt = self.conn.prepare("SELECT path, mtime FROM files").map_err(|e| e.to_string())?;
+      let mut stmt = self.conn.prepare("SELECT path, mtime FROM files").map_err(AppError::from)?;
       stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
-        .map_err(|e| e.to_string())?
+        .map_err(AppError::from)?
         .flatten()
         .collect()
     };
@@ -260,7 +261,7 @@ impl Index {
     Ok(stats)
   }
 
-  pub fn search(&self, q: &str, filter: &str, limit: usize) -> Result<Vec<Hit>, String> {
+  pub fn search(&self, q: &str, filter: &str, limit: usize) -> Result<Vec<Hit>, AppError> {
     let expr = fts_query(q);
     if expr.is_empty() {
       return Ok(vec![]);
@@ -280,7 +281,7 @@ impl Index {
       FROM sections WHERE sections MATCH ?1 {kind_clause}
       ORDER BY bm25(sections, 0.0, 10.0, 5.0, 1.0, 1.5) LIMIT ?2"
     );
-    let mut stmt = self.conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let mut stmt = self.conn.prepare(&sql).map_err(AppError::from)?;
     let rows = stmt
       .query_map(params![expr, limit as i64], |r| {
         let body: String = r.get(5)?;
@@ -296,18 +297,18 @@ impl Index {
           in_code,
         })
       })
-      .map_err(|e| e.to_string())?;
+      .map_err(AppError::from)?;
     Ok(rows.flatten().collect())
   }
 
-  pub fn code_blocks(&self, path: &str) -> Result<Vec<(String, String ,i64)>, String> {
+  pub fn code_blocks(&self, path: &str) -> Result<Vec<(String, String ,i64)>, AppError> {
     let mut stmt = self
       .conn
       .prepare("SELECT heading, code, line FROM sections WHERE path = ?1 AND code != '' ORDER BY CAST(line AS INTEGER)")
-      .map_err(|e| e.to_string())?;
+      .map_err(AppError::from)?;
     let rows = stmt
       .query_map([path], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
-      .map_err(|e| e.to_string())?;
+      .map_err(AppError::from)?;
     Ok(rows.flatten().collect())
   }
 }

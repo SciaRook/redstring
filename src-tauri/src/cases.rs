@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::settings::{safe_join, to_rel};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -45,22 +46,22 @@ pub struct CaseData {
   pub notes: Vec<NoteEntry>,
 }
 
-pub fn validate_name(name: &str) -> Result<(), String> {
+pub fn validate_name(name: &str) -> Result<(), AppError> {
   let bad = name.trim().is_empty()
     || name.starts_with('.')
     || name
       .chars()
       .any(|c| matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'));
   if bad {
-    Err(format!("invalid name: {name}"))
+    Err(AppError::Invalid(format!("invalid name: {name}")))
   } else {
     Ok(())
   }
 }
 
-pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, String> {
+pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, AppError> {
   validate_name(name)?;
-  safe_join(cases_root, name)
+  safe_join(cases_root, name).map_err(AppError::from)
 }
 
 pub fn list(cases_root: &Path) -> Vec<CaseMeta> {
@@ -76,18 +77,18 @@ pub fn list(cases_root: &Path) -> Vec<CaseMeta> {
   out
 }
 
-fn read_meta(dir: &Path) -> Result<CaseMeta, String> {
-  let s = fs::read_to_string(dir.join("case.json")).map_err(|e| e.to_string())?;
-  let mut meta: CaseMeta = serde_json::from_str(&s).map_err(|e| e.to_string())?;
+fn read_meta(dir: &Path) -> Result<CaseMeta, AppError> {
+  let s = fs::read_to_string(dir.join("case.json")).map_err(AppError::from)?;
+  let mut meta: CaseMeta = serde_json::from_str(&s).map_err(AppError::from)?;
   if meta.name.is_empty() {
     meta.name = dir.file_name().unwrap_or_default().to_string_lossy().into();
   }
   Ok(meta)
 }
 
-pub fn write_meta(dir: &Path, meta: &CaseMeta) -> Result<(), String> {
-  let json = serde_json::to_string_pretty(meta).map_err(|e| e.to_string())?;
-  fs::write(dir.join("case.json"), json).map_err(|e| e.to_string())
+pub fn write_meta(dir: &Path, meta: &CaseMeta) -> Result<(), AppError> {
+  let json = serde_json::to_string_pretty(meta).map_err(AppError::from)?;
+  fs::write(dir.join("case.json"), json).map_err(AppError::from)
 }
 
 pub fn render_template(tpl: &str, title: &str, case: &str, date: &str) -> String {
@@ -102,16 +103,16 @@ pub fn create(
   kind: &str,
   description: &str,
   targets: &[String],
-) -> Result<CaseMeta, String> {
+) -> Result<CaseMeta, AppError> {
   let dir = case_dir(cases_root, name)?;
   if dir.exists() {
-    return Err(format!("case already exists: {name}"));
+    return Err(AppError::Invalid(format!("case already exists: {name}")));
   }
   for t in targets {
     validate_name(t)?;
   }
-  fs::create_dir_all(dir.join("notes")).map_err(|e| e.to_string())?;
-  fs::create_dir_all(dir.join("images")).map_err(|e| e.to_string())?;
+  fs::create_dir_all(dir.join("notes")).map_err(AppError::from)?;
+  fs::create_dir_all(dir.join("images")).map_err(AppError::from)?;
   let now = chrono::Local::now();
   let date = now.format("%d/%m/%Y").to_string();
   let meta = CaseMeta {
@@ -127,27 +128,27 @@ pub fn create(
     dir.join("notes").join("00-overview.md"),
     render_template(OVERVIEW_TEMPLATE, name, name, &date),
   )
-  .map_err(|e| e.to_string())?;
+  .map_err(AppError::from)?;
   for t in targets {
     fs::write(
       dir.join("notes").join(format!("{t}.md")),
     render_template(TARGET_TEMPLATE, t, name, &date),
     )
-    .map_err(|e| e.to_string())?;
+    .map_err(AppError::from)?;
   }
-  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]}"#).map_err(|e| e.to_string())?;
+  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]}"#).map_err(AppError::from)?;
   Ok(meta)
 }
 
-pub fn delete(cases_root: &Path, name: &str) -> Result<(), String> {
+pub fn delete(cases_root: &Path, name: &str) -> Result<(), AppError> {
   let dir = case_dir(cases_root, name)?;
   if !dir.is_dir() {
-    return Err(format!("case not found: {name}"));
+    return Err(AppError::NotFound(format!("case not found: {name}")));
   }
-  fs::remove_dir_all(&dir).map_err(|e| e.to_string())
+  fs::remove_dir_all(&dir).map_err(AppError::from)
 }
 
-pub fn delete_all(cases_root: &Path) -> Result<usize, String> {
+pub fn delete_all(cases_root: &Path) -> Result<usize, AppError> {
   let names: Vec<String> = list(cases_root).into_iter().map(|m| m.name).collect();
   let mut count = 0;
   for name in &names {
@@ -157,7 +158,7 @@ pub fn delete_all(cases_root: &Path) -> Result<usize, String> {
   Ok(count)
 }
 
-pub fn load(base: &Path, cases_root: &Path, name: &str) -> Result<CaseData, String> {
+pub fn load(base: &Path, cases_root: &Path, name: &str) -> Result<CaseData, AppError> {
   let dir = case_dir(cases_root, name)?;
   let meta = read_meta(&dir)?;
   Ok(CaseData {
@@ -182,12 +183,12 @@ pub fn list_notes(base: &Path, notes_dir: &Path) -> Vec<NoteEntry> {
   notes
 }
 
-pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool) -> Result<PathBuf, String> {
+pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool) -> Result<PathBuf, AppError> {
   validate_name(title)?;
   let dir = case_dir(cases_root, case)?;
   let path = dir.join("notes").join(format!("{title}.md"));
   if path.exists() {
-    return Err(format!("note already exists: {title}"));
+    return Err(AppError::Invalid(format!("note already exists: {title}")));
   }
   let date = chrono::Local::now().format("%d/%m/%Y").to_string();
   let body = if from_template {
@@ -195,7 +196,7 @@ pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool)
   } else {
     format!("# {title}\n\n")
   };
-  fs::write(&path, body).map_err(|e| e.to_string())?;
+  fs::write(&path, body).map_err(AppError::from)?;
   Ok(path)
 }
 
@@ -206,14 +207,14 @@ pub fn read_json(dir: &Path, file: &str, fallback: Value) -> Value {
     .unwrap_or(fallback)
 }
 
-pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), String> {
-  let json = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), AppError> {
+  let json = serde_json::to_string_pretty(value).map_err(AppError::from)?;
   let tmp = dir.join(format!("{file}.tmp"));
-  fs::write(&tmp, json).map_err(|e| e.to_string())?;
-  fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
+  fs::write(&tmp, json).map_err(AppError::from)?;
+  fs::rename(&tmp, dir.join(file)).map_err(AppError::from)
 }
 
-pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> Result<Value, String> {
+pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> Result<Value, AppError> {
   let bytes = match fs::read(dir.join(file)) {
     Ok(b) => b,
     Err(_) => return Ok(fallback),
@@ -223,15 +224,15 @@ pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> 
   } else {
     bytes
   };
-  serde_json::from_slice(&plain).map_err(|e| e.to_string())
+  serde_json::from_slice(&plain).map_err(AppError::from)
 }
 
-pub fn write_secret_json(dir: &Path, file: &str, value: &Value, key: &[u8]) -> Result<(), String> {
-  let plain = serde_json::to_vec(value).map_err(|e| e.to_string())?;
+pub fn write_secret_json(dir: &Path, file: &str, value: &Value, key: &[u8]) -> Result<(), AppError> {
+  let plain = serde_json::to_vec(value).map_err(AppError::from)?;
   let enc = crate::crypto::encrypt(key, &plain)?;
   let tmp = dir.join(format!("{file}.tmp"));
-  fs::write(&tmp, &enc).map_err(|e| e.to_string())?;
-  fs::rename(&tmp, dir.join(file)).map_err(|e| e.to_string())
+  fs::write(&tmp, &enc).map_err(AppError::from)?;
+  fs::rename(&tmp, dir.join(file)).map_err(AppError::from)
 }
 
 #[cfg(test)]

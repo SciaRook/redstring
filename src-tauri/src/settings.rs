@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -56,10 +57,10 @@ pub fn load() -> Settings {
     .unwrap_or_default()
 }
 
-pub fn save(s: &Settings) -> Result<(), String> {
-  fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
-  let json = serde_json::to_string_pretty(s).map_err(|e| e.to_string())?;
-  fs::write(settings_file(), json).map_err(|e| e.to_string())
+pub fn save(s: &Settings) -> Result<(), AppError> {
+  fs::create_dir_all(config_dir()).map_err(AppError::from)?;
+  let json = serde_json::to_string_pretty(s).map_err(AppError::from)?;
+  fs::write(settings_file(), json).map_err(AppError::from)
 }
 
 impl Settings {
@@ -87,7 +88,7 @@ impl Settings {
     self.data_root()
   }
 
-  pub fn resolve(&self, rel: &str) -> Result<PathBuf, String> {
+  pub fn resolve(&self, rel: &str) -> Result<PathBuf, AppError> {
     safe_join(&&self.storage_base(), rel)
   }
 
@@ -105,12 +106,12 @@ impl Settings {
   }
 }
 
-pub fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
+pub fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, AppError> {
   let rel_path = Path::new(rel);
   for c in rel_path.components() {
     match c {
       Component::Normal(_) | Component::CurDir => {}
-      _ => return Err(format!("path escapes base directory: {rel}")),
+      _ => return Err(AppError::Invalid(format!("path escapes base directory: {rel}"))),
     }
   }
   Ok(base.join(rel_path))

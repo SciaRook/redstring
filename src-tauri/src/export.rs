@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::files::{build_name_index, resolve_attachment, resolve_note, NameIndex};
 use regex::Regex;
 use std::fs;
@@ -53,7 +54,7 @@ pub fn build_bundle(
   case_dir: &Path,
   out_dir: &Path,
   markdown: &str,
-) -> Result<String, String> {
+) -> Result<String, AppError> {
   let idx = build_name_index(vault);
   fs::create_dir_all(out_dir.join("media")).map_err(|e| e.to_string())?;
   let (converted, media) = convert_links(markdown, &idx, vault, case_dir, "media/");
@@ -108,7 +109,7 @@ pub fn pandoc_available(pandoc: &str) -> bool {
   resolve_pandoc(pandoc).is_some()
 }
 
-pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Option<&Path>) -> Result<(), String> {
+pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Option<&Path>) -> Result<(), AppError> {
   let pandoc = resolve_pandoc(pandoc)
     .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
   let mut cmd = Command::new(pandoc);
@@ -131,11 +132,11 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
   if out.status.success() {
     Ok(())
   } else {
-    Err(String::from_utf8_lossy(&out.stderr).into_owned())
+    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).into_owned()))
   }
 }
 
-pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), String> {
+pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), AppError> {
   let pandoc = resolve_pandoc(pandoc)
     .ok_or("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc")?;
   let mut cmd = Command::new(pandoc);
@@ -151,7 +152,7 @@ pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), S
   if out.status.success() {
     Ok(())
   } else {
-    Err(String::from_utf8_lossy(&out.stderr).into_owned())
+    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).into_owned()))
   }
 }
 
