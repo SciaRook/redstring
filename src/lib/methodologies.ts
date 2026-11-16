@@ -77,6 +77,14 @@ export interface Methodology {
   points?: PointsPreset
 }
 
+const GENERIC_METHODOLOGY: Methodology = {
+  id: "generic",
+  label: "Generic",
+  description: "A general engagement with no preset methodology.",
+  dashboardFirst: false,
+  dashboard: "hosts",
+}
+
 export const METHODOLOGIES: Methodology[] = [
   {
     id: "oscp",
@@ -131,13 +139,7 @@ export const METHODOLOGIES: Methodology[] = [
     dashboardFirst: false,
     dashboard: "hosts",
   },
-  {
-    id: "generic",
-    label: "Generic",
-    description: "A general engagement with no preset methodology.",
-    dashboardFirst: false,
-    dashboard: "hosts",
-  },
+  GENERIC_METHODOLOGY,
 ]
 
 // Old cases were created with these kinds. Map them onto the new ids
@@ -149,5 +151,5 @@ const BY_ID: Record<string, Methodology> = Object.fromEntries(
 
 export function getMethodology(kind: string): Methodology {
   const id = ALIASES[kind] ?? kind
-  return BY_ID[id] ?? BY_ID.generic
+  return BY_ID[id] ?? GENERIC_METHODOLOGY
 }

@@ -74,7 +74,7 @@ export default function CommandGenerator({ onToast }: { onToast: (m: string) => 
 
   const openSource = (source: string) => {
     if (!source) return
-    const path = source.split("#")[0]
+    const path = source.split("#")[0] ?? source
     openTab({ id: path, kind: "note", title: path.split("/").pop() ?? path, path })
   }
 

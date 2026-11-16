@@ -13,7 +13,7 @@ describe("report data export", () => {
   it("json excludes the attacker and keeps ports", () => {
     const data = reportData(nodes, [], [])
     expect(data.hosts).toHaveLength(1)
-    expect(data.hosts[0].ports[0].port).toBe("80")
+    expect(data.hosts[0]?.ports[0]?.port).toBe("80")
   })
 
   it("findings csv sorts by severity and has a header", () => {

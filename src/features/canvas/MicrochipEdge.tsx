@@ -17,11 +17,14 @@ function waypoints(sx: number, sy: number, tx: number, ty: number, sp: Position)
 
 // Replace each 90 degree corner with a chamfer
 function chamferPath(pts: Pt[]): string {
-  const out = [`M ${pts[0].x},${pts[0].y}`]
+  const first = pts[0]
+  if (!first) return ""
+  const out = [`M ${first.x},${first.y}`]
   for (let i = 1; i < pts.length - 1; i++) {
     const a = pts[i - 1]
     const p = pts[i]
     const b = pts[i + 1]
+    if (!a || !p || !b) continue
     const inLen = Math.hypot(p.x - a.x, p.y - a.y)
     const outLen = Math.hypot(b.x - p.x, b.y - p.y)
     const c = Math.min(CHAMFER, inLen / 2, outLen / 2)
@@ -36,7 +39,7 @@ function chamferPath(pts: Pt[]): string {
     out.push(`L ${csx},${csy}`, `L ${cex},${cey}`)
   }
   const last = pts[pts.length - 1]
-  out.push(`L ${last.x},${last.y}`)
+  if (last) out.push(`L ${last.x},${last.y}`)
   return out.join(" ")
 }
 

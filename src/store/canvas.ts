@@ -140,13 +140,14 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     for (const h of hosts) {
       const ports: Port[] = h.ports.map((p) => ({ port: p.port, service: p.version ? `${p.service} ${p.version}`.trim() : p.service }))
       const idx = nodes.findIndex((n) => n.data.ip === h.ip)
-      if (idx >= 0) {
-        const existing = nodes[idx].data
+      const existingNode = idx >= 0 ? nodes[idx] : undefined
+      if (existingNode) {
+        const existing = existingNode.data
         const byPort = new Map<string, Port>()
         for (const p of existing.ports ?? []) byPort.set(p.port, p)
         for (const p of ports) byPort.set(p.port, p)
         nodes[idx] = {
-          ...nodes[idx],
+          ...existingNode,
           data: {
             ...existing,
             os: existing.os || h.os,

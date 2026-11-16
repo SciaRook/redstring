@@ -96,7 +96,8 @@ export default function CommandPalette() {
             } else if (e.key === "Tab") {
               e.preventDefault()
               const i = FILTERS.indexOf(filter)
-              setFilter(FILTERS[(i + 1) % FILTERS.length])
+              const next = FILTERS[(i + 1) % FILTERS.length]
+              if (next) setFilter(next)
             } else if (e.key === "Escape") {
               e.preventDefault()
               setPalette(false)

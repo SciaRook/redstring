@@ -142,7 +142,11 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     const j = i + dir
     if (j < 0 || j >= sections.length) return
     const ids = sections.map((s) => s.id)
-    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    const a = ids[i]
+    const b = ids[j]
+    if (a === undefined || b === undefined) return
+    ids[i] = b
+    ids[j] = a
     setOrder(ids)
     persist(overrides, onState, ids)
   }

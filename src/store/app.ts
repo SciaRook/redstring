@@ -217,7 +217,7 @@ export function storageBase(vaultRoot: string, dataDir: string): string {
 }
 
 export function resolveImage(idx: NameIndex, caseDir: string, storageBase: string, name: string): string | null {
-  const base = name.split("|")[0].trim()
+  const base = (name.split("|")[0] ?? "").trim()
   const file = base.split(/[\\/]/).pop()?.toLowerCase() ?? ""
   const caseRel = `${caseDir}/images/${base}`.toLowerCase()
   const rel = idx.files[file]
@@ -227,6 +227,6 @@ export function resolveImage(idx: NameIndex, caseDir: string, storageBase: strin
 }
 
 export function resolveNote(idx: NameIndex, target: string): string | null {
-  const t = target.split(/[#|]/)[0].trim().toLowerCase().replace(/\.md$/, "")
+  const t = (target.split(/[#|]/)[0] ?? "").trim().toLowerCase().replace(/\.md$/, "")
   return idx.notes[t] ?? null
 }

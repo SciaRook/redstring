@@ -152,7 +152,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
                     .map((s) => s.trim())
                     .filter(Boolean)
                     .map((s) => {
-                      const [port, service = ""] = s.split(":")
+                      const [port = "", service = ""] = s.split(":")
                       return { port: port.trim(), service: service.trim() }
                     }),
                 })

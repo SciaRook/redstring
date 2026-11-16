@@ -67,8 +67,10 @@ function lookup(name: string, ctx: Context): string | undefined {
     return v !== undefined && v !== "" ? v : undefined
   }
   if (name.includes(".")) {
-    const [role, field] = name.split(".")
-    if (isRole(role)) {
+    const parts = name.split(".")
+    const role = parts[0]
+    const field = parts[1]
+    if (role && field && isRole(role)) {
       const node = ctx.roles[role]
       const v = node?.[field]
       if (v !== undefined && v !== "") return v
@@ -105,8 +107,8 @@ function b64(s: string): string {
 }
 
 function applyFilter(value: string, filter: string): string {
-  const [name] = filter.split(":")
-  switch (name.trim()) {
+  const name = filter.split(":")[0]?.trim() ?? ""
+  switch (name) {
     case "upper":
       return value.toUpperCase()
     case "lower":
@@ -145,7 +147,7 @@ export function render(template: string, ctx: Context): Rendered {
   const missing: string[] = []
   const text = template.replace(TOKEN, (_m, expr: string) => {
     const parts = expr.split("|").map((p: string) => p.trim())
-    const name = parts[0]
+    const name = parts[0] ?? ""
     let value = lookup(name, ctx)
     let defaulted = false
     for (const f of parts.slice(1)) {
@@ -182,9 +184,9 @@ function resolveOperand(token: string, ctx: Context): string {
 
 function evalComparison(expr: string, ctx: Context): boolean {
   const neq = expr.split("!=")
-  if (neq.length === 2) return resolveOperand(neq[0], ctx) !== resolveOperand(neq[1], ctx)
+  if (neq.length === 2) return resolveOperand(neq[0] ?? "", ctx) !== resolveOperand(neq[1] ?? "", ctx)
   const eq = expr.split("==")
-  if (eq.length === 2) return resolveOperand(eq[0], ctx) === resolveOperand(eq[1], ctx)
+  if (eq.length === 2) return resolveOperand(eq[0] ?? "", ctx) === resolveOperand(eq[1] ?? "", ctx)
   return (lookup(expr.trim(), ctx) ?? "") !== ""
 }
 

@@ -29,15 +29,15 @@ const LINK = /\[\[([^\]]+)\]\]/g
 
 function preprocess(src: string, ctx: PreviewCtx): string {
   let out = src.replace(EMBED, (_m, inner: string) => {
-    const name = inner.split("|")[0].trim()
+    const name = (inner.split("|")[0] ?? "").trim()
     const path = ctx.resolveImage(name)
     if (!path) return `\`missing image: ${name}\``
     const url = convertFileSrc(path)
     return `![${name}](${url})`
   })
   out = out.replace(LINK, (_m, inner: string) => {
-    const [target, alias] = inner.split("|")
-    const label = alias || target.split("#")[0]
+    const [target = "", alias] = inner.split("|")
+    const label = alias || target.split("#")[0] || target
     return `[${label}](#wikilink)`
   })
   return out

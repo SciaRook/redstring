@@ -243,8 +243,9 @@ export function reparent(nodes: HostNode[], draggedId: string): HostNode[] {
   const newParent = target?.id
   if ((newParent ?? undefined) === (node.parentId ?? undefined)) return nodes
 
-  const newPos = newParent
-    ? { x: abs.x - byId[newParent].position.x, y: abs.y - byId[newParent].position.y }
+  const parent = newParent ? byId[newParent] : undefined
+  const newPos = parent
+    ? { x: abs.x - parent.position.x, y: abs.y - parent.position.y }
     : abs
   return nodes.map((n) => (n.id === draggedId ? { ...n, parentId: newParent, position: newPos } : n))
 }

@@ -333,5 +333,5 @@ const PACKS: Record<string, ReportPack> = {
 
 export function getReportPack(kind: string): ReportPack {
   const id = getMethodology(kind).id
-  return PACKS[id] ?? PACKS.generic
+  return PACKS[id] ?? genericPack
 }
