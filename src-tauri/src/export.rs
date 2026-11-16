@@ -8,12 +8,12 @@ use std::sync::OnceLock;
 
 fn embed_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
-  R.get_or_init(|| Regex::new(r"!\[\[([^\]]+)\]\]").unwrap())
+  R.get_or_init(|| Regex::new(r"!\[\[([^\]]+)\]\]").expect("valid static regex"))
 }
 
 fn link_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
-  R.get_or_init(|| Regex::new(r"\[\[([^\]]+)\]\]").unwrap())
+  R.get_or_init(|| Regex::new(r"\[\[([^\]]+)\]\]").expect("valid static regex"))
 }
 
 pub fn convert_links(

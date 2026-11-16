@@ -109,7 +109,7 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
 
 fn gnmap_re() -> &'static Regex {
   static R: OnceLock<Regex> = OnceLock::new();
-  R.get_or_init(|| Regex::new(r"Host:\s+(\S+)\s+\(([^)]*)\)\s+Ports:\s+(.+)").unwrap())
+  R.get_or_init(|| Regex::new(r"Host:\s+(\S+)\s+\(([^)]*)\)\s+Ports:\s+(.+)").expect("valid static regex"))
 }
 
 pub fn parse_gnmap(content: &str) -> Vec<ScanHost> {

@@ -32,7 +32,7 @@ fn index_db_path() -> PathBuf {
 }
 
 fn cur(s: &State<AppState>) -> Settings {
-  s.settings.lock().unwrap().clone()
+  s.settings.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 #[tauri::command]
@@ -47,7 +47,7 @@ fn save_settings(app: tauri::AppHandle, state: State<AppState>, value: Settings)
   if !base.as_os_str().is_empty() {
     let _ = app.asset_protocol_scope().allow_directory(&base, true);
   }
-  *state.settings.lock().unwrap() = value;
+  *state.settings.lock()? = value;
   Ok(())
 }
 
@@ -185,18 +185,18 @@ fn name_index(state: State<AppState>) -> Value {
 #[tauri::command]
 fn sync_index(state: State<AppState>) -> Result<SyncStats, AppError> {
   let s = cur(&state);
-  let mut idx = state.index.lock().unwrap();
+  let mut idx = state.index.lock()?;
   idx.sync(&s.vault(), &s.index_roots, &s.cases_dir).map_err(AppError::from)
 }
 
 #[tauri::command]
 fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, AppError> {
-  state.index.lock().unwrap().search(&query, &filter, limit.unwrap_or(60)).map_err(AppError::from)
+  state.index.lock()?.search(&query, &filter, limit.unwrap_or(60)).map_err(AppError::from)
 }
 
 #[tauri::command]
 fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<Value>, AppError> {
-  let blocks = state.index.lock().unwrap().code_blocks(&path)?;
+  let blocks = state.index.lock()?.code_blocks(&path)?;
   Ok(blocks
     .into_iter()
     .map(|(h, c, l)| serde_json::json!({"heading": h, "code": c, "line": l}))
@@ -316,7 +316,7 @@ fn reference_sources() -> Vec<refs::SourceStatus> {
 #[tauri::command]
 fn sync_reference(state: State<AppState>, id: String) -> Result<usize, AppError> {
   let count = refs::sync(&id)?;
-  state.index.lock().unwrap().index_reference(&refs::reference_root(), &id)?;
+  state.index.lock()?.index_reference(&refs::reference_root(), &id)?;
   Ok(count)
 }
 
@@ -364,7 +364,7 @@ fn start_watcher(app: tauri::AppHandle) {
             last = std::time::Instant::now();
             let st: State<AppState> = app.state();
             let s = cur(&st);
-            if let Ok(stats) = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir) {
+            if let Ok(stats) = st.index.lock().unwrap_or_else(|e| e.into_inner()).sync(&s.vault(), &s.index_roots, &s.cases_dir) {
               if stats.indexed + stats.removed > 0 {
                 let _ = app.emit("index-updated", &stats);
               }
@@ -397,11 +397,11 @@ pub fn run() {
       }
       let vault_ok = s.vault().is_dir();
       if vault_ok {
-        let _ = st.index.lock().unwrap().sync(&s.vault(), &s.index_roots, &s.cases_dir);
+        let _ = st.index.lock().unwrap_or_else(|e| e.into_inner()).sync(&s.vault(), &s.index_roots, &s.cases_dir);
       }
       let ref_root = refs::reference_root();
       for src in refs::status().into_iter().filter(|s| s.synced) {
-        let _ = st.index.lock().unwrap().index_reference(&ref_root, &src.id);
+        let _ = st.index.lock().unwrap_or_else(|e| e.into_inner()).index_reference(&ref_root, &src.id);
       }
       if vault_ok {
         start_watcher(handle);
