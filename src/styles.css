@@ -1172,6 +1172,11 @@ h4 {
   flex: none;
 }
 
+.dash-note {
+  margin: var(--sp-1) 0 var(--sp-2);
+  max-width: 40rem;
+}
+
 .scorecard {
   margin: var(--sp-4) 0;
   background: var(--surface-1);

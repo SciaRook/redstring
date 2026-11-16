@@ -129,7 +129,7 @@
     "export": "Export",
     "snapshotSaved": "Snapshot saved: {{name}}",
     "exported": "Exported to {{path}}",
-    "target": "Target",
+    "target": "Total points",
     "machines": "Machines",
     "hostsEmpty": "Add host nodes on the canvas or import a scan to populate this.",
     "reportCompleteness": "Report completeness · {{pct}}%",

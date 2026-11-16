@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Double-clicking the canvas no longer adds a host.
 - The notes index now builds on a background thread at startup.
+- The OSCP dashboard reflects OffSec's new scaled scoring system. Points will track completion toward a total rather than a fixed 70-point pass line.
 
 ### Fixed
 - Subnet containers are legible in dark mode and no longer hide the hosts inside them on the minimap.

@@ -9,10 +9,11 @@ export interface PointsPreset {
   columns: PointColumn[]
   reportItems: string[]
   screenshotWarning: string
+  passNote?: string
 }
 
 export const OSCP_PRESET: PointsPreset = {
-  targetPoints: 70,
+  targetPoints: 100,
   defaultPoints: 20,
   columns: [
     { key: "local", label: "local.txt" },
@@ -30,6 +31,8 @@ export const OSCP_PRESET: PointsPreset = {
     "No template or placeholder sections left",
   ],
   screenshotWarning: "Missing proof screenshot with ip a / ipconfig on:",
+  passNote:
+    "As of 1 Dec 2026 there is no fixed passing score for exams. Complete as much as you can and submit your report regardless.",
 }
 
 const HTB_PRESET: PointsPreset = {

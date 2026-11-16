@@ -84,6 +84,8 @@ export default function Dashboard() {
         pill={<span className="pill"><Flag size={11} /> {t("dashboard.points.proofLocal", { proof: proofCount, local: localCount })}</span>}
       />
 
+      {preset.passNote && <div className="hint dash-note">{preset.passNote}</div>}
+
       {!loaded && <div className="hint">{t("common.loading")}</div>}
 
       <div className="section-label">{t("dashboard.machines")}</div>
