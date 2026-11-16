@@ -50,7 +50,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
       >
         <strong id="newcase-title">{t("cases.new.title")}</strong>
         <div className="field">
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Test-Ch19" />
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="acme-internal" />
         </div>
         <div className="row">
           <div className="field">
@@ -76,7 +76,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
             className="mono"
             value={targets}
             onChange={(e) => setTargets(e.target.value)}
-            placeholder={"CONFLUENCE01\nPGDATABASE01\nHRSHARES"}
+            placeholder={"web01\ndb01\n10.0.0.10"}
           />
         </div>
         {error && <div className="pill warn">{error}</div>}
