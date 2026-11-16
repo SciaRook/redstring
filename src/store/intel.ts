@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api } from "../lib/api";
-import { Credential, Finding } from "../features/intel/types";
+import { Credential, Finding, Severity, SEVERITIES, newId } from "../features/intel/types";
+import { ImportedFinding } from "../lib/api";
 
 interface IntelStore {
   caseName: string
@@ -9,6 +10,7 @@ interface IntelStore {
   load: (caseName: string) => Promise<void>
   setCreds: (creds: Credential[]) => void
   setFindings: (findings: Finding[]) =>  void
+  mergeFindings: (imported: ImportedFinding[]) => number
 }
 
 let credTimer: number | undefined
@@ -42,4 +44,32 @@ export const useIntel = create<IntelStore>((set, get) => ({
     if (findTimer) window.clearTimeout(findTimer)
     findTimer = window.setTimeout(() => void api.writeCaseDoc(caseName, "findings.json", findings), 500)
   },
+
+  mergeFindings: (imported) => {
+    const { findings } = get()
+    const seen = new Set(findings.map((f) => `${f.title}\u0000${f.host ?? ""}`))
+    const fresh: Finding[] = []
+    for (const im of imported) {
+      const key = `${im.title}\u0000${im.host}`
+      if (!im.title || seen.has(key)) continue
+      seen.add(key)
+      fresh.push({
+        id: newId("f"),
+        title: im.title,
+        severity: toSeverity(im.severity),
+        status: "open",
+        description: im.description,
+        host: im.host || undefined,
+        cve: im.cve || undefined,
+        cvss: im.cvss || undefined,
+        references: im.references.length ? im.references : undefined,
+      })
+    }
+    if (fresh.length) get().setFindings([...fresh, ...findings])
+    return fresh.length
+  },
 }))
+
+function toSeverity(s: string): Severity {
+  return SEVERITIES.find((sev) => sev === s) ?? "info"
+}

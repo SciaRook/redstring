@@ -33,7 +33,7 @@ export const commands = {
 	exportReport: (caseName: string, markdown: string, outDir: string, formats: string[], name: string, options?: InvokeOptions) => __TAURI_INVOKE<ReportPaths_Serialize>("export_report", { caseName, markdown, outDir, formats, name }, options),
 	exportData: (outDir: string, name: string, content: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_data", { outDir, name, content }, options),
 	environment: (options?: InvokeOptions) => __TAURI_INVOKE<EnvInfo>("environment", undefined, options),
-	importScan: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ScanHost[]>("import_scan", { path }, options),
+	importScan: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportResult>("import_scan", { path }, options),
 	snapshotCase: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot>("snapshot_case", { caseName }, options),
 	listSnapshots: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot[]>("list_snapshots", { caseName }, options),
 	exportCase: (caseName: string, destDir: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_case", { caseName, destDir }, options),
@@ -121,6 +121,22 @@ export type Hit = {
 	snippet: string,
 	kind: string,
 	inCode: boolean,
+};
+
+export type ImportResult = {
+	hosts: ScanHost[],
+	findings: ImportedFinding[],
+};
+
+export type ImportedFinding = {
+	title: string,
+	severity: string,
+	description: string,
+	host: string,
+	port: string,
+	cve: string,
+	cvss: string,
+	references: string[],
 };
 
 export type Library = Library_Serialize | Library_Deserialize;

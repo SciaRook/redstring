@@ -23,6 +23,7 @@ import { loadViewport, saveViewport } from "./viewport"
 import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
+import { useIntel } from "../../store/intel"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
@@ -52,13 +53,14 @@ function Flow() {
   const importScan = useCallback(async () => {
     const path = await open({
       multiple: false,
-      filters: [{ name: "Nmap scan", extensions: ["xml", "gnmap", "nmap"] }],
+      filters: [{ name: "Scan import", extensions: ["xml", "gnmap", "nmap", "nessus"] }],
     })
     if (typeof path !== "string") return
     try {
-      const hosts = await api.importScan(path)
-      const { added, updated } = mergeScan(hosts)
-      setNote(t("canvas.imported", { count: hosts.length, added, updated }))
+      const result = await api.importScan(path)
+      const { added, updated } = mergeScan(result.hosts)
+      const findings = useIntel.getState().mergeFindings(result.findings)
+      setNote(t("canvas.imported", { count: result.hosts.length, added, updated, findings }))
       setTimeout(() => rf.fitView({ duration: 300 }), 50)
     } catch (e) {
       setNote(errorMessage(e))

@@ -24,6 +24,37 @@ pub struct ScanHost {
   pub ports: Vec<ScanPort>,
 }
 
+#[derive(Serialize, Clone, Debug, Default, PartialEq, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedFinding {
+  pub title: String,
+  pub severity: String,
+  pub description: String,
+  pub host: String,
+  pub port: String,
+  pub cve: String,
+  pub cvss: String,
+  pub references: Vec<String>,
+}
+
+#[derive(Serialize, Clone, Debug, Default, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportResult {
+  pub hosts: Vec<ScanHost>,
+  pub findings: Vec<ImportedFinding>,
+}
+
+fn nessus_severity(n: &str) -> String {
+  match n {
+    "4" => "critical",
+    "3" => "high",
+    "2" => "medium",
+    "1" => "low",
+    _ => "info",
+  }
+  .to_string()
+}
+
 fn os_family(text: &str) -> String {
   let t = text.to_lowercase();
   if t.contains("windows") {
@@ -105,6 +136,73 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
   Ok(hosts)
 }
 
+pub fn parse_nessus(content: &str) -> Result<ImportResult, AppError> {
+  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Other(e.to_string()))?;
+  let mut result = ImportResult::default();
+  for rh in doc.descendants().filter(|n| n.has_tag_name("ReportHost")) {
+    let mut host = ScanHost::default();
+    for tag in rh.descendants().filter(|n| n.has_tag_name("tag")) {
+      match tag.attribute("name") {
+        Some("host-ip") => host.ip = tag.text().unwrap_or("").to_string(),
+        Some("host-fqdn") => host.hostname = tag.text().unwrap_or("").to_string(),
+        Some("operating-system") => host.os = os_family(tag.text().unwrap_or("")),
+        _ => {}
+      }
+    }
+    if host.ip.is_empty() {
+      host.ip = rh.attribute("name").unwrap_or("").to_string();
+    }
+    let label = if host.hostname.is_empty() { host.ip.clone() } else { host.hostname.clone() };
+
+    for item in rh.children().filter(|n| n.has_tag_name("ReportItem")) {
+      let port = item.attribute("port").unwrap_or("0").to_string();
+      if port != "0" && !host.ports.iter().any(|p| p.port == port) {
+        host.ports.push(ScanPort {
+          port: port.clone(),
+          proto: item.attribute("protocol").unwrap_or("tcp").to_string(),
+          service: item.attribute("svc_name").unwrap_or("").to_string(),
+          version: String::new(),
+        });
+      }
+      let sev = item.attribute("severity").unwrap_or("0");
+      if sev == "0" {
+        continue;
+      }
+      let child = |name: &str| {
+        item
+          .children()
+          .find(|c| c.has_tag_name(name))
+          .and_then(|c| c.text())
+          .unwrap_or("")
+          .trim()
+          .to_string()
+      };
+      let references: Vec<String> = item
+        .children()
+        .filter(|c| c.has_tag_name("see_also"))
+        .filter_map(|c| c.text())
+        .flat_map(|t| t.lines())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+      result.findings.push(ImportedFinding {
+        title: item.attribute("pluginName").unwrap_or("").to_string(),
+        severity: nessus_severity(sev),
+        description: child("description"),
+        host: label.clone(),
+        port: if port == "0" { String::new() } else { port },
+        cve: child("cve"),
+        cvss: child("cvss_base_score"),
+        references,
+      });
+    }
+    if !host.ip.is_empty() {
+      result.hosts.push(host);
+    }
+  }
+  Ok(result)
+}
+
 // The pattern is a compile-time constant and cannot fail to parse.
 #[allow(clippy::expect_used)]
 fn gnmap_re() -> &'static Regex {
@@ -146,16 +244,17 @@ pub fn parse_gnmap(content: &str) -> Vec<ScanHost> {
   hosts
 }
 
-pub fn parse_file(path: &Path) -> Result<Vec<ScanHost>, AppError> {
+pub fn parse_file(path: &Path) -> Result<ImportResult, AppError> {
   let content = fs::read_to_string(path).map_err(|e| AppError::Other(e.to_string()))?;
   let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-  if ext == "xml" || content.trim_start().starts_with("<?xml") || content.contains("<nmaprun") {
-      return parse_xml(&content);
+  if ext == "nessus" || content.contains("<NessusClientData") {
+    return parse_nessus(&content);
   }
-  if ext == "gnmap" || content.contains("Host:") && content.contains("Ports:") {
-      return Ok(parse_gnmap(&content));
+  if ext == "gnmap" || (content.contains("Host:") && content.contains("Ports:")) {
+    return Ok(ImportResult { hosts: parse_gnmap(&content), findings: vec![] });
   }
-  parse_xml(&content)
+  // nmap, and masscan -oX (nmap-compatible XML)
+  Ok(ImportResult { hosts: parse_xml(&content)?, findings: vec![] })
 }
 
 #[cfg(test)]
@@ -197,5 +296,56 @@ mod tests {
     assert_eq!(hosts[0].hostname, "dc01.corp.com");
     assert_eq!(hosts[0].ports.len(), 2);
     assert_eq!(hosts[0].ports[0].service, "kerberos-sec");
+  }
+
+  const NESSUS: &str = r#"<?xml version="1.0"?><NessusClientData_v2><Report>
+    <ReportHost name="172.16.50.20">
+      <HostProperties>
+        <tag name="host-ip">172.16.50.20</tag>
+        <tag name="host-fqdn">db01.corp.com</tag>
+        <tag name="operating-system">Linux Kernel 5.4</tag>
+      </HostProperties>
+      <ReportItem port="445" protocol="tcp" svc_name="cifs" severity="3" pluginName="SMB Signing not required">
+        <description>Signing is not required.</description>
+        <cve>CVE-2016-2115</cve>
+        <cvss_base_score>5.3</cvss_base_score>
+        <see_also>https://example.test/a
+https://example.test/b</see_also>
+      </ReportItem>
+      <ReportItem port="0" protocol="tcp" svc_name="general" severity="0" pluginName="Nessus Scan Information">
+        <description>info only</description>
+      </ReportItem>
+    </ReportHost>
+  </Report></NessusClientData_v2>"#;
+
+  #[test]
+  fn parses_nessus_hosts_and_findings() {
+    let r = parse_nessus(NESSUS).unwrap();
+    assert_eq!(r.hosts.len(), 1);
+    assert_eq!(r.hosts[0].ip, "172.16.50.20");
+    assert_eq!(r.hosts[0].hostname, "db01.corp.com");
+    assert_eq!(r.hosts[0].os, "linux");
+    assert_eq!(r.hosts[0].ports.len(), 1);
+    assert_eq!(r.hosts[0].ports[0].port, "445");
+
+    assert_eq!(r.findings.len(), 1);
+    let f = &r.findings[0];
+    assert_eq!(f.title, "SMB Signing not required");
+    assert_eq!(f.severity, "high");
+    assert_eq!(f.host, "db01.corp.com");
+    assert_eq!(f.port, "445");
+    assert_eq!(f.cve, "CVE-2016-2115");
+    assert_eq!(f.cvss, "5.3");
+    assert_eq!(f.references.len(), 2);
+  }
+
+  #[test]
+  fn nmap_file_has_no_findings() {
+    use std::io::Write;
+    let mut tmp = tempfile::NamedTempFile::new().unwrap();
+    write!(tmp, "{XML}").unwrap();
+    let r = parse_file(tmp.path()).unwrap();
+    assert_eq!(r.hosts.len(), 1);
+    assert!(r.findings.is_empty());
   }
 }

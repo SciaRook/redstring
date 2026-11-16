@@ -3,7 +3,7 @@
 // read shape; Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
-export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex } from "../bindings"
+export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"
 export type { Settings_Serialize as Settings } from "../bindings"
 export type { CaseMeta_Serialize as CaseMeta } from "../bindings"
 export type { Engagement_Serialize as Engagement } from "../bindings"

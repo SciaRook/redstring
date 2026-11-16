@@ -332,7 +332,7 @@ fn environment(state: State<AppState>) -> EnvInfo {
 
 #[tauri::command]
 #[specta::specta]
-fn import_scan(path: String) -> Result<Vec<scan::ScanHost>, AppError> {
+fn import_scan(path: String) -> Result<scan::ImportResult, AppError> {
   scan::parse_file(std::path::Path::new(&path))
 }
 
