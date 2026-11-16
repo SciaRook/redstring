@@ -1,0 +1,263 @@
+import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { api, FindingTemplate } from "../../lib/api"
+import { useIntel } from "../../store/intel"
+import { useCanvas } from "../../store/canvas"
+import {
+  Finding,
+  EvidenceItem,
+  Severity,
+  SEVERITIES,
+  FINDING_STATUSES,
+  SEVERITY_COLOR,
+  newId,
+} from "./types"
+import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
+import { useApp, resolveImage, storageBase } from "../../store/app"
+import { convertFileSrc } from "@tauri-apps/api/core"
+import { Plus, Trash2, X } from "lucide-react"
+
+function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: string | undefined) => void }) {
+  const { t } = useTranslation()
+  const metrics = value ? parseVector(value) : DEFAULT_CVSS
+  const score = value ? baseScore(metrics) : null
+  return (
+    <details className="cvss">
+      <summary>
+        <span>CVSS: {score != null ? `${score?.toFixed(1)} (${cvssRating(score)})` : t("intel.findings.cvssNotSet")}</span>
+        {value && (
+          <button type="button" className="cvss-clear" onClick={(e) => { e.preventDefault(); onChange(undefined) }}>
+            {t("common.clear")}
+          </button>
+        )}
+      </summary>
+      <div className="cvss-grid">
+        {CVSS_METRICS.map((m) => (
+          <div key={m.key} className="field">
+            <label>{m.label}</label>
+            <select
+              value={metrics[m.key]}
+              onChange={(e) => onChange(buildVector({ ...metrics, [m.key]: e.target.value } as CvssMetrics))}
+            >
+              {m.options.map((o) => (
+                <option key={o.v} value={o.v}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </details>
+  )
+}
+
+export function FindingsTable() {
+  const { t } = useTranslation()
+  const { findings, setFindings } = useIntel()
+  const { nodes } = useCanvas()
+  const { current, settings, nameIndex } = useApp()
+  const imgUrl = (name: string) => {
+    if (!current || !settings) return ""
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), name)
+    return p ? convertFileSrc(p) : ""
+  }
+  const addShot = async (f: Finding, file: File) => {
+    if (!current) return
+    const dataUrl: string = await new Promise((res) => {
+      const r = new FileReader()
+      r.onload = () => res(r.result as string)
+      r.readAsDataURL(file)
+    })
+    const name = await api.saveImage(current.meta.name, dataUrl)
+    const item: EvidenceItem = { id: newId("e"), image: name, caption: "" }
+    up(f.id, { evidence: [...(f.evidence ?? []), item] })
+  }
+  const hostNodes = nodes
+    .filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
+    .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
+  const up = (id: string, patch: Partial<Finding>) =>
+    setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
+  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+
+  const [library, setLibrary] = useState<FindingTemplate[]>([])
+  useEffect(() => {
+    void api.loadFindingLibrary().then((lib) => setLibrary(lib.templates))
+  }, [])
+  const insertTemplate = (tpl: FindingTemplate) => {
+    setFindings([
+      {
+        id: newId("f"),
+        title: tpl.title,
+        severity: (tpl.severity || "medium") as Severity,
+        status: "open",
+        description: tpl.description,
+        remediation: tpl.remediation || undefined,
+        cwe: tpl.cwe || undefined,
+        cve: tpl.cve || undefined,
+        references: tpl.references.length ? tpl.references : undefined,
+        cvss: tpl.cvss || undefined,
+      },
+      ...findings,
+    ])
+  }
+
+  return (
+    <div className="panel" style={{ flex: 1 }}>
+      <div className="surface-head">
+        <strong>{t("intel.findings.title")}</strong>
+        <span className="spacer" />
+        {library.length > 0 && (
+          <select
+            className="lib-pick"
+            value=""
+            onChange={(e) => {
+              const tpl = library.find((x) => x.id === e.target.value)
+              if (tpl) insertTemplate(tpl)
+            }}
+          >
+            <option value="">{t("intel.findings.fromLibrary")}</option>
+            {library.map((x) => (
+              <option key={x.id} value={x.id}>{x.title}</option>
+            ))}
+          </select>
+        )}
+        <button
+          className="primary"
+          onClick={() =>
+            setFindings([
+              { id: newId("f"), title: "", severity: "medium", status: "open", description: "" },
+              ...findings,
+            ])
+          }
+        >
+          <Plus size={13} /> {t("intel.findings.add")}
+        </button>
+      </div>
+      {findings.length === 0 && <div className="hint">{t("intel.findings.empty")}</div>}
+      {sorted.map((f) => (
+        <div key={f.id} className="rule-card">
+          <div className="rule-head">
+            <span className="ring" style={{ background: SEVERITY_COLOR[f.severity] }} />
+            <input
+              className="finding-title"
+              placeholder={t("intel.findings.titlePlaceholder")}
+              value={f.title}
+              onChange={(e) => up(f.id, { title: e.target.value })}
+            />
+            <select value={f.severity} onChange={(e) => up(f.id, { severity: e.target.value as Finding["severity"] })}>
+              {SEVERITIES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <select value={f.status} onChange={(e) => up(f.id, { status: e.target.value as Finding["status"] })}>
+              {FINDING_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <button className="icon-btn" onClick={() => setFindings(findings.filter((x) => x.id !== f.id))}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+          <div className="rule-body">
+            <textarea
+              rows={3}
+              placeholder={t("intel.findings.descPlaceholder")}
+              value={f.description}
+              onChange={(e) => up(f.id, { description: e.target.value })}
+            />
+            <div className="field">
+              <label>{t("intel.findings.assets")}</label>
+              <div className="asset-chips">
+                {(f.assets ?? []).map((id) => {
+                  const node = nodes.find((n) => n.id === id)
+                  const label = node ? node.data.hostname || node.data.ip || node.data.label : id
+                  return (
+                    <span key={id} className="chip on" onClick={() => up(f.id, { assets: (f.assets ?? []).filter((x) => x !== id) })}>
+                      {label} <X size={11} />
+                    </span>
+                  )
+                })}
+                <select
+                  value=""
+                  onChange={(e) => e.target.value && up(f.id, { assets: [...(f.assets ?? []), e.target.value] })}
+                >
+                  <option value="">{t("intel.findings.addAsset")}</option>
+                  {hostNodes
+                    .filter((h) => !(f.assets ?? []).includes(h.id))
+                    .map((h) => (
+                      <option key={h.id} value={h.id}>{h.label}</option>
+                    ))}
+                </select>
+              </div>
+            </div>
+            <div className="input-grid">
+              <label>{t("intel.findings.cwe")}</label>
+              <input value={f.cwe ?? ""} placeholder="CWE-89" onChange={(e) => up(f.id, { cwe: e.target.value })} />
+              <label>{t("intel.findings.cve")}</label>
+              <input value={f.cve ?? ""} placeholder="CVE-2021-1234" onChange={(e) => up(f.id, { cve: e.target.value })} />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.remediation")}</label>
+              <textarea
+                rows={2}
+                placeholder={t("intel.findings.remediationPlaceholder")}
+                value={f.remediation ?? ""}
+                onChange={(e) => up(f.id, { remediation: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.references")}</label>
+              <textarea
+                rows={2}
+                placeholder={t("intel.findings.referencesPlaceholder")}
+                value={(f.references ?? []).join("\n")}
+                onChange={(e) => up(f.id, { references: e.target.value.split("\n") })}
+              />
+            </div>
+            <div className="field">
+              <label>{t("intel.findings.evidence")}</label>
+              <div className="evidence-grid">
+                {(f.evidence ?? []).map((ev) => (
+                  <figure key={ev.id} className="evidence-item">
+                    <img src={imgUrl(ev.image)} alt={ev.caption || ev.image} />
+                    <input
+                      placeholder={t("intel.findings.captionPlaceholder")}
+                      value={ev.caption ?? ""}
+                      onChange={(e) =>
+                        up(f.id, {
+                          evidence: (f.evidence ?? []).map((x) => (x.id === ev.id ? { ...x, caption: e.target.value } : x)),
+                        })
+                      }
+                    />
+                    <button
+                      className="icon-btn evidence-del"
+                      onClick={() => up(f.id, { evidence: (f.evidence ?? []).filter((x) => x.id !== ev.id) })}
+                    >
+                      <X size={12} />
+                    </button>
+                  </figure>
+                ))}
+                <label className="evidence-add">
+                  <Plus size={16} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) void addShot(f, file)
+                      e.target.value = ""
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+            <CvssEditor value={f.cvss} onChange={(cvss) => up(f.id, { cvss })} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
