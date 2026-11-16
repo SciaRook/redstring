@@ -1,4 +1,5 @@
 import { errorMessage } from "../../lib/errors"
+import { fileToDataUrl } from "../../lib/file"
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -131,11 +132,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
 
   const pickLogo = async (file: File) => {
     if (!current) return
-    const dataUrl: string = await new Promise((res) => {
-      const r = new FileReader()
-      r.onload = () => res(r.result as string)
-      r.readAsDataURL(file)
-    })
+    const dataUrl = await fileToDataUrl(file)
     const name = await api.saveImage(current.meta.name, dataUrl)
     setCov({ logo: name })
   }

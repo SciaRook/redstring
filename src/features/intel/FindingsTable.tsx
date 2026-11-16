@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { api, FindingTemplate } from "../../lib/api"
+import { fileToDataUrl } from "../../lib/file"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
 import {
@@ -62,11 +63,7 @@ export function FindingsTable() {
   }
   const addShot = async (f: Finding, file: File) => {
     if (!current) return
-    const dataUrl: string = await new Promise((res) => {
-      const r = new FileReader()
-      r.onload = () => res(r.result as string)
-      r.readAsDataURL(file)
-    })
+    const dataUrl = await fileToDataUrl(file)
     const name = await api.saveImage(current.meta.name, dataUrl)
     const item: EvidenceItem = { id: newId("e"), image: name, caption: "" }
     up(f.id, { evidence: [...(f.evidence ?? []), item] })

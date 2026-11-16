@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react"
 import { useTranslation } from "react-i18next"
+import { fileToDataUrl } from "../../lib/file"
 import CodeMirror, { ReactCodeMirrorRef } from "@uiw/react-codemirror"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { languages } from "@codemirror/language-data"
@@ -97,11 +98,7 @@ export default function NoteEditor({ path }: { path: string }) {
       e.preventDefault()
       const file = item.getAsFile()
       if (!file) return
-      const dataUrl: string = await new Promise((res) => {
-        const r = new FileReader()
-        r.onload = () => res(r.result as string)
-        r.readAsDataURL(file)
-      })
+      const dataUrl = await fileToDataUrl(file)
       const name = await api.saveImage(current.meta.name, dataUrl)
       const view = ref.current?.view
       if (view) {
