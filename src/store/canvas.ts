@@ -209,7 +209,7 @@ export function buildRoleMap(nodes: HostNode[]): Partial<Record<Role, NodeVars>>
   const roles: Partial<Record<Role, NodeVars>> = {}
   for (const n of nodes) {
     const role = n.data.role
-    if (role) roles[role as Role] = nodeToVars(n.data)
+    if (role) roles[role] = nodeToVars(n.data)
   }
   return roles
 }

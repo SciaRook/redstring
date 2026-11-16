@@ -24,7 +24,7 @@ import {
   FileKey,
   Users,
 } from "lucide-react"
-import { HostData, HostType, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
+import { HostData, HostNode, HostType, STATUS_COLOR, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
 import { useCanvas } from "../../store/canvas"
 
 const ICONS: Record<NodeIcon, typeof Server> = {
@@ -128,10 +128,10 @@ function SideDots({ data }: { data: HostData }) {
   )
 }
 
-function HostNodeView({ data, selected }: NodeProps) {
-  const d = data as HostData
+function HostNodeView({ data, selected }: NodeProps<HostNode>) {
+  const d = data
   const Icon = nodeIcon(d.type)
-  const ring = STATUS_COLOR[(d.status as Status) ?? "unscanned"]
+  const ring = STATUS_COLOR[d.status ?? "unscanned"]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
       <SideDots data={d} />
@@ -154,8 +154,8 @@ function HostNodeView({ data, selected }: NodeProps) {
   )
 }
 
-function GroupNodeView({ data, selected }: NodeProps) {
-  const d = data as HostData
+function GroupNodeView({ data, selected }: NodeProps<HostNode>) {
+  const d = data
   return (
     <div
       className={selected ? "sel" : ""}
@@ -185,8 +185,8 @@ function GroupNodeView({ data, selected }: NodeProps) {
   )
 }
 
-function NoteNodeView({ data, selected }: NodeProps) {
-  const d = data as HostData
+function NoteNodeView({ data, selected }: NodeProps<HostNode>) {
+  const d = data
   return (
     <div
       className={`rf-node ${selected ? "sel" : ""}`}
@@ -200,8 +200,8 @@ function NoteNodeView({ data, selected }: NodeProps) {
   )
 }
 
-function CommandNodeView({ data, selected }: NodeProps) {
-  const d = data as HostData
+function CommandNodeView({ data, selected }: NodeProps<HostNode>) {
+  const d = data
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
       <SideDots data={d} />

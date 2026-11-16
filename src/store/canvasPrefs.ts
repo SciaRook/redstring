@@ -4,11 +4,12 @@ import { EdgeRouting, EdgeKind } from "../features/canvas/types"
 const GLOBAL_KEY = "rs.edgeRouting"
 const KIND_KEY = "rs.edgeRoutingByKind"
 const ROUTINGS: EdgeRouting[] = ["curved", "straight", "bent", "microchip"]
+const isRouting = (v: string): v is EdgeRouting => ROUTINGS.some((r) => r === v)
 
 function storedGlobal(): EdgeRouting {
   try {
     const v = localStorage.getItem(GLOBAL_KEY)
-    if (v && (ROUTINGS as string[]).includes(v)) return v as EdgeRouting
+    if (v && isRouting(v)) return v
   } catch {}
   return "curved"
 }

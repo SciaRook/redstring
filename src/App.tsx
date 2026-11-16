@@ -77,14 +77,15 @@ export default function App() {
     window.setTimeout(() => setToast(""), 3500)
   }, [])
 
-  const openFixed = (id: string, title: string) => {
+  const openFixed = (id: TabKind, title: string) => {
     if (!app.current) return
-    app.openTab({ id, kind: id as TabKind, title })
+    app.openTab({ id, kind: id, title })
   }
 
   const activeTab = app.tabs.find((tb) => tb.id === app.activeTab)
   const activeDef = activeTab ? getView(activeTab.kind) : undefined
-  const hasInspector = !!app.current && !showSettings && !!activeDef?.inspector
+  const inspector = !app.current || showSettings ? undefined : activeDef?.inspector
+  const hasInspector = !!inspector
 
   const renderView = () => {
     if (showSettings) {
@@ -211,7 +212,7 @@ export default function App() {
         {hasInspector ? (
           <div className="work">
             <div className="work-main">{renderView()}</div>
-            {inspectorOpen && activeDef!.inspector!()}
+            {inspectorOpen && inspector && inspector()}
           </div>
         ) : (
           renderView()

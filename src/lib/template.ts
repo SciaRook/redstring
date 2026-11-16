@@ -41,7 +41,7 @@ export interface Rendered {
 const TOKEN = /\{\{\s*([^}]+?)\s*\}\}/g
 
 function isRole(name: string): name is Role {
-  return (ROLES as readonly string[]).includes(name)
+  return ROLES.some((r) => r === name)
 }
 
 function specialDefault(raw: string, ctx: Context): string | undefined {

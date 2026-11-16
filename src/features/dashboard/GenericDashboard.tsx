@@ -4,7 +4,7 @@ import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
 import { useTranslation } from "react-i18next"
-import { STATUS_COLOR, Status } from "../canvas/types"
+import { STATUS_COLOR } from "../canvas/types"
 import { Target } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
@@ -66,7 +66,7 @@ export default function GenericDashboard() {
             <tr key={n.id}>
               <td>{n.data.label} <span className="mono hint">{n.data.ip}</span></td>
               <td>
-                <span className="ring" style={{ background: STATUS_COLOR[(n.data.status as Status) ?? "unscanned"], display: "inline-block" }} />{" "}
+                <span className="ring" style={{ background: STATUS_COLOR[n.data.status ?? "unscanned"], display: "inline-block" }} />{" "}
                 {n.data.status ?? "unscanned"}
               </td>
               <td>
