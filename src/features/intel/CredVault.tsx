@@ -11,7 +11,7 @@ export function CredVault() {
   const { t } = useTranslation()
   const { creds, setCreds } = useIntel()
   const { nodes } = useCanvas()
-  const hosts = nodes.filter((n) => n.data.ip).map((n) => ({ ip: n.data.ip!, label: n.data.label }))
+  const hosts = nodes.flatMap((n) => (n.data.ip ? [{ ip: n.data.ip, label: n.data.label }] : []))
   const [open, setOpen] = useState<string | null>(null)
   const hashCreds = creds.filter((c) => c.type === "hash")
   const credLabel = (c: Credential) => `${c.domain ? `${c.domain}\\` : ""}${c.username || t("intel.creds.noUser")}`
