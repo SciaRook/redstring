@@ -91,6 +91,12 @@ export default function App() {
     if (showSettings) {
       return <SettingsPanel />
     }
+    const tab = app.tabs.find((tb) => tb.id === app.activeTab)
+    const def = tab ? getView(tab.kind) : undefined
+    // Note and reference views are path-based and open without a case.
+    if (tab?.path && def?.needsPath) {
+      return def.render({ path: tab.path, onToast: showToast, methodologyKind: app.current?.meta.kind ?? "generic" })
+    }
     if (!app.current) {
       return (
         <div className="center">
@@ -99,9 +105,7 @@ export default function App() {
         </div>
       )
     }
-    const tab = app.tabs.find((tb) => tb.id === app.activeTab)
     if (!tab) return <div className="center">{t("shell.noTab")}</div>
-    const def = getView(tab.kind)
     if (!def || (def.needsPath && !tab.path)) {
       return (
         <div className="center">
@@ -167,7 +171,7 @@ export default function App() {
       />
 
       <main className="main">
-        {app.current && !showSettings && (
+        {app.tabs.length > 0 && !showSettings && (
           <div className="tabbar">
             {app.tabs.map((tab) => {
               const active = app.activeTab === tab.id

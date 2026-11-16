@@ -52,8 +52,8 @@ const RENDER: Record<TabKind, (ctx: ViewContext) => ReactNode> = {
   intel: () => <IntelView />,
   report: (c) => <ReportBuilder onToast={c.onToast} />,
   engagement: () => <EngagementPanel />,
-  note: (c) => <NoteEditor key={c.path} path={c.path!} />,
-  reference: (c) => <ReferenceViewer key={c.path} path={c.path!} />,
+  note: (c) => <NoteEditor key={c.path} path={c.path ?? ""} />,
+  reference: (c) => <ReferenceViewer key={c.path} path={c.path ?? ""} />,
 }
 
 const INSPECTORS: Partial<Record<TabKind, () => ReactNode>> = {
