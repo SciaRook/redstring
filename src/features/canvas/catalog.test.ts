@@ -4,6 +4,7 @@ import { NODE_TYPES, NODE_ICONS, TYPE_LABEL, defaultOs, nodeTypeDef, HostType } 
 const TYPES: HostType[] = [
   "attacker", "windows", "linux", "dc", "web", "db",
   "firewall", "router", "generic", "group", "note", "command",
+  "switch", "vpn", "proxy", "cloud", "wifi", "fileshare", "mail", "adcs", "user",
 ]
 
 describe("node catalog", () => {

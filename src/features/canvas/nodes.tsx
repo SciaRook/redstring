@@ -14,8 +14,17 @@ import {
   Box,
   StickyNote,
   SquareTerminal,
+  Waypoints,
+  Lock,
+  Milestone,
+  Cloud,
+  Wifi,
+  FolderTree,
+  Mail,
+  FileKey,
+  Users,
 } from "lucide-react"
-import { HostData, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
+import { HostData, HostType, STATUS_COLOR, Status, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
 import { useCanvas } from "../../store/canvas"
 
 const ICONS: Record<NodeIcon, typeof Server> = {
@@ -30,6 +39,15 @@ const ICONS: Record<NodeIcon, typeof Server> = {
   box: Box,
   "sticky-note": StickyNote,
   "square-terminal": SquareTerminal,
+  waypoints: Waypoints,
+  lock: Lock,
+  milestone: Milestone,
+  cloud: Cloud,
+  wifi: Wifi,
+  "folder-tree": FolderTree,
+  mail: Mail,
+  "file-key": FileKey,
+  users: Users,
 }
 
 function SideDots({ data }: { data: HostData }) {
@@ -112,7 +130,7 @@ function SideDots({ data }: { data: HostData }) {
 
 function HostNodeView({ data, selected }: NodeProps) {
   const d = data as HostData
-  const Icon = ICONS[nodeTypeDef(d.type).icon] ?? Box
+  const Icon = nodeIcon(d.type)
   const ring = STATUS_COLOR[(d.status as Status) ?? "unscanned"]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
@@ -203,4 +221,8 @@ export const nodeTypes = {
   group: memo(GroupNodeView),
   note: memo(NoteNodeView),
   command: memo(CommandNodeView)
+}
+
+export function nodeIcon(type: HostType): typeof Server {
+  return ICONS[nodeTypeDef(type).icon] ?? Box
 }

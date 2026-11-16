@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, type DragEvent } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ReactFlow,
@@ -17,6 +17,7 @@ import {
   ConnectionMode,
   Viewport,
 } from "@xyflow/react"
+import { NodeLibrary, NODE_DND_MIME } from "./NodeLibrary"
 import { loadViewport, saveViewport } from "./viewport"
 import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
@@ -24,10 +25,10 @@ import { useTheme } from "../../store/theme"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, HostData, RedEdge, HostType, NODE_TYPES, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
+import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
-import { Undo2, Redo2, Cable, Plus, FileInput } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput, X } from "lucide-react"
 
 const edgeTypes = { microchip: MicrochipEdge }
 
@@ -43,6 +44,7 @@ function Flow() {
   const [showTunnels, setShowTunnels] = useState(true)
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
+  const [libOpen, setLibOpen] = useState(false)
   const active = useTheme((s) => s.active)
   const prefs = useCanvasPrefs()
 
@@ -152,19 +154,44 @@ function Flow() {
   )
 
   const create = useCallback(
-    (type: HostType) => {
-      const c = rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+    (type: HostType, pos?: { x: number; y: number }) => {
       const def = nodeTypeDef(type)
+      const at = pos ?? rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+      const position = pos ? at : { x: at.x + Math.random() * 60, y: at.y + Math.random() * 60 }
       addNode({
         id: newId(),
         type: def.view,
-        position: { x: c.x + Math.random() * 60, y: c.y + Math.random() * 60 },
+        position,
         data: { label: def.label, type, os: def.os ?? "", status: "unscanned" },
         ...(def.view === "group" ? { style: { width: 260, height: 180 } } : {}),
       })
     },
     [rf, addNode]
   )
+
+  const pick = useCallback(
+    (type: HostType) => {
+      create(type)
+      setLibOpen(false)
+    },
+    [create]
+  )
+
+  const onDrop = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault()
+      const type = e.dataTransfer.getData(NODE_DND_MIME) as HostType
+      if (!type) return
+      create(type, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+      setLibOpen(false)
+    },
+    [rf, create]
+  )
+
+  const onDragOver = useCallback((e: DragEvent) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = "move"
+  }, [])
 
   const onDragStop = useCallback(
     (node: HostNode) => {
@@ -181,12 +208,12 @@ function Flow() {
     <div className="view">
       <div className="main" style={{ flex: 1 }}>
         <div className="toolbar">
-          <Plus size={14} />
-          {NODE_TYPES.map((d) => (
-            <button key={d.type} className="tool-add" onClick={() => create(d.type)}>
-              {d.label}
+          <div className="node-library-anchor">
+            <button className="icon-btn" onClick={() => setLibOpen((v) => !v)}>
+              {libOpen ? <X size={14} /> : <Plus size={14} />} {t("canvas.addNode")}
             </button>
-          ))}
+            {libOpen && <NodeLibrary onPick={pick} onClose={() => setLibOpen(false)} />}
+          </div>
           <span className="spacer" />
           {note && <span className="pill ok">{note}</span>}
           <button className="icon-btn" onClick={importScan}>
@@ -202,7 +229,7 @@ function Flow() {
             <Redo2 size={14} />
           </button>
         </div>
-        <div className="canvas-host">
+        <div className="canvas-host" onDrop={onDrop} onDragOver={onDragOver}>
           <ReactFlow
             key={caseName}
             nodes={sortedNodes}
@@ -220,7 +247,10 @@ function Flow() {
             connectionMode={ConnectionMode.Loose}
             onNodeClick={(_, n) => select(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}
-            onPaneClick={() => select(null)}
+            onPaneClick={() => {
+              select(null)
+              setLibOpen(false)
+            }}
             onPaneContextMenu={(e) => e.preventDefault()}
             onDoubleClick={() => create("generic")}
             deleteKeyCode={["Delete", "Backspace"]}

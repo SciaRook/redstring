@@ -252,7 +252,8 @@
     "hideTunnels": "Hide tunnels",
     "imported": "Imported {{count}} hosts: {{added}} new, {{updated}} updated",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "addNode": "Add node"
   },
   "inspector": {
     "empty": "Select a node or connection to edit it. Double-click the canvas background to add a host.",

@@ -14,6 +14,15 @@ export type HostType =
   | "group"
   | "note"
   | "command"
+  | "switch"
+  | "vpn"
+  | "proxy"
+  | "cloud"
+  | "wifi"
+  | "fileshare"
+  | "mail"
+  | "adcs"
+  | "user"
 
 export type Status = "unscanned" | "enumerated" | "foothold" | "user" | "root"
 
@@ -137,6 +146,15 @@ export const NODE_ICONS = [
   "box",
   "sticky-note",
   "square-terminal",
+  "waypoints",
+  "lock",
+  "milestone",
+  "cloud",
+  "wifi",
+  "folder-tree",
+  "mail",
+  "file-key",
+  "users",
 ] as const
 export type NodeIcon = (typeof NODE_ICONS)[number]
 
@@ -162,6 +180,15 @@ export const NODE_TYPES: NodeTypeDef[] = [
   { type: "group", label: "Subnet", icon: "box", category: "structure", view: "group" },
   { type: "note", label: "Note", icon: "sticky-note", category: "structure", view: "note" },
   { type: "command", label: "Command", icon: "square-terminal", category: "structure", view: "command" },
+  { type: "switch", label: "Switch", icon: "waypoints", category: "infrastructure", view: "host" },
+  { type: "vpn", label: "VPN", icon: "lock", category: "infrastructure", view: "host" },
+  { type: "proxy", label: "Proxy / Jump", icon: "milestone", category: "infrastructure", view: "host" },
+  { type: "cloud", label: "Cloud Resource", icon: "cloud", category: "infrastructure", view: "host" },
+  { type: "wifi", label: "Wireless AP", icon: "wifi", category: "infrastructure", view: "host" },
+  { type: "fileshare", label: "File Share", icon: "folder-tree", category: "service", view: "host" },
+  { type: "mail", label: "Mail Server", icon: "mail", category: "service", view: "host" },
+  { type: "adcs", label: "AD Certificate Services", icon: "file-key", category: "identity", view: "host", os: "windows" },
+  { type: "user", label: "Domain User", icon: "users", category: "identity", view: "host" },
 ]
 
 const BY_TYPE = Object.fromEntries(NODE_TYPES.map((d) => [d.type, d])) as Record<HostType, NodeTypeDef>
