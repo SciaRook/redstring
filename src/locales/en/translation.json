@@ -106,6 +106,7 @@
     "canvas": "Canvas",
     "commands": "Commands",
     "payloads": "Payloads",
+    "cracking": "Cracking",
     "intel": "Intel",
     "report": "Report",
     "engagement": "Engagement",
@@ -305,5 +306,24 @@
     "listen": "Listen",
     "dest": "Dest",
     "active": "Active"
+  },
+  "cracking": {
+    "patterns": "Patterns",
+    "tokenHint": "Use {{token}} where the word goes",
+    "sample": "Sample word",
+    "rules": "Hashcat rules",
+    "ruleCount": "{{n}} rules",
+    "copy": "Copy",
+    "save": "Save .rule",
+    "saved": "Saved {{path}}",
+    "copied": "Copied",
+    "colPattern": "Pattern",
+    "colRule": "Rule",
+    "colExample": "Example",
+    "noToken": "needs the word token",
+    "command": "Hashcat command",
+    "mode": "Hash mode",
+    "fromVault": "From vault",
+    "pickHash": "Pick a captured hash..."
   }
 }

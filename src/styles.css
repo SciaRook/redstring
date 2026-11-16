@@ -711,6 +711,64 @@ h4 {
   margin-bottom: var(--sp-2);
 }
 
+.cracking-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  overflow: auto;
+}
+
+.crack-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+
+.crack-patterns {
+  width: 100%;
+  resize: vertical;
+}
+
+.crack-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.crack-sample input {
+  flex: 1;
+}
+
+.crack-invalid {
+  opacity: 0.5;
+}
+
+.crack-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.crack-cmd {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.crack-cmd code {
+  flex: 1;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
 .spacer {
   flex: 1;
 }

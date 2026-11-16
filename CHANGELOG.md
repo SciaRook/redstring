@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Credentials carry more depth: a hash format, a link to the hash a password was cracked from, and capture metadata (how and when). Hash credentials expose their NT and LM halves as cred tokens ({{cred.user.ntlm}}) for pass-the-hash.
 - A startup loading screen that shows what the app is loading, and shows a retry if startup fails.
 - Scan import reads Nessus .nessus files, adding their hosts to the canvas and their vulnerabilities to the findings vault.
+- A Cracking menu turns password patterns like !{{PASS}}$1234 into a hashcat rule file, previews each rule against a sample word, and builds the hashcat command with the mode set from a captured hash.
 
 ### Changed
 - Double-clicking the canvas no longer adds a host.

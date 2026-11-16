@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { LayoutDashboard, Network, Terminal, Skull, KeyRound, FileText, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Network, Terminal, Skull, KeyRound, FileText, ClipboardList, Unlock } from "lucide-react";
 import { getMethodology } from "./methodologies";
 import { VIEW_META, type TabKind } from "./viewKinds";
 import Dashboard from "../features/dashboard/Dashboard";
@@ -7,6 +7,7 @@ import GenericDashboard from "../features/dashboard/GenericDashboard";
 import NetworkCanvas from "../features/canvas/NetworkCanvas";
 import CommandGenerator from "../features/commands/CommandGenerator";
 import PayloadGenerator from "../features/payloads/PayloadGenerator";
+import CrackingView from "../features/cracking/CrackingView";
 import IntelView from "../features/intel/IntelView";
 import ReportBuilder from "../features/report/ReportBuilder";
 import EngagementPanel from "../features/engagement/EngagementPanel";
@@ -37,6 +38,7 @@ const ICONS: Record<TabKind, IconType> = {
   canvas: Network,
   commands: Terminal,
   payloads: Skull,
+  cracking: Unlock,
   intel: KeyRound,
   report: FileText,
   engagement: ClipboardList,
@@ -49,6 +51,7 @@ const RENDER: Record<TabKind, (ctx: ViewContext) => ReactNode> = {
   canvas: () => <NetworkCanvas />,
   commands: (c) => <CommandGenerator onToast={c.onToast} />,
   payloads: (c) => <PayloadGenerator onToast={c.onToast} />,
+  cracking: (c) => <CrackingView onToast={c.onToast} />,
   intel: () => <IntelView />,
   report: (c) => <ReportBuilder onToast={c.onToast} />,
   engagement: () => <EngagementPanel />,
