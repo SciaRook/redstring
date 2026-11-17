@@ -68,7 +68,7 @@
     },
     "packs": {
       "title": "Plugin packs",
-      "hint": "Content packs drop into the plugins folder and extend RedString without a rebuild. Installed packs are listed below.",
+      "hint": "Add your own payloads and reference sources. Put a pack in the plugins folder and it appears alongside the built-in content.",
       "openFolder": "Open plugins folder",
       "empty": "No packs installed yet.",
       "broken": "broken"

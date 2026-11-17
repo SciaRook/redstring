@@ -8,9 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Payload packs: drop a pack folder (pack.yaml + payloads.yaml) into the plugins directory and its payloads appear in the generator alongside the built-ins, overriding a built-in of the same id. The first step of the plugin system.
-- Reference-source packs: a reference pack (pack.yaml with kind reference, plus sources.yaml) adds your own documentation repos to the reference library, syncing and removing like the built-in sources.
-- Plugin packs section in Settings: see every installed pack with its kind, version and description, spot packs with a broken manifest, and open the plugins folder.
+- Add your own payloads: put a pack in the plugins folder and they appear in the generator next to the built-in ones, and can replace a built-in.
+- Add your own reference sources: a reference pack syncs your own documentation repositories into the library, the same as the built-in sources.
+- A Plugin packs section in Settings lists the packs you have installed, flags any that failed to load, and opens the plugins folder.
 
 ## [0.8.0] - 2026-11-17
 
