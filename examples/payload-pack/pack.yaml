@@ -1,0 +1,6 @@
+id: example-pack
+name: Example pack
+version: 1.0.0
+kind: payload
+author: you
+description: A sample pack. Copy this folder and edit it to make your own.

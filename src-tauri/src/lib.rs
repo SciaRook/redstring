@@ -349,6 +349,14 @@ fn list_packs() -> Vec<packs::PackSummary> {
   packs::summaries()
 }
 
+// Writes a working sample pack so a new user has something to open and copy.
+#[tauri::command]
+#[specta::specta]
+fn create_example_pack() -> Result<String, AppError> {
+  let dir = packs::create_example()?;
+  Ok(dir.to_string_lossy().into_owned())
+}
+
 // Returns the plugins directory, creating it so the frontend can open it.
 #[tauri::command]
 #[specta::specta]
@@ -503,7 +511,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
     environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
     reference_sources, sync_reference, remove_reference, read_reference, load_payload_packs,
-    list_packs, plugins_dir
+    list_packs, plugins_dir, create_example_pack
   ])
   .dangerously_cast_bigints_to_number()
 }

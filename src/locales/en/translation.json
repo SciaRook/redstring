@@ -70,7 +70,10 @@
       "title": "Plugin packs",
       "hint": "Add your own payloads and reference sources. Put a pack in the plugins folder and it appears alongside the built-in content.",
       "openFolder": "Open plugins folder",
-      "empty": "No packs installed yet.",
+      "emptyTitle": "No packs yet.",
+      "emptyBody": "Not sure where to start? Create an example pack, then open the folder to see how it is built and copy it.",
+      "createExample": "Create an example pack",
+      "created": "Example pack created. Open the plugins folder to see how it is built.",
       "broken": "broken"
     },
     "canvas": {

@@ -62,4 +62,5 @@ export const api = {
   loadPayloadPacks: commands.loadPayloadPacks,
   listPacks: commands.listPacks,
   pluginsDir: commands.pluginsDir,
+  createExamplePack: commands.createExamplePack,
 }

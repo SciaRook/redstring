@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Add your own payloads: put a pack in the plugins folder and they appear in the generator next to the built-in ones, and can replace a built-in.
 - Add your own reference sources: a reference pack syncs your own documentation repositories into the library, the same as the built-in sources.
-- A Plugin packs section in Settings lists the packs you have installed, flags any that failed to load, and opens the plugins folder.
+- A Plugin packs section in Settings lists the packs you have installed, flags any that failed to load, opens the plugins folder, and can create a working example pack to get you started.
 
 ## [0.8.0] - 2026-11-17
 

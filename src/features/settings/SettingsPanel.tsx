@@ -199,11 +199,25 @@ function PackManager() {
   const { t } = useTranslation()
   const [packs, setPacks] = useState<PackSummary[]>([])
   const [err, setErr] = useState("")
-  useEffect(() => { void api.listPacks().then(setPacks) }, [])
+  const [msg, setMsg] = useState("")
+  const refresh = () => api.listPacks().then(setPacks)
+  useEffect(() => { void refresh() }, [])
 
   const openFolder = async () => {
     try {
       await openPath(await api.pluginsDir())
+    } catch (e) {
+      setErr(errorMessage(e))
+    }
+  }
+
+  const createExample = async () => {
+    setErr("")
+    setMsg("")
+    try {
+      await api.createExamplePack()
+      setMsg(t("settings.packs.created"))
+      await refresh()
     } catch (e) {
       setErr(errorMessage(e))
     }
@@ -214,12 +228,20 @@ function PackManager() {
       <h3>{t("settings.packs.title")}</h3>
       <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.packs.hint")}</div>
       {err && <div className="pill warn" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{err}</div>}
+      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
       <div className="row" style={{ marginBottom: "var(--sp-2)" }}>
+        {packs.length === 0 && (
+          <button className="primary" style={{ flex: "none" }} onClick={createExample}>
+            {t("settings.packs.createExample")}
+          </button>
+        )}
         <button className="icon-btn" style={{ flex: "none" }} onClick={openFolder}>
           <FolderOpen size={13} /> {t("settings.packs.openFolder")}
         </button>
       </div>
-      {packs.length === 0 && <div className="hint">{t("settings.packs.empty")}</div>}
+      {packs.length === 0 && (
+        <div className="hint">{t("settings.packs.emptyTitle")} {t("settings.packs.emptyBody")}</div>
+      )}
       {packs.map((p) => (
         <div key={p.dir} className="ref-source">
           <div style={{ flex: 1, minWidth: 0 }}>
