@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useActivity } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
-import { PAYLOADS, GROUPS, Group, Platform } from "./payloads"
+import { GROUPS, Group, Platform, Payload, mergePayloadPacks } from "./payloads"
+import { api, PayloadEntry } from "../../lib/api"
 import { Copy, FileDown, Search } from "lucide-react"
 
 const ENCODINGS: { id: Encoding; label: string }[] = [
@@ -33,6 +34,11 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
   const [platform, setPlatform] = useState<Platform | "all">("all")
   const [enc, setEnc] = useState<Encoding>("raw")
   const [query, setQuery] = useState("")
+  const [packEntries, setPackEntries] = useState<PayloadEntry[]>([])
+  useEffect(() => {
+    void api.loadPayloadPacks().then(setPackEntries).catch(() => setPackEntries([]))
+  }, [])
+  const payloads = useMemo(() => mergePayloadPacks(packEntries), [packEntries])
 
   const ctx: Context = useMemo(
     () => ({ inputs: { lhost, lport }, roles: {}, vars: {}, settings: { lhost, lport } }),
@@ -41,14 +47,14 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
 
   const activeIsNote = tabs.find((t) => t.id === activeTab)?.kind === "note"
 
-  const list = PAYLOADS.filter((p) => {
+  const list = payloads.filter((p) => {
     if (group !== "all" && p.group !== group) return false
     if (platform !== "all" && p.platform !== "any" && p.platform !== platform) return false
     if (query && !(`${p.label} ${p.template}`.toLowerCase().includes(query.toLowerCase()))) return false
     return true
   })
 
-  const out = (p: (typeof PAYLOADS)[number]) => {
+  const out = (p: Payload) => {
     const text = render(p.template, ctx).text
     return p.encodable && enc !== "raw" ? encode(text, enc) : text
   }
@@ -70,12 +76,12 @@ export default function PayloadGenerator({ onToast }: { onToast: (m: string) => 
       <div className="cat-list">
         <div className={`cat ${group === "all" ? "on" : ""}`} onClick={() => setGroup("all")}>
           <span>{t("payloads.all")}</span>
-          <span className="tag">{PAYLOADS.length}</span>
+          <span className="tag">{payloads.length}</span>
         </div>
         {GROUPS.map((g) => (
           <div key={g.id} className={`cat ${group === g.id ? "on" : ""}`} onClick={() => setGroup(g.id)}>
             <span>{g.label}</span>
-            <span className="tag">{PAYLOADS.filter((p) => p.group === g.id).length}</span>
+            <span className="tag">{payloads.filter((p) => p.group === g.id).length}</span>
           </div>
         ))}
       </div>

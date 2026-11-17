@@ -46,6 +46,10 @@ pub fn config_dir() -> PathBuf {
   dirs::config_dir().unwrap_or_default().join("RedString")
 }
 
+pub fn plugins_dir() -> PathBuf {
+  config_dir().join("plugins")
+}
+
 fn settings_file() -> PathBuf {
   config_dir().join("settings.json")
 }

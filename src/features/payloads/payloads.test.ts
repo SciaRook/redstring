@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PAYLOADS } from "./payloads";
+import { PAYLOADS, mergePayloadPacks, packToPayload } from "./payloads";
 import { render, encode, Context } from "../../lib/template";
 
 const ctx: Context = { inputs: { lhost: "10.10.14.7", lport: "9001" }, roles: {}, vars: {}, settings: {} }
@@ -30,5 +30,22 @@ describe("payloads", () => {
   it("url encoding escapes spaces", () => {
     expect(encode("a b", "url")).toBe("a%20b")
     expect(encode("a b", "doubleurl")).toBe("a%2520b")
+  })
+})
+
+const entry = (id: string, group: string) => ({
+  id, group, label: id, platform: "linux", template: "x", encodable: false, pack: "p",
+})
+
+describe("payload packs", () => {
+  it("drops entries with an unknown group", () => {
+    expect(packToPayload(entry("a", "nope"))).toBeNull()
+    expect(packToPayload(entry("a", "reverse"))?.group).toBe("reverse")
+  })
+  it("appends valid pack entries and overrides bundled ids", () => {
+    const merged = mergePayloadPacks([entry("pack-only", "bind"), entry("rev-bash-i", "reverse")])
+    expect(merged.some((p) => p.id === "pack-only")).toBe(true)
+    expect(merged.filter((p) => p.id === "rev-bash-i").length).toBe(1)
+    expect(merged.length).toBe(PAYLOADS.length + 1)
   })
 })

@@ -42,6 +42,7 @@ export const commands = {
 	syncReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("sync_reference", { id }, options),
 	removeReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_reference", { id }, options),
 	readReference: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("read_reference", { path }, options),
+	loadPayloadPacks: (options?: InvokeOptions) => __TAURI_INVOKE<PayloadEntry_Serialize[]>("load_payload_packs", undefined, options),
 };
 
 /* Types */
@@ -159,6 +160,28 @@ export type NameIndex = {
 export type NoteEntry = {
 	name: string,
 	path: string,
+};
+
+export type PayloadEntry = PayloadEntry_Serialize | PayloadEntry_Deserialize;
+
+export type PayloadEntry_Deserialize = {
+	id?: string,
+	group?: string,
+	label?: string,
+	platform?: string,
+	template?: string,
+	encodable?: boolean,
+	pack?: string,
+};
+
+export type PayloadEntry_Serialize = {
+	id: string,
+	group: string,
+	label: string,
+	platform: string,
+	template: string,
+	encodable: boolean,
+	pack: string,
 };
 
 export type ReportPaths = ReportPaths_Serialize | ReportPaths_Deserialize;
