@@ -450,15 +450,14 @@ fn startup_index(app: tauri::AppHandle) {
   let vault_ok = s.vault().is_dir();
   let _ = app.emit("index-start", ());
   let mut stats = SyncStats::default();
-  if vault_ok {
-    if let Ok(done) = st
+  if vault_ok
+    && let Ok(done) = st
       .index
       .lock()
       .unwrap_or_else(std::sync::PoisonError::into_inner)
       .sync(&s.vault(), &s.index_roots, &s.cases_dir)
-    {
-      stats = done;
-    }
+  {
+    stats = done;
   }
   let ref_root = refs::reference_root();
   for src in refs::status().into_iter().filter(|x| x.synced) {

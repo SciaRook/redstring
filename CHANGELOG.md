@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-17
+
 ### Added
 - Canvas connections can be routed as curved, straight, bent or 'microchip' paths, per connection.
 - Set a default edge routing globally, and per-connection type in Settings. Individual connection routing overrides both of these settings.
@@ -33,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Double-clicking the canvas no longer adds a host.
 - The notes index now builds on a background thread at startup.
 - The OSCP dashboard reflects OffSec's new scaled scoring system. Points will track completion toward a total rather than a fixed 70-point pass line.
+- The frontend now talks to the backend through generated, type-checked bindings, hardening the IPC boundary.
 
 ### Fixed
 - Subnet containers are legible in dark mode and no longer hide the hosts inside them on the minimap.
@@ -129,7 +132,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...v0.5.0
