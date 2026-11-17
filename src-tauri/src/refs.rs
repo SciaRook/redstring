@@ -54,8 +54,34 @@ pub fn reference_root() -> PathBuf {
   config_dir().join("reference")
 }
 
-fn find(id: &str) -> Option<&'static Source> {
-  SOURCES.iter().find(|s| s.id == id)
+struct SourceDef {
+  id: String,
+  name: String,
+  url: String,
+  license: String,
+}
+
+// Bundled sources plus any from reference packs, the pack overriding a bundled id.
+fn all_sources() -> Vec<SourceDef> {
+  let mut out: Vec<SourceDef> = SOURCES
+    .iter()
+    .map(|s| SourceDef { id: s.id.into(), name: s.name.into(), url: s.url.into(), license: s.license.into() })
+    .collect();
+  for e in crate::packs::load_sources() {
+    match out.iter_mut().find(|s| s.id == e.id) {
+      Some(existing) => {
+        existing.name = e.name;
+        existing.url = e.url;
+        existing.license = e.license;
+      }
+      None => out.push(SourceDef { id: e.id, name: e.name, url: e.url, license: e.license }),
+    }
+  }
+  out
+}
+
+fn find(id: &str) -> Option<SourceDef> {
+  all_sources().into_iter().find(|s| s.id == id)
 }
 
 fn count_md(dir: &PathBuf) -> usize {
@@ -70,19 +96,13 @@ fn count_md(dir: &PathBuf) -> usize {
 
 pub fn status() -> Vec<SourceStatus> {
   let root = reference_root();
-  SOURCES
-    .iter()
+  all_sources()
+    .into_iter()
     .map(|s| {
-      let dir = root.join(s.id);
+      let dir = root.join(&s.id);
       let synced = dir.join(".git").is_dir();
-      SourceStatus {
-        id: s.id.into(),
-        name: s.name.into(),
-        url: s.url.into(),
-        license: s.license.into(),
-        synced,
-        files: if synced { count_md(&dir) } else { 0 },
-      }
+      let files = if synced { count_md(&dir) } else { 0 };
+      SourceStatus { id: s.id, name: s.name, url: s.url, license: s.license, synced, files }
     })
     .collect()
 }
@@ -121,7 +141,7 @@ pub fn sync(id: &str) -> Result<usize, AppError> {
     if dir.exists() {
       fs::remove_dir_all(&dir).map_err(|e| AppError::Other(e.to_string()))?;
     }
-    run_git(None, &["clone", "--depth", "1", "--filter=blob:none",  "--no-checkout", src.url, &d])?;
+    run_git(None, &["clone", "--depth", "1", "--filter=blob:none",  "--no-checkout", src.url.as_str(), &d])?;
   }
 
   run_git(Some(&d), &["config", "core.longpaths", "true"])?;
@@ -154,6 +174,8 @@ mod tests {
       assert!(!s.url.is_empty() && !s.license.is_empty());
     }
     let st = status();
-    assert_eq!(st.len(), SOURCES.len());
+    for s in SOURCES {
+      assert!(st.iter().any(|x| x.id == s.id));
+    }
   }
 }

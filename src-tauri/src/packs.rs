@@ -34,6 +34,15 @@ pub struct PayloadEntry {
   pub pack: String,
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SourceEntry {
+  pub id: String,
+  pub name: String,
+  pub url: String,
+  pub license: String,
+}
+
 fn discover_in(root: &Path) -> Vec<PackInfo> {
   let mut out = vec![];
   let Ok(rd) = fs::read_dir(root) else {
@@ -79,6 +88,27 @@ fn load_payloads_in(root: &Path) -> Vec<PayloadEntry> {
   out
 }
 
+pub fn load_sources() -> Vec<SourceEntry> {
+  load_sources_in(&plugins_dir())
+}
+
+fn load_sources_in(root: &Path) -> Vec<SourceEntry> {
+  let mut out = vec![];
+  for info in discover_in(root) {
+    if info.error.is_some() || info.manifest.kind != "reference" {
+      continue;
+    }
+    let Ok(text) = fs::read_to_string(info.dir.join("sources.yaml")) else {
+      continue;
+    };
+    let Ok(entries) = serde_yaml::from_str::<Vec<SourceEntry>>(&text) else {
+      continue;
+    };
+    out.extend(entries);
+  }
+  out
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -100,6 +130,24 @@ mod tests {
     assert_eq!(got[0].id, "rev-custom");
     assert_eq!(got[0].group, "reverse");
     assert_eq!(got[0].pack, "my-payloads");
+  }
+
+  #[test]
+  fn loads_sources_from_a_pack() {
+    let tmp = tempfile::tempdir().unwrap();
+    let pack = tmp.path().join("my-refs");
+    fs::create_dir_all(&pack).unwrap();
+    fs::write(pack.join("pack.yaml"), "id: my-refs\nname: Mine\nversion: 1.0.0\nkind: reference\n").unwrap();
+    fs::write(
+      pack.join("sources.yaml"),
+      "- id: myrepo\n  name: My Repo\n  url: https://example.com/repo\n  license: MIT\n",
+    )
+    .unwrap();
+
+    let got = load_sources_in(tmp.path());
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].id, "myrepo");
+    assert_eq!(got[0].url, "https://example.com/repo");
   }
 
   #[test]
