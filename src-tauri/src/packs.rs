@@ -22,6 +22,22 @@ pub struct PackInfo {
   pub error: Option<String>,
 }
 
+// A discovered pack flattened for the management view; error is set for a pack
+// whose manifest could not be read or parsed.
+#[derive(Serialize, Clone, Debug, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PackSummary {
+  pub id: String,
+  pub name: String,
+  pub version: String,
+  pub kind: String,
+  pub author: String,
+  pub description: String,
+  pub capabilities: Vec<String>,
+  pub dir: String,
+  pub error: Option<String>,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PayloadEntry {
@@ -109,6 +125,27 @@ fn load_sources_in(root: &Path) -> Vec<SourceEntry> {
   out
 }
 
+pub fn summaries() -> Vec<PackSummary> {
+  summaries_in(&plugins_dir())
+}
+
+fn summaries_in(root: &Path) -> Vec<PackSummary> {
+  discover_in(root)
+    .into_iter()
+    .map(|info| PackSummary {
+      id: info.manifest.id,
+      name: info.manifest.name,
+      version: info.manifest.version,
+      kind: info.manifest.kind,
+      author: info.manifest.author,
+      description: info.manifest.description,
+      capabilities: info.manifest.capabilities,
+      dir: info.dir.to_string_lossy().into_owned(),
+      error: info.error,
+    })
+    .collect()
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -148,6 +185,24 @@ mod tests {
     assert_eq!(got.len(), 1);
     assert_eq!(got[0].id, "myrepo");
     assert_eq!(got[0].url, "https://example.com/repo");
+  }
+
+  #[test]
+  fn summaries_report_manifest_and_errors() {
+    let tmp = tempfile::tempdir().unwrap();
+    let good = tmp.path().join("good");
+    fs::create_dir_all(&good).unwrap();
+    fs::write(good.join("pack.yaml"), "id: good\nname: Good\nversion: 1.0.0\nkind: payload\n").unwrap();
+    let bad = tmp.path().join("bad");
+    fs::create_dir_all(&bad).unwrap();
+    fs::write(bad.join("pack.yaml"), "::: not yaml :::").unwrap();
+
+    let s = summaries_in(tmp.path());
+    assert_eq!(s.len(), 2);
+    let good = s.iter().find(|x| x.id == "good").unwrap();
+    assert!(good.error.is_none());
+    assert_eq!(good.kind, "payload");
+    assert!(s.iter().any(|x| x.id.is_empty() && x.error.is_some()));
   }
 
   #[test]

@@ -66,6 +66,13 @@
       "files": "{{n}} files",
       "indexed": "{{id}}: indexed {{n}} files"
     },
+    "packs": {
+      "title": "Plugin packs",
+      "hint": "Content packs drop into the plugins folder and extend RedString without a rebuild. Installed packs are listed below.",
+      "openFolder": "Open plugins folder",
+      "empty": "No packs installed yet.",
+      "broken": "broken"
+    },
     "canvas": {
       "title": "Canvas",
       "hint": "Default routing for connections that do not set their own. A per-kind default overrides the global default, per-edge routing overrides both.",

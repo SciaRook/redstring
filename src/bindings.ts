@@ -43,6 +43,8 @@ export const commands = {
 	removeReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_reference", { id }, options),
 	readReference: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("read_reference", { path }, options),
 	loadPayloadPacks: (options?: InvokeOptions) => __TAURI_INVOKE<PayloadEntry_Serialize[]>("load_payload_packs", undefined, options),
+	listPacks: (options?: InvokeOptions) => __TAURI_INVOKE<PackSummary_Serialize[]>("list_packs", undefined, options),
+	pluginsDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("plugins_dir", undefined, options),
 };
 
 /* Types */
@@ -160,6 +162,32 @@ export type NameIndex = {
 export type NoteEntry = {
 	name: string,
 	path: string,
+};
+
+export type PackSummary = PackSummary_Serialize | PackSummary_Deserialize;
+
+export type PackSummary_Deserialize = {
+	id: string,
+	name: string,
+	version: string,
+	kind: string,
+	author: string,
+	description: string,
+	capabilities: string[],
+	dir: string,
+	error?: string | null,
+};
+
+export type PackSummary_Serialize = {
+	id: string,
+	name: string,
+	version: string,
+	kind: string,
+	author: string,
+	description: string,
+	capabilities: string[],
+	dir: string,
+	error: string | null,
 };
 
 export type PayloadEntry = PayloadEntry_Serialize | PayloadEntry_Deserialize;
