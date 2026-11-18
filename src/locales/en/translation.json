@@ -131,7 +131,9 @@
     "creds": "Credentials",
     "indexing": "Indexing...",
     "indexed": "Indexed {{n}} files",
-    "unsaved": "{{n}} unsaved"
+    "unsaved": "{{n}} unsaved",
+    "noVault": "Search off",
+    "noVaultHint": "Set a vault folder in Settings to turn on search, indexing and the offline reference library."
   },
   "dashboard": {
     "openCase": "Open a case.",
