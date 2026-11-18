@@ -42,3 +42,341 @@
   cwe: CWE-89
   references:
     - https://owasp.org/www-community/attacks/SQL_Injection
+
+# Web/application (OWASP)
+- id: reflected-xss
+  title: Reflected cross-site scripting
+  severity: high
+  description: "User input is echoed into a response without encoding, a crafted link runs attacker script in the victim's session."
+  remediation: "Contextually output-encode all user data and set a restrictive Content-Security-Policy."
+  cwe: CWE-79
+  references: 
+    - https://owasp.org/www-community/attacks/xss/
+
+- id: stored-xss
+  title: Stored cross-site scripting
+  severity: high
+  description: "Attacker input is saved and later rendered to other users without encoding, running script in their sessions."
+  remediation: "Encode on output, validate on input, and apply a Content-Security-Policy that blocks inline script."
+  cwe: CWE-79
+  references: 
+    - https://owasp.org/www-community/attacks/xss/
+
+- id: broken-access-control
+  title: Broken access control
+  severity: high
+  description: "The application does not enforce authorisation, so a user can reach functions or data outside their role."
+  remediation: "Enforce server-side authorisation checks on every request and deny by default."
+  cwe: CWE-284
+  references: 
+    - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+
+- id: idor
+  title: Insecure direct object reference
+  severity: high
+  description: "An object identifier in the request is trusted without an ownership check, exposing other users' records."
+  remediation: "Check that the authenticated user owns or may access each referenced object server-side."
+  cwe: CWE-639
+  references: 
+    - https://cwe.mitre.org/data/definitions/639.html
+
+- id: ssrf
+  title: Server-side request forgery
+  severity: high
+  description: "The server fetches a user-supplied URL, letting an attacker reach internal services and cloud metadata."
+  remediation: "Allowlist destination hosts, resolve and validate addresses, and block link-local and internal ranges."
+  cwe: CWE-918
+  references: 
+    - https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
+
+- id: xxe
+  title: XML external entity injection
+  severity: high
+  description: "An XML parser resolves external entities, allowing file disclosure and server-side requests."
+  remediation: "Disable external entity and DTD processing in the XML parser."
+  cwe: CWE-611
+  references: 
+    - https://owasp.org/www-community/vulnerabilities/XML_External_Entity_(XXE)_Processing
+
+- id: insecure-deserialization
+  title: Insecure deserialization
+  severity: critical
+  description: "Untrusted serialized data is deserialized, allowing object injection and often remote code execution."
+  remediation: "Avoid deserializing untrusted input. Use data-only formats and signed, type-restricted deserializers."
+  cwe: CWE-502
+  references: 
+    - https://cwe.mitre.org/data/definitions/502.html
+
+- id: os-command-injection
+  title: OS command injection
+  severity: critical
+  description: "User input reaches a shell command unsanitised, allowing arbitrary commands on the host."
+  remediation: "Call programs with argument arrays, never a shell string, and validate input against an allowlist."
+  cwe: CWE-78
+  references: 
+    - https://owasp.org/www-community/attacks/Command_Injection
+
+- id: path-traversal
+  title: Path traversal
+  severity: high
+  description: "A user-controlled path is used without canonicalisation, letting an attacker read or write files outside the intended directory."
+  remediation: "Canonicalise paths and confirm they stay within an allowed base directory before use."
+  cwe: CWE-22
+  references: 
+    - https://owasp.org/www-community/attacks/Path_Traversal
+
+- id: unrestricted-file-upload
+  title: Unrestricted file upload
+  severity: high
+  description: "The application accepts uploads without validating type or location, enabling webshell upload and code execution."
+  remediation: "Validate type and extension, store outside the web root, and serve with a non-executable handler."
+  cwe: CWE-434
+  references: 
+    - https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload
+
+- id: open-redirect
+  title: Open redirect
+  severity: low
+  description: "A redirect target is taken from user input, letting an attacker send victims to a malicious site under a trusted domain."
+  remediation: "Redirect only to an allowlist of internal paths, never redirect to a user-supplied URL."
+  cwe: CWE-601
+  references: 
+    - https://cwe.mitre.org/data/definitions/601.html
+
+- id: csrf
+  title: Cross-site request forgery
+  severity: medium
+  description: "State-changing requests lack an anti-forgery token, a malicious page can act as the logged-in user."
+  remediation: "Require a per-session anti-CSRF token on state-changing requests and set SameSite cookies."
+  cwe: CWE-352
+  references: 
+    - https://owasp.org/www-community/attacks/csrf
+
+- id: missing-security-headers
+  title: Missing security headers
+  severity: low
+  description: "Responses omit headers such as Content-Security-Policy, HSTS and X-Content-Type-Options, weakening browser-side defences."
+  remediation: "Set CSP, Strict-Transport-Security, X-Content-Type-Options and a frame-ancestors policy on all responses."
+  cwe: CWE-693
+  references: 
+    - https://owasp.org/www-project-secure-headers/
+
+- id: sensitive-data-exposure
+  title: Sensitive data exposure
+  severity: medium
+  description: "Confidential data is returned or stored without need or protection, widening the impact of any access."
+  remediation: "Return only required fields, mask or omit secrets, and encrypt sensitive data at rest."
+  cwe: CWE-200
+  references: 
+    - https://cwe.mitre.org/data/definitions/200.html
+
+- id: verbose-error-messages
+  title: Verbose error messages
+  severity: low
+  description: "Errors return stack traces or internal details that help an attacker map the application and its stack."
+  remediation: "Return generic errors to users and log the detail server-side only."
+  cwe: CWE-209
+  references: 
+    - https://cwe.mitre.org/data/definitions/209.html
+
+- id: hardcoded-credentials
+  title: Hard-coded credentials
+  severity: high
+  description: "Credentials or API keys are embedded in source, configuration or client code where anyone with the artefact can read them."
+  remediation: "Move secrets to a secret manager or environment configuration and rotate any that were exposed."
+  cwe: CWE-789
+  references: 
+    - https://cwe.mitre.org/data/definitions/789.html
+
+- id: jwt-improper-validation
+  title: Improper JWT validation
+  severity: high
+  description: "Tokens are accepted with an unverified signature, the alg:none header, or a weak shared secret, allowing forgery."
+  remediation: "Verify the signature with a pinned algorithm and a strong key, and reject alg:none."
+  cwe: CWE-347
+  references: 
+    - https://cwe.mitre.org/data/definitions/347.html
+
+- id: session-fixation
+  title: Session fixation
+  severity: medium
+  description: "The session identifier is not rotated at login, so an attacker who sets it beforehand can ride the authenticated session."
+  remediation: "Issue a new session identifier on every privilege change and on login."
+  cwe: CWE-384
+  references: 
+    - https://owasp.org/www-community/attacks/Session_fixation
+
+- id: directory-listing
+  title: Directory listing enabled
+  severity: low
+  description: "The web server lists directory contents, exposing files that were not meant to be discoverable."
+  remediation: "Disable automatic discovery indexing on the web server."
+  cwe: CWE-548
+  references: 
+    - https://cwe.mitre.org/data/definitions/548.html
+
+- id: clickjacking
+  title: Clickjacking
+  severity: low
+  description: "The application can be framed by another site, allowing UI-redress attacks against authenticated users."
+  remediation: "Set frame-ancestors in CSP and X-Frame-Options to deny framing by other origins."
+  cwe: CWE-1021
+  references: 
+    - https://owasp.org/www-community/attacks/clickjacking
+
+- id: weak-tls
+  title: Weak TLS configuration
+  severity: medium
+  description: "The service permits obsolete protocols or ciphers (SSLv3, TLS 1.0/1.1, RC4, export suites), weakening transport security."
+  remediation: "Allow only TLS 1.2+ with modern cipher suites and disable legacy protocols and renegotiation."
+  cwe: CWE-326
+  references:
+    - https://cwe.mitre.org/data/definitions/326.html
+
+# Active directory/Windows
+
+- id: kerberoasting
+  title: Kerberoastable service accounts
+  severity: high
+  description: "Service accounts with an SPN allow any domain user to request a ticket and crack the account password offline."
+  remediation: "Use long random or group-managed service account passwords and remove unnecessary SPNs."
+  cwe: CWE-522
+  references: 
+    - https://attacks.mitre.org/techniques/T1558/003/
+
+- id: asrep-roasting
+  title: AS-REP roastable accounts
+  severity: high
+  description: "Accounts with Kerberos pre-authentication disabled let an attacker obtain a crackable hash without credentials."
+  remediation: "Require Kerberos pre-authentication on all accounts and use strong passwords."
+  cwe: CWE-522
+  references: 
+    - https://attack.mitre.org/techniques/T1558/004/
+
+- id: llmnr-nbtns-poisoning
+  title: LLMNR / NBT-NS poisoning
+  severity: high
+  description: "Name-resolution fallback protocols let an attacker on the LAN capture and relay NetNTLM authentication."
+  remediation: "Disable LLMNR and NBT-NS via Group Policy and enforce SMB signing."
+  cwe: CWE-290
+  references: 
+    - https://attack.mitre.org/techniques/T1557/001/
+
+- id: smb-signing-disabled
+  title: SMB signing not required
+  severity: medium
+  description: "Hosts do not require SMB signing, allowing captured NetNTLM authentication to be relayed to them."
+  remediation: "Require SMB signing on all hosts via Group Policy."
+  cwe: CWE-287
+  references: 
+    - https://attack.mitre.org/techniques/T1557/001/
+
+- id: unconstrained-delegation
+  title: Unconstrained delegation
+  severity: high
+  description: "A host configured for unconstrained delegation caches the TGTs of any user that authenticates to it, enabling impersonation."
+  remediation: "Remove unconstrained delegation. Use constrained or resource-based delegation and mark sensitive accounts non-delegable."
+  cwe: CWE-269
+  references: 
+    - https://attack.mitre.org/techniques/T1558/
+
+- id: resource-based-delegation-abuse
+  title: Resource-based constrained delegation abuse
+  severity: high
+  description: "Write access to a computer object lets an attacker set msDS-AllowedToActOnBehalfOfOtherIdentity and impersonate any user to it."
+  remediation: "Restrict who can write computer object attributes and audit msDS-AllowedToActOnBehalfOfOtherIdentity."
+  cwe: CWE-269
+  references: 
+    - https://attack.mitre.org/techniques/T1558/
+
+- id: adcs-vulnerable-template
+  title: Vulnerable AD CS certificate template
+  severity: critical
+  description: "A certificate template lets low-privileged users request a certificate that authenticates as another account (ESC1-class)."
+  remediation: "Remove enrollee-supplied SAN and client-auth from low-privilege templates and restrict enrollment rights."
+  cwe: CWE-269
+  references:
+    - https://attack.mitre.org/techniques/T1649/
+
+- id: gpp-cpassword
+  title: Group Policy Preferences password
+  severity: high
+  description: "A GPP XML in SYSVOL contains a cpassword encrypted with a Microsoft-published key, recoverable by any domain user."
+  remediation: "Remove GPP items that store passwords and rotate any exposed accounts."
+  cwe: CWE-257
+  references:
+    - https://attack.mitre.org/techniques/T1552/006/
+
+- id: local-admin-password-reuse
+  title: Reused local administrator password
+  severity: high
+  description: "A shared local administrator password across hosts lets one compromised machine's hash move laterally to the rest."
+  remediation: "Deploy LAPS so every host has a unique, rotated local administrator password."
+  cwe: CWE-522
+  references:
+    - https://attack.mitre.org/techniques/T1550/002/
+
+- id: anonymous-ldap-smb
+  title: Anonymous LDAP / SMB access
+  severity: medium
+  description: "Null or anonymous binds expose domain users, groups and shares that aid targeting and credential attacks."
+  remediation: "Disable anonymous LDAP binds and null SMB sessions, and restrict share and directory permissions."
+  cwe: CWE-287
+  references:
+    - https://cwe.mitre.org/data/definitions/287.html
+
+- id: machine-account-quota
+  title: Non-zero machine account quota
+  severity: medium
+  description: "The default quota lets any domain user add computer accounts, a prerequisite for RBCD and some relay attacks."
+  remediation: "Set ms-DS-MachineAccountQuota to 0 and delegate machine joins to a controlled group."
+  cwe: CWE-269
+  references:
+    - https://attack.mitre.org/techniques/T1136/
+
+- id: print-spooler-enabled
+  title: Print Spooler enabled on servers
+  severity: medium
+  description: "The Print Spooler service lets an attacker coerce machine authentication (PrinterBug) toward relay or delegation attacks."
+  remediation: "Disable the Print Spooler service on servers and domain controllers that do not need it."
+  cwe: CWE-269
+  references:
+    - https://attack.mitre.org/techniques/T1187/
+
+# Network/infrastructure
+
+- id: unauthenticated-data-service
+  title: Unauthenticated data service
+  severity: high
+  description: "A database or cache (Redis, MongoDB, Memcached, Elastic) is reachable without authentication, exposing or altering its data."
+  remediation: "Require authentication, bind to localhost or an internal interface, and firewall the port."
+  cwe: CWE-306
+  references:
+    - https://cwe.mitre.org/data/definitions/306.html
+
+- id: snmp-default-community
+  title: Default SNMP community string
+  severity: medium
+  description: "SNMP answers to a default community such as public or private, leaking device and sometimes credential data."
+  remediation: "Change community strings, restrict SNMP by source, and use SNMPv3 with authentication and privacy."
+  cwe: CWE-521
+  references:
+    - https://cwe.mitre.org/data/definitions/521.html
+
+- id: ipmi-hash-disclosure
+  title: IPMI 2.0 authentication hash disclosure
+  severity: high
+  description: "IPMI 2.0 (RAKP) returns a crackable password hash to any requester, and cipher-zero may bypass authentication entirely."
+  remediation: "Restrict IPMI/BMC management interfaces to an isolated network and set strong unique passwords; disable cipher zero."
+  cwe: CWE-287
+  references:
+    - https://cwe.mitre.org/data/definitions/287.html
+
+- id: outdated-software-eol
+  title: End-of-life software in use
+  severity: high
+  description: "Software past end-of-life no longer receives security fixes, so known vulnerabilities remain permanently unpatched."
+  remediation: "Upgrade to a supported version or replace the product, and isolate it until then."
+  cwe: CWE-1104
+  references:
+    - https://cwe.mitre.org/data/definitions/1104.html
