@@ -1813,6 +1813,7 @@ input.dot-iface {
   display: flex;
   width: 100%;
   min-height: 0;
+  flex: 1;
 }
 
 .cred-tokens {
