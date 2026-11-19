@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
 import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
-import { Plus, Trash2, Download, ChevronDown } from "lucide-react"
+import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff } from "lucide-react"
 
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
 
@@ -13,6 +13,7 @@ export function CredVault() {
   const { nodes } = useCanvas()
   const hosts = nodes.flatMap((n) => (n.data.ip ? [{ ip: n.data.ip, label: n.data.label }] : []))
   const [open, setOpen] = useState<string | null>(null)
+  const [reveal, setReveal] = useState(false)
   const hashCreds = creds.filter((c) => c.type === "hash")
   const credLabel = (c: Credential) => `${c.domain ? `${c.domain}\\` : ""}${c.username || t("intel.creds.noUser")}`
 
@@ -69,6 +70,14 @@ export function CredVault() {
         <strong>{t("intel.creds.title")}</strong>
         <span className="spacer" />
         <button
+          className="icon-btn"
+          title={reveal ? t("intel.creds.hide") : t("intel.creds.reveal")}
+          aria-pressed={reveal}
+          onClick={() => setReveal((v) => !v)}
+        >
+          {reveal ? <EyeOff size={13} /> : <Eye size={13} />}
+        </button>
+        <button
           className="primary"
           onClick={() =>
             setCreds([
@@ -98,7 +107,11 @@ export function CredVault() {
                 <input className="mono" value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
               </td>
               <td>
-                <input className="mono cred-secret" value={c.secret} onChange={(e) => up(c.id, { secret: e.target.value })} />
+                <input
+                  className="mono cred-secret"
+                  type={reveal ? "text" : "password"}
+                  value={c.secret}
+                  onChange={(e) => up(c.id, { secret: e.target.value })} />
               </td>
               <td>
                 <select value={c.type} onChange={(e) => up(c.id, { type: e.target.value as Credential["type"] })}>
@@ -221,7 +234,7 @@ export function CredVault() {
             <div key={h.id} className="harvest-row">
               <span className="mono" style={{ flex: 1 }}>
                 {h.domain ? `${h.domain}\\` : ""}
-                {h.username || t("intel.creds.noUser")} : {h.secret} <span className="tag">{h.source}</span>
+                {h.username || t("intel.creds.noUser")} : {reveal ? h.secret : "••••••••"} <span className="tag">{h.source}</span>
               </span>
               <button className="icon-btn" onClick={() => setCreds([{ ...h, id: newId("c") }, ...creds])}>
                 <Download size={13} /> {t("intel.creds.addToVault")}

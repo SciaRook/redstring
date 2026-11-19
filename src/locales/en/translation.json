@@ -172,7 +172,9 @@
       "capturedVia": "Captured via",
       "capturedViaPlaceholder": "tool or method (secretsdump, Responder, mimikatz)",
       "capturedAt": "Captured at",
-      "notes": "Notes"
+      "notes": "Notes",
+      "reveal": "Show secrets",
+      "hide": "Hide secrets"
     },
     "findings": {
       "title": "Findings",
