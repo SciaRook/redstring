@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.
+- Credential secrets are now masked by default in the vault, with a show/hide toggle.
 
 ### Fixed
 - Corrected three reverse-shell payloads (bash read-line, Ruby, socat) that were malformed and failed when run.
