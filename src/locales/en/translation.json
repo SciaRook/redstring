@@ -191,7 +191,9 @@
       "remediationPlaceholder": "How to fix or mitigate this",
       "references": "References",
       "referencesPlaceholder": "One link or citation per line",
-      "cvssNotSet": "not scored"
+      "cvssNotSet": "not scored",
+      "searchLibrary": "Search findings...",
+      "noMatches": "No matching templates"
     },
     "activity": {
       "title": "Activity log",

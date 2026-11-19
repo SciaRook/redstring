@@ -14,6 +14,7 @@ import {
   newId,
 } from "./types"
 import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRating, parseVector } from "../../lib/cvss"
+import { FindingLibraryPicker } from "./FindingLibraryPicker"
 import { useApp, resolveImage, storageBase } from "../../store/app"
 import { convertFileSrc } from "@tauri-apps/api/core"
 import { Plus, Trash2, X } from "lucide-react"
@@ -102,21 +103,7 @@ export function FindingsTable() {
       <div className="surface-head">
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />
-        {library.length > 0 && (
-          <select
-            className="lib-pick"
-            value=""
-            onChange={(e) => {
-              const tpl = library.find((x) => x.id === e.target.value)
-              if (tpl) insertTemplate(tpl)
-            }}
-          >
-            <option value="">{t("intel.findings.fromLibrary")}</option>
-            {library.map((x) => (
-              <option key={x.id} value={x.id}>{x.title}</option>
-            ))}
-          </select>
-        )}
+        <FindingLibraryPicker library={library} onPick={insertTemplate} />
         <button
           className="primary"
           onClick={() =>
