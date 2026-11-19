@@ -15,12 +15,13 @@ import EngagementPanel from "../features/engagement/EngagementPanel";
 import NoteEditor from "../features/editor/NoteEditor";
 import ReferenceViewer from "../features/search/ReferenceViewer";
 import Inspector from "../features/canvas/Inspector";
+import { ToastFn } from "../features/shell/Toast";
 
 type IconType = ComponentType<{ size?: number | string }>
 
 export interface ViewContext {
   path?: string
-  onToast: (m: string) => void
+  onToast: ToastFn
   methodologyKind: string
 }
 

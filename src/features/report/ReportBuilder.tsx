@@ -19,9 +19,10 @@ import { formatDate } from "../../lib/format";
 import { Cover, DEFAULT_COVER, ReportState } from "./reportState";
 import { CoverForm } from "./CoverForm";
 import { ReportToolbar, ExportFormat } from "./ReportToolbar";
+import { ToastFn } from "../shell/Toast";
 import { ChevronUp, ChevronDown } from "lucide-react";
 
-export default function ReportBuilder({ onToast }: { onToast: (m: string) => void }) {
+export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const { current, settings, nameIndex, env } = useApp()
   const { nodes } = useCanvas()
@@ -206,7 +207,7 @@ export default function ReportBuilder({ onToast }: { onToast: (m: string) => voi
     try {
       await action()
     } catch (e) {
-      onToast(errorMessage(e))
+      onToast(errorMessage(e), "error")
     }
     setBusy(false)
   }

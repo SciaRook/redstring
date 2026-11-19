@@ -5,13 +5,14 @@ import { ask } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { useApp } from "../../store/app"
 import { keyActivate } from "../../lib/keyActivate"
+import { ToastFn } from "./Toast"
 import { Plus, FileText, FilePlus2, Trash2 } from "lucide-react"
 
 interface ExplorerProps {
   showSettings: boolean
   onShowSettings: (v: boolean) => void
   onNewCase: () => void
-  onToast: (m: string) => void
+  onToast: ToastFn
 }
 
 export default function Explorer({ showSettings, onShowSettings, onNewCase, onToast }: ExplorerProps) {
@@ -27,7 +28,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
       app.openTab({ id: path, kind: "note", title: newNote.trim(), path })
       setNewNote("")
     } catch (e) {
-      onToast(errorMessage(e))
+      onToast(errorMessage(e), "error")
     }
   }
 
@@ -41,7 +42,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
       await app.deleteCase(name)
       onToast(`Deleted ${name}`)
     } catch (e) {
-      onToast(errorMessage(e))
+      onToast(errorMessage(e), "error")
     }
   }
 

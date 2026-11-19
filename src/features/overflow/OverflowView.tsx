@@ -9,8 +9,9 @@ import {
   patternCreate, patternOffset, parseBadChars, goodBytes,
   toPython, toCArray, badCharString, fuzzerScript, exploitScript,
 } from "./overflow"
+import { ToastFn } from "../shell/Toast"
 
-export default function OverflowView({ onToast }: { onToast: (m: string) => void }) {
+export default function OverflowView({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const settings = useApp((s) => s.settings)
   const lhost = settings?.lhost ?? ""
@@ -51,7 +52,7 @@ export default function OverflowView({ onToast }: { onToast: (m: string) => void
       const p = await api.exportData(dir, name, content)
       onToast(t("overflow.saved", { path: p }))
     } catch (e) {
-      onToast(errorMessage(e))
+      onToast(errorMessage(e), "error")
     }
   }
 

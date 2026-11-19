@@ -7,6 +7,7 @@ import { render, encode, Encoding, Context } from "../../lib/template"
 import { GROUPS, Group, Platform, Payload, mergePayloadPacks } from "./payloads"
 import { api, PayloadEntry } from "../../lib/api"
 import { Copy, FileDown, Search } from "lucide-react"
+import { ToastFn } from "../shell/Toast"
 
 const ENCODINGS: { id: Encoding; label: string }[] = [
   { id: "raw", label: "raw" },
@@ -23,7 +24,7 @@ export function insertIntoNote(text: string) {
   window.dispatchEvent(new CustomEvent("redstring:insert", { detail: text }))
 }
 
-export default function PayloadGenerator({ onToast }: { onToast: (m: string) => void }) {
+export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const { settings, activeTab, tabs } = useApp()
   const { nodes } = useCanvas()

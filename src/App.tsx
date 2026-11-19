@@ -10,6 +10,7 @@ import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import StatusBar from "./features/shell/StatusBar"
+import { Toast, ToastKind } from "./features/shell/Toast"
 import { RAIL_VIEWS, getView } from "./lib/views"
 import { keyActivate } from "./lib/keyActivate"
 import { useTranslation } from "react-i18next"
@@ -23,7 +24,7 @@ export default function App() {
   const canvas = useCanvas()
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
-  const [toast, setToast] = useState("")
+  const [toast, setToast] = useState<{ message: string; kind: ToastKind } | null>(null)
   const { t } = useTranslation()
 
   const [explorerCollapsed, setExplorerCollapsed] = useState(() => {
@@ -73,9 +74,8 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey)
   }, [app.activeTab])
 
-  const showToast = useCallback((m: string) => {
-    setToast(m)
-    window.setTimeout(() => setToast(""), 3500)
+  const showToast = useCallback((message: string, kind: ToastKind = "ok") => {
+    setToast({ message, kind})
   }, [])
 
   const openFixed = (id: TabKind, title: string) => {
@@ -227,7 +227,7 @@ export default function App() {
       {showNew && <NewCaseDialog onClose={() => setShowNew(false)} />}
       <CommandPalette />
       <BootScreen />
-      {toast && <div className="toast">{toast}</div>}
+      {toast && <Toast message={toast.message} kind={toast.kind} onClose={() => setToast(null)} />}
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { render, evalWhen, Context } from "../../lib/template";
 import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
 import { useIntel } from "../../store/intel";
+import { ToastFn } from "../shell/Toast";
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {
@@ -16,7 +17,7 @@ function rolesPresent(rule: Rule, ctx: Context): string[] {
   })
 }
 
-export default function CommandGenerator({ onToast }: { onToast: (m: string) => void }) {
+export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const { rules, settings, current, openTab, activeTab, tabs } = useApp()
   const activeIsNote = tabs.find((t) => t.id === activeTab)?.kind === "note"

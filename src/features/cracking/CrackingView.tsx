@@ -6,10 +6,11 @@ import { api } from "../../lib/api";
 import { errorMessage } from "../../lib/errors";
 import { useIntel } from "../../store/intel";
 import { compileRule, expand, compileRuleFile, PRESETS, HASHCAT_MODES, modeForFormat, PASS_TOKEN } from "./rules"
+import { ToastFn } from "../shell/Toast";
 
 const RULE_FILE = "redstring.rule"
 
-export default function CrackingView({ onToast }: { onToast: (m: string) => void }) {
+export default function CrackingView({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const { creds } = useIntel()
   const [patterns, setPatterns] = useState(`${PASS_TOKEN}\n${PASS_TOKEN}1\n${PASS_TOKEN}!`)
@@ -46,7 +47,7 @@ export default function CrackingView({ onToast }: { onToast: (m: string) => void
       const path = await api.exportData(dir, RULE_FILE, ruleFile)
       onToast(t("cracking.saved", { path }))
     } catch (e) {
-      onToast(errorMessage(e))
+      onToast(errorMessage(e), "error")
     }
   }
 

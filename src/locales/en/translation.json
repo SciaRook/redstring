@@ -6,7 +6,8 @@
     "add": "Add",
     "clear": "Clear",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "dismiss": "Dismiss"
   },
   "cases": {
     "new": {
