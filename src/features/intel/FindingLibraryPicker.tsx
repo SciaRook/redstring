@@ -18,16 +18,23 @@ export function FindingLibraryPicker({
 
   useEffect(() => {
     if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onEsc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
-    document.addEventListener("mousedown", onDown)
-    document.addEventListener("keydown", onEsc)
-    return () => {
-      document.removeEventListener("mousedown", onDown)
-      document.removeEventListener("keydown", onEsc)
-    }
+    const ctrl = new AbortController()
+    const { signal } = ctrl
+    document.addEventListener(
+      "mousedown",
+      (e) => {
+        if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpen(false)
+      },
+      { signal },
+    )
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") setOpen(false)
+      },
+    { signal },
+    )
+    return () => ctrl.abort()
   }, [open])
 
   if (library.length === 0) return null
