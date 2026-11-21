@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Plugin packs section in Settings lists the packs you have installed, flags any that failed to load, opens the plugins folder, and can create a working example pack to get you started.
 - The status bar now flags when search and the reference library are off because no vault folder is set.
 - Expanded the built-in findings library from 5 to ~40 templates covering the OWASP Top 10, Active Directory, and network issues.
+- Keyboard shortcuts: Ctrl/Cmd + 1-9 to jump to an item on the sidebar, Ctrl/Cmd + W to close the current tab, Ctrl/Cmd + Tab to cycle open tabs.
 
 ### Changed
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.

@@ -60,19 +60,60 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      const mod = e.ctrlKey || e.metaKey
+      if (!mod) return
+      const key = e.key.toLowerCase()
+
+      if (key === "k") {
         e.preventDefault()
-        app.setPalette(true)
+        useApp.getState().setPalette(true)
+        return
       }
-      if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "y") && app.activeTab === "canvas") {
+
+      // Undo/redo
+      if ((key === "z" || key === "y") && useApp.getState().activeTab === "canvas") {
         e.preventDefault()
-        if (e.shiftKey || e.key === "y") canvas.redo()
-        else canvas.undo()
+        if (e.shiftKey || key === "y") useCanvas.getState().redo()
+        else useCanvas.getState().undo()
+        return
+      }
+
+      // Ctrl/Cmd + 1..9 -> jump to rail views
+      if (!e.shiftKey && /^[1-9]$/.test(e.key)) {
+        const view = RAIL_VIEWS[Number(e.key) - 1]
+        if (view && useApp.getState().current) {
+          e.preventDefault()
+          setShowSettings(false)
+          useApp.getState().openTab({ id: view.kind, kind: view.kind, title: t(view.titleKey) })
+        }
+        return
+      }
+
+      // Ctrl/Cmd + W -> close the active tab
+      if (key === "w") {
+        const { activeTab, closeTab } = useApp.getState()
+        if (activeTab) {
+          e.preventDefault()
+          closeTab(activeTab)
+        }
+        return
+      }
+
+      // Ctrl/Cmd + Tab -> cycle tabs
+      if (e.key === "Tab") {
+        const { tabs, activeTab, setActive } = useApp.getState()
+        if (tabs.length > 1) {
+          e.preventDefault()
+          const i = tabs.findIndex((tb) => tb.id === activeTab)
+          const n = e.shiftKey ? (i - 1 + tabs.length) % tabs.length : (i + 1) % tabs.length
+          const nt = tabs[n]
+          if (nt) setActive(nt.id)
+        }
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [app.activeTab])
+  }, [t])
 
   const showToast = useCallback((message: string, kind: ToastKind = "ok") => {
     setToast({ message, kind})
