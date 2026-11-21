@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add your own reference sources: a reference pack syncs your own documentation repositories into the library, the same as the built-in sources.
 - A Plugin packs section in Settings lists the packs you have installed, flags any that failed to load, opens the plugins folder, and can create a working example pack to get you started.
 - Expanded the built-in findings library from 5 to ~40 templates covering the OWASP Top 10, Active Directory, and network issues.
+- Added 16 Active Directory attack commands: LLMNR/NBT-NS poisoning and NTLM relay, mitm6, authentication coercion, AD CS abuse (ESC1 and shadow credentials), DCSync, ACL abuse, delegation (RBCD and constrained), LAPS read, and machine-account creation.
 - Keyboard shortcuts: Ctrl/Cmd + 1-9 to jump to an item on the sidebar, Ctrl/Cmd + W to close the current tab, Ctrl/Cmd + Tab to cycle open tabs.
 - Add screenshots to a finding by pasting from the clipboard while editing it, or dragging an image onto the evidence area.
 
