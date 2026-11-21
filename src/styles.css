@@ -1469,7 +1469,7 @@ h4 {
 .check-row {
   display: flex;
   gap: var(--sp-2);
-  align-items: flex-start;
+  align-items: center;
   padding: var(--sp-1) 0;
   font-size: var(--fz-sm);
   cursor: pointer;
@@ -1477,7 +1477,6 @@ h4 {
 
 .check-row input {
   flex: none;
-  margin-top: 0.143rem;
 }
 
 .finding-row {
