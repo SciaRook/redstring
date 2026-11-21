@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First-run screen now offers to create your first case, or load a ready-made sample case with a populated canvas, findings, credentials and a note to explore.
 - Add image nodes to the canvas: pick from the node library, paste a screenshot, or drag an image file onto the canvas. Image nodes are resizable and can carry a note.
 - Export the canvas as a PNG or JPG image, fitting the whole graph, from the canvas toolbar.
+- Restore a case from one of its snapshots, either in place (the current state is backed up first) or into a new case so the current one is kept.
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
 
 ### Changed

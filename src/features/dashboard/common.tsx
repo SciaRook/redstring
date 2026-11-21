@@ -7,13 +7,15 @@ import { useApp } from "../../store/app"
 import { useIntel } from "../../store/intel"
 import { SEVERITIES, SEVERITY_COLOR } from "../intel/types"
 import { severityCounts } from "./risk"
-import { Archive, FolderOutput } from "lucide-react"
+import { RestoreDialog } from "./RestoreDialog"
+import { Archive, FolderOutput, History } from "lucide-react"
 
 export function DashHead({ right }: { right?: ReactNode }) {
   const { t } = useTranslation()
   const { current } = useApp()
   const [snapCount, setSnapCount] = useState(0)
   const [msg, setMsg] = useState("")
+  const [showRestore, setShowRestore] = useState(false)
 
   useEffect(() => {
     if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
@@ -57,10 +59,16 @@ export function DashHead({ right }: { right?: ReactNode }) {
       <button className="icon-btn" onClick={doSnapshot}>
         <Archive size={13} /> {t("dashboard.snapshot")}{snapCount > 0 ? `(${snapCount})` : ""}
       </button>
+      {snapCount > 0 && (
+        <button className="icon-btn" onClick={() => setShowRestore(true)}>
+          <History size={13} /> {t("dashboard.restore")}
+        </button>
+      )}
       <button className="icon-btn" onClick={doExport}>
         <FolderOutput size={13} /> {t("dashboard.export")}
       </button>
       {right}
+      {showRestore && <RestoreDialog caseName={current.meta.name} onClose={() => setShowRestore(false)} />}
     </div>
   )
 }

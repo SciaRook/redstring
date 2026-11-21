@@ -5,7 +5,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use zip::write::SimpleFileOptions;
 
-const SNAP_DIR: &str = ".snapshots";
+pub const SNAP_DIR: &str = ".snapshots";
 
 #[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -66,6 +66,51 @@ pub fn snapshot(case_dir: &Path) -> Result<Snapshot, AppError> {
   })
 }
 
+pub fn unzip_into(zip_path: &Path, dest: &Path) -> Result<(), AppError> {
+  let file = File::open(zip_path).map_err(|e| AppError::Other(e.to_string()))?;
+  let mut zip = zip::ZipArchive::new(file).map_err(|e| AppError::Other(e.to_string()))?;
+  for i in 0..zip.len() {
+    let mut entry = zip.by_index(i).map_err(|e| AppError::Other(e.to_string()))?;
+    // enclosed_name rejects absolute paths and `..` traversal.
+    let rel = entry.enclosed_name().ok_or_else(|| AppError::Invalid("unsafe zip entry".to_string()))?;
+    let out = dest.join(&rel);
+    if entry.is_dir() {
+      fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
+    } else {
+      if let Some(parent) = out.parent() {
+        fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
+      }
+      let mut f = File::create(&out).map_err(|e| AppError::Other(e.to_string()))?;
+      std::io::copy(&mut entry, &mut f).map_err(|e| AppError::Other(e.to_string()))?;
+    }
+  }
+  Ok(())
+}
+
+// Replace a case dir's contents with a snapshot, after backing up the current state.
+pub fn restore_in_place(case_dir: &Path, snapshot_path: &Path) -> Result<(), AppError> {
+  // Copy the source aside first: the pre-restore backup below could overwrite it
+  // if they share the same second-stamp.
+  let tmp = std::env::temp_dir().join(format!("rs-restore-{}.zip", chrono::Local::now().timestamp_millis()));
+  fs::copy(snapshot_path, &tmp).map_err(|e| AppError::Other(e.to_string()))?;
+  snapshot(case_dir)?;
+  for entry in fs::read_dir(case_dir).map_err(|e| AppError::Other(e.to_string()))? {
+    let entry = entry.map_err(|e| AppError::Other(e.to_string()))?;
+    if entry.file_name().to_string_lossy() == SNAP_DIR {
+      continue;
+    }
+    let p = entry.path();
+    if p.is_dir() {
+      fs::remove_dir_all(&p).map_err(|e| AppError::Other(e.to_string()))?;
+    } else {
+      fs::remove_file(&p).map_err(|e| AppError::Other(e.to_string()))?;
+    }
+  }
+  let res = unzip_into(&tmp, case_dir);
+  let _ = fs::remove_file(&tmp);
+  res
+}
+
 pub fn list(case_dir: &Path) -> Vec<Snapshot> {
   let dir = case_dir.join(SNAP_DIR);
   let Ok(rd) = fs::read_dir(&dir) else {
@@ -120,5 +165,38 @@ mod tests {
     assert!(names.iter().any(|n| n == "case.json"));
     assert!(names.iter().any(|n| n == "notes/a.md"));
     assert!(!names.iter().any(|n| n.contains(".snapshots")));
+  }
+
+  #[test]
+  fn unzip_roundtrip() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = tmp.path().join("case");
+    fs::create_dir_all(case.join("notes")).unwrap();
+    fs::write(case.join("case.json"), "{}").unwrap();
+    fs::write(case.join("notes/a.md"), "# a").unwrap();
+    let snap = snapshot(&case).unwrap();
+
+    let dest = tmp.path().join("restored");
+    unzip_into(Path::new(&snap.path), &dest).unwrap();
+    assert_eq!(fs::read_to_string(dest.join("case.json")).unwrap(), "{}");
+    assert_eq!(fs::read_to_string(dest.join("notes/a.md")).unwrap(), "# a");
+  }
+
+  #[test]
+  fn restore_in_place_replaces_contents() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = tmp.path().join("case");
+    fs::create_dir_all(&case).unwrap();
+    fs::write(case.join("case.json"), "{}").unwrap();
+    fs::write(case.join("a.md"), "one").unwrap();
+    let snap = snapshot(&case).unwrap();
+
+    // Mutate after the snapshot, then restore it.
+    fs::write(case.join("a.md"), "two").unwrap();
+    fs::write(case.join("b.md"), "new").unwrap();
+    restore_in_place(&case, Path::new(&snap.path)).unwrap();
+
+    assert_eq!(fs::read_to_string(case.join("a.md")).unwrap(), "one");
+    assert!(!case.join("b.md").exists());
   }
 }

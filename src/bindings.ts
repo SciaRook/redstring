@@ -38,6 +38,7 @@ export const commands = {
 	importScan: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportResult>("import_scan", { path }, options),
 	snapshotCase: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot>("snapshot_case", { caseName }, options),
 	listSnapshots: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot[]>("list_snapshots", { caseName }, options),
+	restoreSnapshot: (caseName: string, snapshotName: string, newCase: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("restore_snapshot", { caseName, snapshotName, newCase }, options),
 	exportCase: (caseName: string, destDir: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_case", { caseName, destDir }, options),
 	exportAll: (destDir: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_all", { destDir }, options),
 	exportImage: (path: string, dataUrl: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_image", { path, dataUrl }, options),

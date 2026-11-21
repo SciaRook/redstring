@@ -142,9 +142,19 @@
     "noVault": "Search off",
     "noVaultHint": "Set a vault folder in Settings to turn on search, indexing and the offline reference library."
   },
+  "snapshots": {
+    "restoreTitle": "Restore a snapshot",
+    "none": "No snapshots yet. Take one first.",
+    "restoreHint": "Restore here replaces the current case (a snapshot is taken first). Or restore into a new case to keep the current one.",
+    "newCaseName": "New case name (for restoring into a new case)",
+    "newCasePlaceholder": "acme-internal-restored",
+    "restoreHere": "Restore here",
+    "restoreNew": "Restore to new case"
+  },
   "dashboard": {
     "openCase": "Open a case.",
     "snapshot": "Snapshot",
+    "restore": "Restore",
     "export": "Export",
     "snapshotSaved": "Snapshot saved: {{name}}",
     "exported": "Exported to {{path}}",

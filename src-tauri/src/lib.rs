@@ -416,6 +416,22 @@ fn list_snapshots(state: State<AppState>, case_name: String) -> Result<Vec<archi
 
 #[tauri::command]
 #[specta::specta]
+fn restore_snapshot(
+  state: State<AppState>,
+  case_name: String,
+  snapshot_name: String,
+  new_case: Option<String>,
+) -> Result<String, AppError> {
+  cases::restore_snapshot(
+    &cur(&state).cases_path(),
+    &case_name,
+    &snapshot_name,
+    new_case.as_deref(),
+  )
+}
+
+#[tauri::command]
+#[specta::specta]
 fn export_case(state: State<AppState>, case_name: String, dest_dir: String) -> Result<String, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   let dest = std::path::Path::new(&dest_dir).join(format!("{case_name}.zip"));
@@ -543,7 +559,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     delete_note, rename_note, read_note, write_note, save_image, read_canvas, write_canvas, read_session,
     write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
-    environment, import_scan, snapshot_case, list_snapshots, export_case, export_all, export_image,
+    environment, import_scan, snapshot_case, list_snapshots, restore_snapshot, export_case, export_all, export_image,
     reference_sources, sync_reference, remove_reference, read_reference, load_payload_packs,
     list_packs, plugins_dir, create_example_pack
   ])

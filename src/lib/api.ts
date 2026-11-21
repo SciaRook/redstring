@@ -56,6 +56,7 @@ export const api = {
   importScan: commands.importScan,
   snapshotCase: commands.snapshotCase,
   listSnapshots: commands.listSnapshots,
+  restoreSnapshot: commands.restoreSnapshot,
   exportCase: commands.exportCase,
   exportAll: commands.exportAll,
   referenceSources: commands.referenceSources,
