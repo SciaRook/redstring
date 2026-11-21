@@ -336,6 +336,24 @@ fn export_data(out_dir: String, name: String, content: String) -> Result<String,
   Ok(path.to_string_lossy().into_owned())
 }
 
+// Write a data-url image to a user-chosen path (from the save dialog).
+#[tauri::command]
+#[specta::specta]
+fn export_image(path: String, data_url: String) -> Result<String, AppError> {
+  let (_, b64) = data_url
+    .split_once(',')
+    .ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
+  let bytes = base64::engine::general_purpose::STANDARD
+    .decode(b64)
+    .map_err(|e| AppError::Other(e.to_string()))?;
+  let p = PathBuf::from(&path);
+  if let Some(parent) = p.parent() {
+    std::fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
+  }
+  std::fs::write(&p, bytes).map_err(|e| AppError::Other(e.to_string()))?;
+  Ok(path)
+}
+
 #[tauri::command]
 #[specta::specta]
 fn environment(state: State<AppState>) -> EnvInfo {
@@ -525,7 +543,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     delete_note, rename_note, read_note, write_note, save_image, read_canvas, write_canvas, read_session,
     write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
-    environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,
+    environment, import_scan, snapshot_case, list_snapshots, export_case, export_all, export_image,
     reference_sources, sync_reference, remove_reference, read_reference, load_payload_packs,
     list_packs, plugins_dir, create_example_pack
   ])

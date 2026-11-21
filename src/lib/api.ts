@@ -51,6 +51,7 @@ export const api = {
   loadFindingLibrary: commands.loadFindingLibrary,
   exportReport: commands.exportReport,
   exportData: commands.exportData,
+  exportImage: commands.exportImage,
   environment: commands.environment,
   importScan: commands.importScan,
   snapshotCase: commands.snapshotCase,

@@ -18,20 +18,22 @@ import {
   EdgeChange,
   ConnectionMode,
   Viewport,
+  getNodesBounds,
 } from "@xyflow/react"
+import { toPng, toJpeg } from "html-to-image"
 import { NodeLibrary, NODE_DND_MIME } from "./NodeLibrary"
 import { loadViewport, saveViewport } from "./viewport"
 import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
 import { useIntel } from "../../store/intel"
-import { open } from "@tauri-apps/plugin-dialog"
+import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
 import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
-import { Undo2, Redo2, Cable, Plus, FileInput, X } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X } from "lucide-react"
 
 const edgeTypes = { microchip: MicrochipEdge }
 
@@ -79,6 +81,48 @@ function Flow() {
     }
     setTimeout(() => setNote(""), 4000)
   }, [mergeScan, rf, t])
+
+  const exportImage = useCallback(async () => {
+    if (nodes.length === 0) {
+      setNote(t("canvas.nothingToExport"))
+      setTimeout(() => setNote(""), 4000)
+      return
+    }
+    const path = await save({
+      defaultPath: `${caseName || "canvas"}.png`,
+      filters: [
+        { name: "PNG image", extensions: ["png"] },
+        { name: "JPEG image", extensions: ["jpg", "jpeg"] },
+      ],
+    })
+    if (!path) return
+    const el = document.querySelector<HTMLElement>(".react-flow__viewport")
+    if (!el) return
+    // Fit the whole graph at 1:1 regardless of current pan/zoom.
+    const bounds = getNodesBounds(nodes)
+    const pad = 40
+    const width = Math.ceil(bounds.width + pad * 2)
+    const height = Math.ceil(bounds.height + pad * 2)
+    const opts = {
+      backgroundColor: cssColor("--bg", "#0d1117"),
+      width,
+      height,
+      style: {
+        width: `${width}px`,
+        height: `${height}px`,
+        transform: `translate(${-bounds.x + pad}px, ${-bounds.y + pad}px)`,
+      },
+    }
+    try {
+      const jpg = /\.jpe?g$/i.test(path)
+      const dataUrl = jpg ? await toJpeg(el, { ...opts, quality: 0.95 }) : await toPng(el, opts)
+      await api.exportImage(path, dataUrl)
+      setNote(t("canvas.imageSaved"))
+    } catch (e) {
+      setNote(errorMessage(e))
+    }
+    setTimeout(() => setNote(""), 4000)
+  }, [nodes, caseName, t])
 
   const styledEdges = useMemo<RedEdge[]>(
     () => {
@@ -282,6 +326,9 @@ function Flow() {
           {note && <span className="pill ok">{note}</span>}
           <button className="icon-btn" onClick={importScan}>
             <FileInput size={14} /> {t("canvas.importScan")}
+          </button>
+          <button className="icon-btn" onClick={exportImage}>
+            <ImageDown size={14} /> {t("canvas.exportImage")}
           </button>
           <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
             <Cable size={14} /> {showTunnels ? t("canvas.hideTunnels") : t("canvas.showTunnels")}

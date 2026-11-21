@@ -40,6 +40,7 @@ export const commands = {
 	listSnapshots: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot[]>("list_snapshots", { caseName }, options),
 	exportCase: (caseName: string, destDir: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_case", { caseName, destDir }, options),
 	exportAll: (destDir: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_all", { destDir }, options),
+	exportImage: (path: string, dataUrl: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("export_image", { path, dataUrl }, options),
 	referenceSources: (options?: InvokeOptions) => __TAURI_INVOKE<SourceStatus[]>("reference_sources", undefined, options),
 	syncReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("sync_reference", { id }, options),
 	removeReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_reference", { id }, options),
