@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Corrected three reverse-shell payloads (bash read-line, Ruby, socat) that were malformed and failed when run.
+- The node inspector's open-ports field no longer eats the comma as you type, so you can enter several ports in one go. It parses when you leave the field.
 
 ## [0.8.0] - 2026-11-17
 

@@ -1,8 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
 import { useTranslation } from "react-i18next"
-import { HostData, Status, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
+import { HostData, Status, Port, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
 import { ROLES, render, Context } from "../../lib/template"
 import { Trash2, Copy, Eye, EyeOff } from "lucide-react"
 
@@ -61,6 +61,43 @@ function NextSteps({ id, data }: { id: string; data: HostData }) {
 }
 
 const STATUSES: Status[] = ["unscanned", "enumerated", "foothold", "user", "root"]
+
+function portsToText(ports: Port[]): string {
+  return ports.map((p) => (p.service ? `${p.port}:${p.service}` : p.port)).join(", ")
+}
+
+function parsePorts(s: string): Port[] {
+  return s
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => {
+      const [port = "", service = ""] = x.split(":")
+      return { port: port.trim(), service: service.trim() }
+    })
+}
+
+// Edit ports as free text, parsing only on blur, so typing a comma does not reformat the field mid-entry.
+function PortsField({ value, onCommit }: { value: Port[]; onCommit: (ports: Port[]) => void }) {
+  const { t } = useTranslation()
+  const text = portsToText(value)
+  const [draft, setDraft] = useState(text)
+  useEffect(() => setDraft(text), [text])
+  return (
+    <div className="field">
+      <label>{t("inspector.ports")}</label>
+      <input
+        className="mono"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => onCommit(parsePorts(draft))}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur()
+        }}
+      />
+    </div>
+  )
+}
 
 function Text({
   label,
@@ -170,25 +207,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
             <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
           </div>
           <Text label={t("inspector.ntHash")} value={data.hash} onChange={(v) => up({ hash: v })} mono />
-          <div className="field">
-            <label>{t("inspector.ports")}</label>
-            <input
-              className="mono"
-              value={(data.ports ?? []).map((p) => (p.service ? `${p.port}:${p.service}` : p.port)).join(", ")}
-              onChange={(e) =>
-                up({
-                  ports: e.target.value
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean)
-                    .map((s) => {
-                      const [port = "", service = ""] = s.split(":")
-                      return { port: port.trim(), service: service.trim() }
-                    }),
-                })
-              }
-            />
-          </div>
+          <PortsField value={data.ports ?? []} onCommit={(ports) => up({ ports })} />
           <NextSteps id={id} data={data} />
         </>
       )}
