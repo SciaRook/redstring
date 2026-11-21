@@ -210,10 +210,8 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
             </select>
           </div>
           <Text label={t("inspector.domain")} value={data.domain} onChange={(v) => up({ domain: v })} mono />
-          <div className="row">
-            <Text label={t("inspector.user")} value={data.user} onChange={(v) => up({ user: v })} mono />
-            <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
-          </div>
+          <Text label={t("inspector.user")} value={data.user} onChange={(v) => up({ user: v })} mono />
+          <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
           <Text label={t("inspector.ntHash")} value={data.hash} onChange={(v) => up({ hash: v })} mono />
           {!isAccount && (
             <>
