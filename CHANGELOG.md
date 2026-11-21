@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The password field in the canvas node inspector is now masked by default, with a show/hide toggle.
 - New cases seed a short scratch note for rough observations instead of a 00-overview note that duplicated the report. The report already covers scope, credentials and timeline.
 - Domain user nodes show account fields (user, password, NT hash, domain) in the inspector instead of machine fields like address, OS and ports.
+- The Engagement view now sits near the top of the rail, just under Dashboard, since it is set early in a case.
+- Credential "Works on" chips show the hostname alongside the IP when a host has one.
 - Note and command nodes no longer show a redundant second notes field in the inspector, or interface and ingress/egress markers on their connection points. They stay connectable.
 - Fixed the Intel, Commands, and Payloads views starting too short and clipping their content.
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.

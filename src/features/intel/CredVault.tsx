@@ -11,7 +11,9 @@ export function CredVault() {
   const { t } = useTranslation()
   const { creds, setCreds } = useIntel()
   const { nodes } = useCanvas()
-  const hosts = nodes.flatMap((n) => (n.data.ip ? [{ ip: n.data.ip, label: n.data.label }] : []))
+  const hosts = nodes.flatMap((n) =>
+    n.data.ip ? [{ ip: n.data.ip, label: n.data.label, hostname: n.data.hostname }] : []
+  )
   const [open, setOpen] = useState<string | null>(null)
   const [reveal, setReveal] = useState(false)
   const hashCreds = creds.filter((c) => c.type === "hash")
@@ -138,7 +140,7 @@ export function CredVault() {
                       title={h.label}
                       onClick={() => toggleHost(c, h.ip)}
                     >
-                      {h.ip}
+                      {h.hostname ? `${h.ip} · ${h.hostname}` : h.ip}
                     </span>
                   ))}
                 </div>
