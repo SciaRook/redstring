@@ -50,7 +50,7 @@ const ICONS: Record<NodeIcon, typeof Server> = {
   users: Users,
 }
 
-function SideDots({ data }: { data: HostData }) {
+function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
   const id = useNodeId()
   const updateNodeInternals = useUpdateNodeInternals()
   const { updateNode } = useCanvas()
@@ -90,7 +90,7 @@ function SideDots({ data }: { data: HostData }) {
       return (
         <div key={h}>
           <Handle id={h} type="source" position={side === "l" ? Position.Left : Position.Right} style={{ top }} />
-          {show && (
+          {!plain && show && (
             <div className={`dot-chip ${side}`} style={{ top }} onClick={(e) => e.stopPropagation()}>
               <button className="dot-dir nodrag nopan" title="ingress / egress" onClick={() => setMeta(h, { dir: nextDir(meta?.dir) })}>
                 {glyph(meta?.dir, side)}
@@ -192,7 +192,7 @@ function NoteNodeView({ data, selected }: NodeProps<HostNode>) {
       className={`rf-node ${selected ? "sel" : ""}`}
       style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
-      <SideDots data={d} />
+      <SideDots data={d} plain />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
         {d.text || d.label || "note"}
       </div>
@@ -204,7 +204,7 @@ function CommandNodeView({ data, selected }: NodeProps<HostNode>) {
   const d = data
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
-      <SideDots data={d} />
+      <SideDots data={d} plain />
       <div className="n-head">
         <SquareTerminal size={14} />
         <span>{d.label || "command"}</span>

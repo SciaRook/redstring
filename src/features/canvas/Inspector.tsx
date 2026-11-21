@@ -192,10 +192,12 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
         </>
       )}
       <Text label={t("inspector.color")} value={data.color} onChange={(v) => up({ color: v })} />
-      <div className="field">
-        <label>{t("inspector.note")}</label>
-        <textarea rows={4} value={data.note ?? ""} onChange={(e) => up({ note: e.target.value })} />
-      </div>
+      {isHost && (
+        <div className="field">
+          <label>{t("inspector.note")}</label>
+          <textarea rows={4} value={data.note ?? ""} onChange={(e) => up({ note: e.target.value })} />
+        </div>
+      )}
     </>
   )
 }
