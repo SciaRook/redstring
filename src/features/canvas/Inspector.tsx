@@ -1,9 +1,10 @@
+import { useState } from "react"
 import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
 import { useTranslation } from "react-i18next"
 import { HostData, Status, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
 import { ROLES, render, Context } from "../../lib/template"
-import { Trash2, Copy } from "lucide-react"
+import { Trash2, Copy, Eye, EyeOff } from "lucide-react"
 
 function NextSteps({ id, data }: { id: string; data: HostData }) {
   const { t } = useTranslation()
@@ -80,6 +81,34 @@ function Text({
   )
 }
 
+// A password-style field masked by default, matching the credential vault.
+function Secret({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation()
+  const [reveal, setReveal] = useState(false)
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <div className="insp-secret">
+        <input
+          className="mono"
+          type={reveal ? "text" : "password"}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <button
+          type="button"
+          className="icon-btn"
+          title={reveal ? t("inspector.hideSecret") : t("inspector.revealSecret")}
+          aria-pressed={reveal}
+          onClick={() => setReveal((r) => !r)}
+        >
+          {reveal ? <EyeOff size={13} /> : <Eye size={13} />}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function NodeInspector({ id, data }: { id: string, data: HostData }) {
   const { t } = useTranslation()
   const { updateNode, deleteSelected } = useCanvas()
@@ -137,7 +166,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
           <Text label={t("inspector.domain")} value={data.domain} onChange={(v) => up({ domain: v })} mono />
           <div className="row">
             <Text label={t("inspector.user")} value={data.user} onChange={(v) => up({ user: v })} mono />
-            <Text label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} mono />
+            <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
           </div>
           <Text label={t("inspector.ntHash")} value={data.hash} onChange={(v) => up({ hash: v })} mono />
           <div className="field">

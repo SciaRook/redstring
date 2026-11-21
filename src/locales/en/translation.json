@@ -318,6 +318,8 @@
     "domain": "Domain",
     "user": "User",
     "password": "Password",
+    "revealSecret": "Show password",
+    "hideSecret": "Hide password",
     "ntHash": "NT hash",
     "ports": "Open ports (port:service, comma separated)",
     "color": "Color",
