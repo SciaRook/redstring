@@ -248,7 +248,7 @@ fn name_index(state: State<AppState>) -> files::NameIndex {
 fn sync_index(state: State<AppState>) -> Result<SyncStats, AppError> {
   let s = cur(&state);
   let mut idx = state.index.lock()?;
-  idx.sync(&s.vault(), &s.index_roots, &s.cases_dir)
+  idx.sync(&s.storage_base(), &s.cases_path(), &s.vault(), &s.index_roots)
 }
 
 #[tauri::command]
@@ -496,9 +496,14 @@ fn start_watcher(app: tauri::AppHandle) {
   }) else {
     return;
   };
-  let root = s.vault();
-  if watcher.watch(&root, RecursiveMode::Recursive).is_err() {
+  let cases = s.cases_path();
+  if !cases.is_dir() || watcher.watch(&cases, RecursiveMode::Recursive).is_err() {
     return;
+  }
+  // Also watch the vault when it is set and separate from the cases dir.
+  let vault = s.vault();
+  if !vault.as_os_str().is_empty() && vault != cases && vault.is_dir() {
+    let _ = watcher.watch(&vault, RecursiveMode::Recursive);
   }
   std::thread::spawn(move || {
     let _keep = watcher;
@@ -511,7 +516,7 @@ fn start_watcher(app: tauri::AppHandle) {
             last = std::time::Instant::now();
             let st: State<AppState> = app.state();
             let s = cur(&st);
-            if let Ok(stats) = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.vault(), &s.index_roots, &s.cases_dir)
+            if let Ok(stats) = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.storage_base(), &s.cases_path(), &s.vault(), &s.index_roots)
               && stats.indexed + stats.removed > 0 {
                 let _ = app.emit("index-updated", &stats);
               }
@@ -527,15 +532,15 @@ fn start_watcher(app: tauri::AppHandle) {
 fn startup_index(app: tauri::AppHandle) {
   let st: State<AppState> = app.state();
   let s = cur(&st);
-  let vault_ok = s.vault().is_dir();
+  let has_cases = s.cases_path().is_dir();
   let _ = app.emit("index-start", ());
   let mut stats = SyncStats::default();
-  if vault_ok
+  if has_cases
     && let Ok(done) = st
       .index
       .lock()
       .unwrap_or_else(std::sync::PoisonError::into_inner)
-      .sync(&s.vault(), &s.index_roots, &s.cases_dir)
+      .sync(&s.storage_base(), &s.cases_path(), &s.vault(), &s.index_roots)
   {
     stats = done;
   }
@@ -548,7 +553,7 @@ fn startup_index(app: tauri::AppHandle) {
       .index_reference(&ref_root, &src.id);
   }
   let _ = app.emit("index-updated", &stats);
-  if vault_ok {
+  if has_cases {
     start_watcher(app);
   }
 }

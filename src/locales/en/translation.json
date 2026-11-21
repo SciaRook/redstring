@@ -27,7 +27,7 @@
     "storage": { "title": "Storage" },
     "vaultRoot": "Vault root",
     "dataDir": "Data directory (optional)",
-    "storageHint": "Where cases are stored. Empty keeps them inside the vault. Set a path to store cases independently of any Obsidian vault. Global search and in-note image previews for out-of-vault cases will come with the vault plugin.",
+    "storageHint": "Where cases are stored. Leave empty to keep them inside the vault, or set a path to store them independently of any Obsidian vault. Search works either way.",
     "casesDir": "Cases directory (in vault)",
     "attachmentsDir": "Attachments directory",
     "userRulesDir": "User rules directory (in vault)",
@@ -138,9 +138,7 @@
     "creds": "Credentials",
     "indexing": "Indexing...",
     "indexed": "Indexed {{n}} files",
-    "unsaved": "{{n}} unsaved",
-    "noVault": "Search off",
-    "noVaultHint": "Set a vault folder in Settings to turn on search, indexing and the offline reference library."
+    "unsaved": "{{n}} unsaved"
   },
   "snapshots": {
     "restoreTitle": "Restore a snapshot",

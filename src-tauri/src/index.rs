@@ -147,11 +147,10 @@ impl Index {
     Ok(Self { conn })
   }
 
-  pub fn index_file(&mut self, vault: &Path, full: &Path, cases_dir: &str) -> Result<(), AppError> {
-    let rel = to_rel(vault, full);
+  pub fn index_file(&mut self, base: &Path, full: &Path, kind: &str) -> Result<(), AppError> {
+    let rel = to_rel(base, full);
     let content = fs::read_to_string(full).map_err(AppError::from)?;
     let title = full.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-    let kind = if rel.starts_with(&format!("{cases_dir}/")) { "case" } else { "note" };
     let tx = self.conn.transaction().map_err(AppError::from)?;
     tx.execute("DELETE FROM sections WHERE path = ?1", [&rel]).map_err(AppError::from)?;
     for s in chunk(&content) {
@@ -218,12 +217,27 @@ impl Index {
     Ok(count)
   }
 
-  pub fn sync(&mut self, vault: &Path, roots: &[String], cases_dir: &str) -> Result<SyncStats, AppError> {
-    let roots: Vec<PathBuf> = if roots.is_empty() {
-      vec![vault.to_path_buf()]
-    } else {
-      roots.iter().map(|r| vault.join(r)).collect()
-    };
+  // Cases live under storage_base and are always indexed; vault notes are added when a
+  // vault is set. Each root carries the base its paths are made relative to, so a note
+  // opens via Settings::resolve regardless of which root it came from.
+  pub fn sync(
+    &mut self,
+    storage_base: &Path,
+    cases_path: &Path,
+    vault: &Path,
+    index_roots: &[String],
+  ) -> Result<SyncStats, AppError> {
+    let mut roots: Vec<(PathBuf, PathBuf, &str)> =
+      vec![(cases_path.to_path_buf(), storage_base.to_path_buf(), "case")];
+    if !vault.as_os_str().is_empty() {
+      if index_roots.is_empty() {
+        roots.push((vault.to_path_buf(), vault.to_path_buf(), "note"));
+      } else {
+        for r in index_roots {
+          roots.push((vault.join(r), vault.to_path_buf(), "note"));
+        }
+      }
+    }
     let known: Vec<(String, i64)> = {
       let mut stmt = self.conn.prepare("SELECT path, mtime FROM files").map_err(AppError::from)?;
       stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
@@ -234,20 +248,20 @@ impl Index {
     let known_map: std::collections::HashMap<_, _> = known.into_iter().collect();
     let mut seen = HashSet::new();
     let mut stats = SyncStats::default();
-    for root in roots {
-      let walker = walkdir::WalkDir::new(&root)
+    for (root, base, kind) in &roots {
+      let walker = walkdir::WalkDir::new(root)
         .into_iter()
         .filter_entry(|e| e.depth() == 0 || !skip_dir(&e.file_name().to_string_lossy()));
       for e in walker.flatten() {
         if !e.file_type().is_file() || e.path().extension().is_none_or(|x| x != "md") {
           continue;
         }
-        let rel = to_rel(vault, e.path());
+        let rel = to_rel(base, e.path());
         if !seen.insert(rel.clone()) {
           continue;
         }
         if known_map.get(&rel) != Some(&mtime(e.path())) {
-          self.index_file(vault, e.path(), cases_dir)?;
+          self.index_file(base, e.path(), kind)?;
           stats.indexed += 1;
         }
       }
@@ -337,14 +351,15 @@ mod tests {
     fs::write(v.join("19. Tunnels.md"), DOC).unwrap();
     fs::write(v.join("Cases/X/notes/box.md"), "# box\nproxychains nmap\n").unwrap();
     let mut idx = Index::memory().unwrap();
-    let st = idx.sync(v, &[], "Cases").unwrap();
+    let cases = v.join("Cases");
+    let st = idx.sync(v, &cases, v, &[]).unwrap();
     assert_eq!((st.indexed, st.total), (2, 2));
-    assert_eq!(idx.sync(v, &[], "Cases").unwrap().indexed, 0);
+    assert_eq!(idx.sync(v, &cases, v, &[]).unwrap().indexed, 0);
 
     let all = idx.search("proxychains", "all", 10).unwrap();
     assert_eq!(all.len(), 2);
-    let cases = idx.search("proxychains", "case", 10).unwrap();
-    assert_eq!(cases[0].path, "Cases/X/notes/box.md");
+    let case_hits = idx.search("proxychains", "case", 10).unwrap();
+    assert_eq!(case_hits[0].path, "Cases/X/notes/box.md");
     let code = idx.search("socks5", "code", 10).unwrap();
     assert_eq!(code.len(), 1);
     assert!(code[0].in_code);
@@ -352,7 +367,25 @@ mod tests {
     assert!(idx.search("plink.exe", "all", 10).unwrap()[0].snippet.contains('\u{2}'));
 
     fs::remove_file(v.join("Cases/X/notes/box.md")).unwrap();
-    assert_eq!(idx.sync(v, &[], "Cases").unwrap().removed, 1);
+    assert_eq!(idx.sync(v, &cases, v, &[]).unwrap().removed, 1);
+  }
+
+  #[test]
+  fn indexes_cases_without_a_vault() {
+    let tmp = tempfile::tempdir().unwrap();
+    // No vault: storage_base and cases_path are both the data dir.
+    let data = tmp.path().join("data");
+    fs::create_dir_all(data.join("X/notes")).unwrap();
+    fs::write(data.join("X/notes/box.md"), "# box\nkerberoast svc\n").unwrap();
+
+    let mut idx = Index::memory().unwrap();
+    let st = idx.sync(&data, &data, Path::new(""), &[]).unwrap();
+    assert_eq!((st.indexed, st.total), (1, 1));
+
+    let hits = idx.search("kerberoast", "all", 10).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].path, "X/notes/box.md");
+    assert_eq!(idx.search("kerberoast", "case", 10).unwrap().len(), 1);
   }
 
   #[test]

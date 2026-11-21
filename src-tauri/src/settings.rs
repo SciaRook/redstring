@@ -93,7 +93,18 @@ impl Settings {
   }
 
   pub fn resolve(&self, rel: &str) -> Result<PathBuf, AppError> {
-    safe_join(&self.storage_base(), rel)
+    let p = safe_join(&self.storage_base(), rel)?;
+    if p.exists() {
+      return Ok(p);
+    }
+    // Vault notes are indexed relative to the vault, so fall back to it for reads.
+    if !self.vault_root.trim().is_empty()
+      && let Ok(vp) = safe_join(&self.vault(), rel)
+      && vp.exists()
+    {
+      return Ok(vp);
+    }
+    Ok(p)
   }
 
   #[allow(dead_code)]

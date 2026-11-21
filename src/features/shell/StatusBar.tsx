@@ -14,8 +14,6 @@ interface SyncStats {
 export default function StatusBar() {
   const { t } = useTranslation()
   const current = useApp((s) => s.current)
-  const settings = useApp((s) => s.settings)
-  const env = useApp((s) => s.env)
   const dirty = useApp((s) => s.dirty)
   const nodes = useCanvas((s) => s.nodes)
   const findings = useIntel((s) => s.findings)
@@ -58,11 +56,6 @@ export default function StatusBar() {
         <span className="st-item st-dim">{t("status.noCase")}</span>
       )}
       <span className="st-spacer" />
-      {settings && !env?.vaultExists && (
-        <span className="st-item st-warn" title={t("status.noVaultHint")}>
-          <AlertTriangle size={12} /> {t("status.noVault")}
-        </span>
-      )}
       {dirty.size > 0 && <span className="st-item st-dim">{t("status.unsaved", { n: dirty.size })}</span>}
       {indexMsg && (
         <span className="st-item st-dim"><RefreshCw size={12} /> {indexMsg}</span>
