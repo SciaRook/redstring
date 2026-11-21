@@ -152,6 +152,8 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
   const up = (patch: Partial<HostData>) => updateNode(id, patch)
   const isHost = !["note", "command", "group", "image"].includes(data.type)
   const canNote = isHost || data.type === "image"
+  // A domain user is an account, not a machine: no address, OS, ports or next-steps.
+  const isAccount = data.type === "user"
   return (
     <>
       <div className="insp-head">
@@ -168,17 +170,23 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
       )}
       {isHost && (
         <>
-          <Text label={t("inspector.ip")} value={data.ip} onChange={(v) => up({ ip: v })} mono />
-          <Text label={t("inspector.hostname")} value={data.hostname} onChange={(v) => up({ hostname: v })} mono />
+          {!isAccount && (
+            <>
+              <Text label={t("inspector.ip")} value={data.ip} onChange={(v) => up({ ip: v })} mono />
+              <Text label={t("inspector.hostname")} value={data.hostname} onChange={(v) => up({ hostname: v })} mono />
+            </>
+          )}
           <div className="row">
-            <div className="field">
-              <label>{t("inspector.os")}</label>
-              <select value={data.os ?? ""} onChange={(e) => up({ os: e.target.value })}>
-                <option value="">-</option>
-                <option value="windows">windows</option>
-                <option value="linux">linux</option>
-              </select>
-            </div>
+            {!isAccount && (
+              <div className="field">
+                <label>{t("inspector.os")}</label>
+                <select value={data.os ?? ""} onChange={(e) => up({ os: e.target.value })}>
+                  <option value="">-</option>
+                  <option value="windows">windows</option>
+                  <option value="linux">linux</option>
+                </select>
+              </div>
+            )}
             <div className="field">
               <label>{t("inspector.status")}</label>
               <select value={data.status ?? "unscanned"} onChange={(e) => up({ status: e.target.value as Status })}>
@@ -207,8 +215,12 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
             <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
           </div>
           <Text label={t("inspector.ntHash")} value={data.hash} onChange={(v) => up({ hash: v })} mono />
-          <PortsField value={data.ports ?? []} onCommit={(ports) => up({ ports })} />
-          <NextSteps id={id} data={data} />
+          {!isAccount && (
+            <>
+              <PortsField value={data.ports ?? []} onCommit={(ports) => up({ ports })} />
+              <NextSteps id={id} data={data} />
+            </>
+          )}
         </>
       )}
       <Text label={t("inspector.color")} value={data.color} onChange={(v) => up({ color: v })} />
