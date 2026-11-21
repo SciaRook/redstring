@@ -806,6 +806,12 @@ h4 {
   overflow: auto;
 }
 
+/* Sections size to content and the whole view scrolls as one, not each panel. */
+.overflow-view .panel {
+  overflow: visible;
+  flex: none;
+}
+
 .ovf-row {
   display: flex;
   flex-wrap: wrap;

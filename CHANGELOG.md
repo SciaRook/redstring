@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A node added from the node library now shows the selection border right away, matching a clicked node.
 - The node inspector's user and password fields now stack instead of sitting side by side, so the password no longer overflows and forces a horizontal scrollbar.
 - Dashboard report-completeness checkboxes now line up with their labels.
+- The Overflow tool no longer gives each section its own scrollbar on small windows; the whole view scrolls as one.
 
 ## [0.8.0] - 2026-11-17
 
