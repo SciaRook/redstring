@@ -49,6 +49,7 @@ export interface HostData {
   dots?: Record<string, DotMeta>
   color?: string
   note?: string
+  noteShown?: boolean
   text?: string
   image?: string
   checklist?: Record<string, boolean>

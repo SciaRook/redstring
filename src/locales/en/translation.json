@@ -324,6 +324,7 @@
     "ports": "Open ports (port:service, comma separated)",
     "color": "Color",
     "note": "Note",
+    "showNote": "Show note on canvas",
     "connection": "Connection",
     "kind": "Kind",
     "style": "Style",

@@ -154,6 +154,7 @@ function HostNodeView({ data, selected }: NodeProps<HostNode>) {
           )}
         </div>
       )}
+      {d.noteShown && d.note && <div className="n-note">{d.note}</div>}
     </div>
   )
 }
@@ -240,6 +241,7 @@ function ImageNodeView({ data, selected }: NodeProps<HostNode>) {
           <span>{d.label || "image"}</span>
         </div>
       )}
+      {d.noteShown && d.note && <div className="img-note">{d.note}</div>}
     </div>
   )
 }

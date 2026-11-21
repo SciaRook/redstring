@@ -197,6 +197,10 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
         <div className="field">
           <label>{t("inspector.note")}</label>
           <textarea rows={4} value={data.note ?? ""} onChange={(e) => up({ note: e.target.value })} />
+          <label className="field field-inline">
+            <input type="checkbox" checked={!!data.noteShown} onChange={(e) => up({ noteShown: e.target.checked })} />
+            <span>{t("inspector.showNote")}</span>
+          </label>
         </div>
       )}
     </>
