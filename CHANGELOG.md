@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add screenshots to a finding by pasting from the clipboard while editing it, or dragging an image onto the evidence area.
 
 - Rename or delete a note from the Explorer, not just add one.
+- First-run screen now offers to create your first case, or load a ready-made sample case with a populated canvas, findings, credentials and a note to explore.
 
 ### Changed
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.

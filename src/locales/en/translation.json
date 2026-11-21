@@ -113,6 +113,8 @@
     "renameNote": "Rename note",
     "closeTab": "Close {{title}}",
     "emptyHint": "Create or open a case from the left to begin.",
+    "createFirstCase": "Create your first case",
+    "loadSample": "Load a sample case",
     "showInspector": "Show inspector",
     "hideInspector": "Hide inspector"
   },

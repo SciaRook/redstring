@@ -571,6 +571,11 @@ h4 {
   font-size: var(--fz-2xl);
 }
 
+.first-run-actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
 .boot {
   position: fixed;
   inset: 0;

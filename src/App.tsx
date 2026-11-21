@@ -9,6 +9,8 @@ import Explorer from "./features/shell/Explorer"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
+import { createSampleCase } from "./features/cases/sampleCase"
+import { errorMessage } from "./lib/errors"
 import StatusBar from "./features/shell/StatusBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
 import { RAIL_VIEWS, getView } from "./lib/views"
@@ -25,6 +27,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [toast, setToast] = useState<{ message: string; kind: ToastKind } | null>(null)
+  const [sampleBusy, setSampleBusy] = useState(false)
   const { t } = useTranslation()
 
   const [explorerCollapsed, setExplorerCollapsed] = useState(() => {
@@ -119,6 +122,19 @@ export default function App() {
     setToast({ message, kind})
   }, [])
 
+  const loadSample = async () => {
+    setSampleBusy(true)
+    try {
+      const name = await createSampleCase()
+      await app.refreshCases()
+      await app.openCase(name)
+    } catch (e) {
+      showToast(errorMessage(e), "error")
+    } finally {
+      setSampleBusy(false)
+    }
+  }
+
   const openFixed = (id: TabKind, title: string) => {
     if (!app.current) return
     app.openTab({ id, kind: id, title })
@@ -141,9 +157,17 @@ export default function App() {
     }
     if (!app.current) {
       return (
-        <div className="center">
+        <div className="center first-run">
           <h2><span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String</h2>
           <p className="hint">{t("shell.emptyHint")}</p>
+          <div className="first-run-actions">
+            <button className="primary" style={{ flex: "none" }} onClick={() => setShowNew(true)}>
+              {t("shell.createFirstCase")}
+            </button>
+            <button style={{ flex: "none" }} disabled={sampleBusy} onClick={() => void loadSample()}>
+              {t("shell.loadSample")}
+            </button>
+          </div>
         </div>
       )
     }
