@@ -9,6 +9,7 @@ import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
 import { useIntel } from "../../store/intel";
 import { ToastFn } from "../shell/Toast";
+import { usePersistentState } from "../../lib/usePersistentState";
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
   return rule.roles.filter((r) => {
@@ -24,7 +25,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
   const { nodes, addNode, setGraph, edges } = useCanvas()
   const { creds } = useIntel()
   const [cat, setCat] = useState("all")
-  const [query, setQuery] = useState("")
+  const [query, setQuery] = usePersistentState("rs.commands.filter", "")
   const [overrides, setOverrides] = useState<Record<string, Record<string, string>>>({})
 
   const all = rules?.rules ?? []

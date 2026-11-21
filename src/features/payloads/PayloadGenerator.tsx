@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
@@ -8,6 +8,9 @@ import { GROUPS, Group, Platform, Payload, mergePayloadPacks } from "./payloads"
 import { api, PayloadEntry } from "../../lib/api"
 import { Copy, FileDown, Search } from "lucide-react"
 import { ToastFn } from "../shell/Toast"
+import { usePersistentState } from "../../lib/usePersistentState"
+
+const SCROLL_KEY = "rs.payloads.scroll"
 
 const ENCODINGS: { id: Encoding; label: string }[] = [
   { id: "raw", label: "raw" },
@@ -31,13 +34,24 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
   const attacker = nodes.find((n) => n.data.role === "attacker" && n.data.ip)
   const [lhost, setLhost] = useState(attacker?.data.ip || settings?.lhost || "")
   const [lport, setLport] = useState(settings?.lport || "4444")
-  const [group, setGroup] = useState<Group | "all">("reverse")
+  const [group, setGroup] = usePersistentState<Group | "all">("rs.payloads.group", "reverse")
   const [platform, setPlatform] = useState<Platform | "all">("all")
   const [enc, setEnc] = useState<Encoding>("raw")
   const [query, setQuery] = useState("")
   const [packEntries, setPackEntries] = useState<PayloadEntry[]>([])
+  const panelRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     void api.loadPayloadPacks().then(setPackEntries).catch(() => setPackEntries([]))
+  }, [])
+  // Restore the payload list scroll position across tab switches.
+  useEffect(() => {
+    const el = panelRef.current
+    if (!el) return
+    try {
+      el.scrollTop = Number(localStorage.getItem(SCROLL_KEY) ?? 0)
+    } catch {
+      // ignore storage failures
+    }
   }, [])
   const payloads = useMemo(() => mergePayloadPacks(packEntries), [packEntries])
 
@@ -122,7 +136,18 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
             <input placeholder={t("payloads.filter")} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
-        <div className="panel" style={{ flex: 1 }}>
+        <div
+          className="panel"
+          style={{ flex: 1 }}
+          ref={panelRef}
+          onScroll={() => {
+            try {
+              localStorage.setItem(SCROLL_KEY, String(panelRef.current?.scrollTop ?? 0))
+            } catch {
+              // ignore storage failures
+            }
+          }}
+        >
           {attacker && <div className="hint payload-note">{t("payloads.prefill", { label: attacker.data.label })}</div>}
           {list.map((p) => {
             const text = out(p)
