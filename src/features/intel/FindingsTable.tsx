@@ -151,6 +151,15 @@ export function FindingsTable() {
               placeholder={t("intel.findings.descPlaceholder")}
               value={f.description}
               onChange={(e) => up(f.id, { description: e.target.value })}
+              onPaste={(e) => {
+                const items = Array.from(e.clipboardData.items).filter((i) => i.type.startsWith("image/"))
+                if (items.length === 0) return
+                e.preventDefault()
+                for (const it of items) {
+                  const file = it.getAsFile()
+                  if (file) void addShot(f, file)
+                }
+              }}
             />
             <div className="field">
               <label>{t("intel.findings.assets")}</label>
@@ -203,7 +212,17 @@ export function FindingsTable() {
             </div>
             <div className="field">
               <label>{t("intel.findings.evidence")}</label>
-              <div className="evidence-grid">
+              <div className="hint">{t("intel.findings.evidenceHint")}</div>
+              <div
+                className="evidence-grid"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  for (const file of Array.from(e.dataTransfer.files)) {
+                    if (file.type.startsWith("image/")) void addShot(f, file)
+                  }
+                }}
+              >
                 {(f.evidence ?? []).map((ev) => (
                   <figure key={ev.id} className="evidence-item">
                     <img src={imgUrl(ev.image)} alt={ev.caption || ev.image} />

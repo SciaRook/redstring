@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The status bar now flags when search and the reference library are off because no vault folder is set.
 - Expanded the built-in findings library from 5 to ~40 templates covering the OWASP Top 10, Active Directory, and network issues.
 - Keyboard shortcuts: Ctrl/Cmd + 1-9 to jump to an item on the sidebar, Ctrl/Cmd + W to close the current tab, Ctrl/Cmd + Tab to cycle open tabs.
+- Add screenshots to a finding by pasting from the clipboard while editing it, or dragging an image onto the evidence area.
 
 ### Changed
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.

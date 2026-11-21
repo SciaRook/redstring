@@ -196,7 +196,8 @@
       "referencesPlaceholder": "One link or citation per line",
       "cvssNotSet": "not scored",
       "searchLibrary": "Search findings...",
-      "noMatches": "No matching templates"
+      "noMatches": "No matching templates",
+      "evidenceHint": "Paste or drag a screenshot here, or click +"
     },
     "activity": {
       "title": "Activity log",
