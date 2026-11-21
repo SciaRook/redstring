@@ -127,6 +127,22 @@ fn add_note(state: State<AppState>, case_name: String, title: String, template: 
 
 #[tauri::command]
 #[specta::specta]
+fn delete_note(state: State<AppState>, path: String) -> Result<(), AppError> {
+  let p = cur(&state).resolve(&path)?;
+  cases::delete_note(&p)
+}
+
+#[tauri::command]
+#[specta::specta]
+fn rename_note(state: State<AppState>, path: String, title: String) -> Result<String, AppError> {
+  let s = cur(&state);
+  let p = s.resolve(&path)?;
+  let dest = cases::rename_note(&p, &title)?;
+  Ok(settings::to_rel(&s.storage_base(), &dest))
+}
+
+#[tauri::command]
+#[specta::specta]
 fn read_note(state: State<AppState>, path: String) -> Result<String, AppError> {
   let p = cur(&state). resolve(&path)?;
   std::fs::read_to_string(p).map_err(AppError::from)
@@ -506,7 +522,7 @@ fn startup_index(app: tauri::AppHandle) {
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
   tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
     get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
-    read_note, write_note, save_image, read_canvas, write_canvas, read_session,
+    delete_note, rename_note, read_note, write_note, save_image, read_canvas, write_canvas, read_session,
     write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
     environment, import_scan, snapshot_case, list_snapshots, export_case, export_all,

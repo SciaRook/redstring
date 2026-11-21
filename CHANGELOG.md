@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard shortcuts: Ctrl/Cmd + 1-9 to jump to an item on the sidebar, Ctrl/Cmd + W to close the current tab, Ctrl/Cmd + Tab to cycle open tabs.
 - Add screenshots to a finding by pasting from the clipboard while editing it, or dragging an image onto the evidence area.
 
+- Rename or delete a note from the Explorer, not just add one.
+
 ### Changed
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.
 - Credential secrets are now masked by default in the vault, with a show/hide toggle.

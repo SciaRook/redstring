@@ -459,6 +459,15 @@ h4 {
   color: var(--text-3);
 }
 
+.note-row .note-act {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.note-row:hover .note-act,
+.note-row:focus-within .note-act {
+  opacity: 1;
+}
+
 .main {
   display: flex;
   flex-direction: column;

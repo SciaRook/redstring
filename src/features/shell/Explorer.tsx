@@ -6,7 +6,7 @@ import { api } from "../../lib/api"
 import { useApp } from "../../store/app"
 import { keyActivate } from "../../lib/keyActivate"
 import { ToastFn } from "./Toast"
-import { Plus, FileText, FilePlus2, Trash2 } from "lucide-react"
+import { Plus, FileText, FilePlus2, Trash2, Pencil, Check } from "lucide-react"
 
 interface ExplorerProps {
   showSettings: boolean
@@ -19,6 +19,8 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
   const app = useApp()
   const { t } = useTranslation()
   const [newNote, setNewNote] = useState("")
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [renameVal, setRenameVal] = useState("")
 
   const addNote = async () => {
     if (!app.current || !newNote.trim()) return
@@ -27,6 +29,34 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
       await app.reloadNotes()
       app.openTab({ id: path, kind: "note", title: newNote.trim(), path })
       setNewNote("")
+    } catch (e) {
+      onToast(errorMessage(e), "error")
+    }
+  }
+
+  const deleteNote = async (path: string, name: string) => {
+    const ok = await ask(t("shell.deleteNoteConfirm", { name }), { title: t("shell.deleteNote"), kind: "warning" })
+    if (!ok) return
+    try {
+      await api.deleteNote(path)
+      app.closeTab(path)
+      await app.reloadNotes()
+    } catch (e) {
+      onToast(errorMessage(e), "error")
+    }
+  }
+
+  const commitRename = async (path: string) => {
+    const title = renameVal.trim()
+    setRenaming(null)
+    if (!title) return
+    try {
+      const newPath = await api.renameNote(path, title)
+      if (app.tabs.some((tb) => tb.id === path)) {
+        app.closeTab(path)
+        app.openTab({ id: newPath, kind: "note", title, path: newPath })
+      }
+      await app.reloadNotes()
     } catch (e) {
       onToast(errorMessage(e), "error")
     }
@@ -103,10 +133,31 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
             {app.current.notes.map((n) => {
               const active = app.activeTab === n.path
               const openThis = () => app.openTab({ id: n.path, kind: "note", title: n.name, path: n.path })
+              if (renaming === n.path) {
+                return (
+                  <div key={n.path} className="case-item" style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}>
+                    <FileText size={13} />
+                    <input
+                      autoFocus
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={renameVal}
+                      onChange={(e) => setRenameVal(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void commitRename(n.path)
+                        if (e.key === "Escape") setRenaming(null)
+                      }}
+                      onBlur={() => void commitRename(n.path)}
+                    />
+                    <button className="ghost-btn" style={{ flex: "none" }} aria-label={t("shell.renameNote")} onMouseDown={(e) => e.preventDefault()}>
+                      <Check size={13} />
+                    </button>
+                  </div>
+                )
+              }
               return (
                 <div
                   key={n.path}
-                  className={`case-item ${active ? "active" : ""}`}
+                  className={`case-item note-row ${active ? "active" : ""}`}
                   style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}
                   role="button"
                   tabIndex={0}
@@ -115,7 +166,25 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                   onKeyDown={keyActivate(openThis)}
                 >
                   <FileText size={13} />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.name}</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name}</span>
+                  <button
+                    className="ghost-btn note-act"
+                    title={t("shell.renameNote")}
+                    aria-label={t("shell.renameNote")}
+                    style={{ flex: "none" }}
+                    onClick={(e) => { e.stopPropagation(); setRenameVal(n.name); setRenaming(n.path) }}
+                  >
+                    <Pencil size={12} />
+                  </button>
+                  <button
+                    className="ghost-btn note-act"
+                    title={t("shell.deleteNote")}
+                    aria-label={t("shell.deleteNoteNamed", { name: n.name })}
+                    style={{ flex: "none" }}
+                    onClick={(e) => { e.stopPropagation(); void deleteNote(n.path, n.name) }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
                 </div>
               )
             })}

@@ -29,6 +29,8 @@ export const api = {
   deleteCase: commands.deleteCase,
   deleteAllCases: commands.deleteAllCases,
   addNote: commands.addNote,
+  deleteNote: commands.deleteNote,
+  renameNote: commands.renameNote,
   readNote: commands.readNote,
   writeNote: commands.writeNote,
   saveImage: commands.saveImage,

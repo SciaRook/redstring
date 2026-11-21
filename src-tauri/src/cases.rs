@@ -200,6 +200,26 @@ pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool)
   Ok(path)
 }
 
+pub fn delete_note(resolved: &Path) -> Result<(), AppError> {
+  if !resolved.extension().is_some_and(|x| x == "md") {
+    return Err(AppError::Invalid("not a note".to_string()));
+  }
+  fs::remove_file(resolved).map_err(AppError::from)
+}
+
+pub fn rename_note(resolved: &Path, new_title: &str) -> Result<PathBuf, AppError> {
+  validate_name(new_title)?;
+  let parent = resolved
+    .parent()
+    .ok_or_else(|| AppError::Invalid("bad note path".to_string()))?;
+  let dest = parent.join(format!("{new_title}.md"));
+  if dest.exists() {
+    return Err(AppError::Invalid(format!("note already exists: {new_title}")));
+  }
+  fs::rename(resolved, &dest).map_err(AppError::from)?;
+  Ok(dest)
+}
+
 pub fn read_json(dir: &Path, file: &str, fallback: Value) -> Value {
   fs::read_to_string(dir.join(file))
     .ok()
