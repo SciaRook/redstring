@@ -4,7 +4,7 @@ import { NODE_TYPES, NODE_ICONS, TYPE_LABEL, defaultOs, nodeTypeDef, HostType } 
 const TYPES: HostType[] = [
   "attacker", "windows", "linux", "dc", "web", "db",
   "firewall", "router", "generic", "group", "note", "command",
-  "switch", "vpn", "proxy", "cloud", "wifi", "fileshare", "mail", "adcs", "user",
+  "switch", "vpn", "proxy", "cloud", "wifi", "fileshare", "mail", "adcs", "user", "image",
 ]
 
 describe("node catalog", () => {
@@ -16,8 +16,8 @@ describe("node catalog", () => {
     for (const d of NODE_TYPES) expect(NODE_ICONS).toContain(d.icon)
   })
 
-  it("renders every type through one of the four node views", () => {
-    for (const d of NODE_TYPES) expect(["host", "group", "note", "command"]).toContain(d.view)
+  it("renders every type through one of the node views", () => {
+    for (const d of NODE_TYPES) expect(["host", "group", "note", "command", "image"]).toContain(d.view)
   })
 
   it("derives the legacy labels", () => {

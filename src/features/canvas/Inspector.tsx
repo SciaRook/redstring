@@ -113,7 +113,8 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
   const { t } = useTranslation()
   const { updateNode, deleteSelected } = useCanvas()
   const up = (patch: Partial<HostData>) => updateNode(id, patch)
-  const isHost = !["note", "command", "group"].includes(data.type)
+  const isHost = !["note", "command", "group", "image"].includes(data.type)
+  const canNote = isHost || data.type === "image"
   return (
     <>
       <div className="insp-head">
@@ -192,7 +193,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
         </>
       )}
       <Text label={t("inspector.color")} value={data.color} onChange={(v) => up({ color: v })} />
-      {isHost && (
+      {canNote && (
         <div className="field">
           <label>{t("inspector.note")}</label>
           <textarea rows={4} value={data.note ?? ""} onChange={(e) => up({ note: e.target.value })} />

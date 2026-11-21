@@ -1,5 +1,6 @@
 import { errorMessage } from "../../lib/errors"
-import { useCallback, useMemo, useState, type DragEvent } from "react"
+import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react"
+import { fileToDataUrl } from "../../lib/file"
 import { useTranslation } from "react-i18next"
 import {
   ReactFlow,
@@ -37,6 +38,17 @@ const edgeTypes = { microchip: MicrochipEdge }
 let idSeq = Date.now()
 function newId() {
   return `n${(idSeq++).toString(36)}`
+}
+
+// Browser file picker for images; the tauri dialog returns a path, we need the bytes.
+function pickImageFile(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input")
+    input.type = "file"
+    input.accept = "image/*"
+    input.onchange = () => resolve(input.files?.[0] ?? null)
+    input.click()
+  })
 }
 
 function Flow() {
@@ -172,24 +184,73 @@ function Flow() {
     [rf, addNode]
   )
 
+  const addImage = useCallback(
+    async (pos?: { x: number; y: number }, file?: File) => {
+      if (!caseName) return
+      const f = file ?? (await pickImageFile())
+      if (!f) return
+      try {
+        const name = await api.saveImage(caseName, await fileToDataUrl(f))
+        const at = pos ?? rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+        addNode({
+          id: newId(),
+          type: "image",
+          position: at,
+          data: { label: f.name || "image", type: "image", image: name },
+          style: { width: 220, height: 160 },
+        })
+      } catch (err) {
+        setNote(errorMessage(err))
+        setTimeout(() => setNote(""), 4000)
+      }
+    },
+    [caseName, rf, addNode]
+  )
+
   const pick = useCallback(
     (type: HostType) => {
-      create(type)
+      if (type === "image") void addImage()
+      else create(type)
       setLibOpen(false)
     },
-    [create]
+    [create, addImage]
   )
 
   const onDrop = useCallback(
     (e: DragEvent) => {
       e.preventDefault()
+      const pos = rf.screenToFlowPosition({ x: e.clientX, y: e.clientY })
+      const images = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"))
+      if (images.length > 0) {
+        for (const f of images) void addImage(pos, f)
+        return
+      }
       const type = e.dataTransfer.getData(NODE_DND_MIME) as HostType
       if (!type) return
-      create(type, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+      if (type === "image") void addImage(pos)
+      else create(type, pos)
       setLibOpen(false)
     },
-    [rf, create]
+    [rf, create, addImage]
   )
+
+  // Paste an image to drop it on the canvas, unless an input/textarea has focus.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return
+      const images = Array.from(e.clipboardData?.items ?? []).filter((i) => i.type.startsWith("image/"))
+      if (images.length === 0) return
+      e.preventDefault()
+      const pos = rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+      for (const it of images) {
+        const f = it.getAsFile()
+        if (f) void addImage(pos, f)
+      }
+    }
+    document.addEventListener("paste", onPaste)
+    return () => document.removeEventListener("paste", onPaste)
+  }, [rf, addImage])
 
   const onDragOver = useCallback((e: DragEvent) => {
     e.preventDefault()

@@ -23,6 +23,7 @@ export type HostType =
   | "mail"
   | "adcs"
   | "user"
+  | "image"
 
 export type Status = "unscanned" | "enumerated" | "foothold" | "user" | "root"
 
@@ -49,6 +50,7 @@ export interface HostData {
   color?: string
   note?: string
   text?: string
+  image?: string
   checklist?: Record<string, boolean>
   [k: string]: unknown
 }
@@ -131,7 +133,7 @@ export const STATUS_COLOR: Record<Status, string> = {
 export type NodeCategory = "endpoint" | "infrastructure" | "service" | "identity" | "structure"
 
 // Which React Flow node view renders a type
-export type NodeView = "host" | "group" | "note" | "command"
+export type NodeView = "host" | "group" | "note" | "command" | "image"
 
 // Icon keys resolved to lucide components
 export const NODE_ICONS = [
@@ -155,6 +157,7 @@ export const NODE_ICONS = [
   "mail",
   "file-key",
   "users",
+  "image",
 ] as const
 export type NodeIcon = (typeof NODE_ICONS)[number]
 
@@ -180,6 +183,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
   { type: "group", label: "Subnet", icon: "box", category: "structure", view: "group" },
   { type: "note", label: "Note", icon: "sticky-note", category: "structure", view: "note" },
   { type: "command", label: "Command", icon: "square-terminal", category: "structure", view: "command" },
+  { type: "image", label: "Image", icon: "image", category: "structure", view: "image" },
   { type: "switch", label: "Switch", icon: "waypoints", category: "infrastructure", view: "host" },
   { type: "vpn", label: "VPN", icon: "lock", category: "infrastructure", view: "host" },
   { type: "proxy", label: "Proxy / Jump", icon: "milestone", category: "infrastructure", view: "host" },

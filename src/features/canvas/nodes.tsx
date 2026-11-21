@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from "react"
+import { memo, useEffect, useMemo, useState } from "react"
 import { Handle, Position, NodeProps, NodeResizer, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
+import { convertFileSrc } from "@tauri-apps/api/core"
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,9 +24,11 @@ import {
   Mail,
   FileKey,
   Users,
+  Image as ImageIcon,
 } from "lucide-react"
 import { HostData, HostNode, HostType, STATUS_COLOR, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
 import { useCanvas } from "../../store/canvas"
+import { useApp, resolveImage, storageBase } from "../../store/app"
 
 const ICONS: Record<NodeIcon, typeof Server> = {
   terminal: Terminal,
@@ -48,6 +51,7 @@ const ICONS: Record<NodeIcon, typeof Server> = {
   mail: Mail,
   "file-key": FileKey,
   users: Users,
+  image: ImageIcon,
 }
 
 function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
@@ -216,11 +220,36 @@ function CommandNodeView({ data, selected }: NodeProps<HostNode>) {
   )
 }
 
+function ImageNodeView({ data, selected }: NodeProps<HostNode>) {
+  const d = data
+  const { nameIndex, current, settings } = useApp()
+  const src = useMemo(() => {
+    if (!d.image || !current || !settings) return ""
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), d.image)
+    return p ? convertFileSrc(p) : ""
+  }, [d.image, current, settings, nameIndex])
+  return (
+    <div className={`rf-node img-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
+      <NodeResizer minWidth={80} minHeight={60} isVisible={selected} keepAspectRatio />
+      <SideDots data={d} plain />
+      {src ? (
+        <img src={src} alt={d.label || "image"} draggable={false} />
+      ) : (
+        <div className="img-empty">
+          <ImageIcon size={18} />
+          <span>{d.label || "image"}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export const nodeTypes = {
   host: memo(HostNodeView),
   group: memo(GroupNodeView),
   note: memo(NoteNodeView),
-  command: memo(CommandNodeView)
+  command: memo(CommandNodeView),
+  image: memo(ImageNodeView),
 }
 
 export function nodeIcon(type: HostType): typeof Server {
