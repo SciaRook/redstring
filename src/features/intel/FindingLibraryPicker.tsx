@@ -1,4 +1,4 @@
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FindingTemplate } from "../../lib/api";
 import { Severity, SEVERITY_COLOR } from "./types";
