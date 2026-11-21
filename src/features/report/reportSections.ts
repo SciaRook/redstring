@@ -19,7 +19,7 @@ const APPENDIX_SECTIONS: Section[] = [
 ]
 
 async function targetSections(current: CaseData): Promise<Section[]> {
-  const targets = current.notes.filter((n) => n.name !== "00-overview")
+  const targets = current.notes.filter((n) => n.name !== "scratch")
   return Promise.all(
     targets.map(async (n) => {
       const body = await api.readNote(n.path)

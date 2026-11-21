@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const TARGET_TEMPLATE: &str = include_str!("../../templates/notes/target.md");
-pub const OVERVIEW_TEMPLATE: &str = include_str!("../../templates/notes/overview.md");
+pub const SCRATCH_TEMPLATE: &str = include_str!("../../templates/notes/scratch.md");
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, specta::Type)]
 #[serde(default, rename_all = "camelCase")]
@@ -125,8 +125,8 @@ pub fn create(
   };
   write_meta(&dir, &meta)?;
   fs::write(
-    dir.join("notes").join("00-overview.md"),
-    render_template(OVERVIEW_TEMPLATE, name, name, &date),
+    dir.join("notes").join("scratch.md"),
+    render_template(SCRATCH_TEMPLATE, name, name, &date),
   )
   .map_err(AppError::from)?;
   for t in targets {
@@ -268,7 +268,7 @@ mod tests {
     assert_eq!(data.meta.kind, "lab");
     assert_eq!(data.dir, "Cases/Test-Ch19");
     let names: Vec<_> = data.notes.iter().map(|n| n.name.as_str()).collect();
-    assert_eq!(names, vec!["00-overview", "CONFLUENCE01"]);
+    assert_eq!(names, vec!["CONFLUENCE01", "scratch"]);
     assert!(create(&cases, "Test-Ch19", "lab", "", &[]).is_err());
     assert!(create(&cases, "../x", "lab", "", &[]).is_err());
 

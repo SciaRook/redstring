@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.
 - Credential secrets are now masked by default in the vault, with a show/hide toggle.
 - The password field in the canvas node inspector is now masked by default, with a show/hide toggle.
+- New cases seed a short scratch note for rough observations instead of a 00-overview note that duplicated the report. The report already covers scope, credentials and timeline.
 - Note and command nodes no longer show a redundant second notes field in the inspector, or interface and ingress/egress markers on their connection points. They stay connectable.
 - Fixed the Intel, Commands, and Payloads views starting too short and clipping their content.
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
