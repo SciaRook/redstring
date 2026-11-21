@@ -93,7 +93,9 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
 
   addNode: (node) => {
     get().commit()
-    set({ nodes: [...get().nodes, node], selected: node.id })
+    // Select the new node in React Flow too, so it gets the selection border.
+    const others = get().nodes.map((n) => (n.selected ? { ...n, selected: false } : n))
+    set({ nodes: [...others, { ...node, selected: true }], selected: node.id })
     get().persist()
   },
 
