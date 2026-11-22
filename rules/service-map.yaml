@@ -159,3 +159,79 @@
     - Try postgres with default password
     - List databases and tables
     - Check for command execution via COPY
+
+- port: "110"
+  service: pop3
+  label: POP3
+  rules: [mail-pop3-login]
+  checklist:
+    - Try discovered mail credentials
+    - List and read waiting messages
+
+- port: "143"
+  service: imap
+  label: IMAP
+  rules: [mail-imap-login]
+  checklist:
+    - Try discovered mail credentials
+    - List mailboxes and read mail
+
+- port: "623"
+  service: ipmi
+  label: IPMI
+  rules: [ipmi-dump-hashes]
+  checklist:
+    - Dump BMC hashes via the RAKP flaw
+    - Crack the hashes offline
+    - Try default admin credentials
+
+- port: "1521"
+  service: oracle
+  label: Oracle TNS
+  rules: [oracle-sid, oracle-login]
+  checklist:
+    - Guess the SID
+    - Authenticate with default or found credentials
+    - Look for command execution via Java or DBMS packages
+
+- port: "5900"
+  service: vnc
+  label: VNC
+  rules: [vnc-connect, vnc-guess]
+  checklist:
+    - Connect in case no password is set
+    - Guess the password from a wordlist
+
+- port: "6379"
+  service: redis
+  label: Redis
+  rules: [redis-connect, redis-info, redis-webshell]
+  checklist:
+    - Connect unauthenticated and read info
+    - Dump keys for secrets
+    - Write a file or webshell via CONFIG
+
+- port: "8080"
+  service: http-alt
+  label: HTTP (alt)
+  rules: [nmap-web-version, gobuster-dir, curl-headers]
+  checklist:
+    - Fingerprint the app and version
+    - Directory and file brute force
+    - Check for exposed admin or management consoles
+
+- port: "9200"
+  service: elasticsearch
+  label: Elasticsearch
+  rules: [elastic-indices, elastic-search]
+  checklist:
+    - List indices on an open cluster
+    - Dump documents for secrets
+
+- port: "27017"
+  service: mongodb
+  label: MongoDB
+  rules: [mongo-connect, mongo-list-dbs]
+  checklist:
+    - Connect without authentication
+    - List databases and collections
