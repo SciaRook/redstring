@@ -172,6 +172,8 @@
     "creds": {
       "title": "Credential vault",
       "add": "Add credential",
+      "empty": "No credentials yet.",
+      "emptyBody": "Capture a username, password or hash to reuse it across the case.",
       "fromCanvas": "From canvas nodes",
       "addToVault": "Add to vault",
       "noUser": "(no user)",
@@ -195,6 +197,7 @@
       "title": "Findings",
       "add": "Add finding",
       "empty": "No findings yet.",
+      "emptyBody": "Log a weakness you have found so it lands in the report.",
       "titlePlaceholder": "Finding title",
       "assets": "Affected hosts",
       "addAsset": "Add host",
@@ -217,6 +220,7 @@
       "title": "Activity log",
       "placeholder": "Log a step, then Enter",
       "empty": "Nothing logged yet.",
+      "emptyBody": "Your steps show up here as you copy commands, change host status and add findings.",
       "ranCommand": "Ran command: {{title}}",
       "usedPayload": "Used payload: {{title}}"
     }

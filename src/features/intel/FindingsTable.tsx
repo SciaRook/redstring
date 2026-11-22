@@ -17,7 +17,8 @@ import { CVSS_METRICS, DEFAULT_CVSS, CvssMetrics, baseScore, buildVector, cvssRa
 import { FindingLibraryPicker } from "./FindingLibraryPicker"
 import { useApp, resolveImage, storageBase } from "../../store/app"
 import { convertFileSrc } from "@tauri-apps/api/core"
-import { Plus, Trash2, X } from "lucide-react"
+import { Plus, Trash2, X, FileWarning } from "lucide-react"
+import { EmptyState } from "../../lib/EmptyState"
 
 function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: string | undefined) => void }) {
   const { t } = useTranslation()
@@ -74,6 +75,8 @@ export function FindingsTable() {
     .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
   const up = (id: string, patch: Partial<Finding>) =>
     setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
+  const addFinding = () =>
+    setFindings([{ id: newId("f"), title: "", severity: "medium", status: "open", description: "" }, ...findings])
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 
   const [library, setLibrary] = useState<FindingTemplate[]>([])
@@ -104,19 +107,22 @@ export function FindingsTable() {
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />
         <FindingLibraryPicker library={library} onPick={insertTemplate} />
-        <button
-          className="primary"
-          onClick={() =>
-            setFindings([
-              { id: newId("f"), title: "", severity: "medium", status: "open", description: "" },
-              ...findings,
-            ])
-          }
-        >
+        <button className="primary" onClick={addFinding}>
           <Plus size={13} /> {t("intel.findings.add")}
         </button>
       </div>
-      {findings.length === 0 && <div className="hint">{t("intel.findings.empty")}</div>}
+      {findings.length === 0 && (
+        <EmptyState
+          icon={FileWarning}
+          title={t("intel.findings.empty")}
+          body={t("intel.findings.emptyBody")}
+          action={
+            <button className="primary" onClick={addFinding}>
+              <Plus size={13} /> {t("intel.findings.add")}
+            </button>
+          }
+        />
+      )}
       {sorted.map((f) => (
         <div key={f.id} className="rule-card">
           <div className="rule-head">

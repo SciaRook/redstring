@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useActivity } from "../../store/activity"
-import { Trash2 } from "lucide-react"
+import { Trash2, ScrollText } from "lucide-react"
+import { EmptyState } from "../../lib/EmptyState"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
 
@@ -36,7 +37,9 @@ export function ActivityLog() {
           {t("common.add")}
         </button>
       </div>
-      {entries.length === 0 && <div className="hint">{t("intel.activity.empty")}</div>}
+      {entries.length === 0 && (
+        <EmptyState icon={ScrollText} title={t("intel.activity.empty")} body={t("intel.activity.emptyBody")} />
+      )}
       {entries.map((e) => (
         <div key={e.ts} className="activity-row">
           <span className="mono hint activity-time">{e.ts.replace("T", " ").slice(5, 19)}</span>

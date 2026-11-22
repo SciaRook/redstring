@@ -2297,6 +2297,38 @@ input.dot-iface {
   color: var(--text-dim);
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+  color: var(--text-3);
+}
+
+.empty-state-icon {
+  color: var(--text-3);
+  opacity: 0.7;
+}
+
+.empty-state-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.empty-state-body {
+  margin: 0;
+  font-size: var(--fz-sm);
+  max-width: 24rem;
+}
+
+.empty-state button {
+  margin-top: var(--sp-1);
+}
+
 .kbd {
   font-family: var(--mono);
   font-size: 0.786rem;

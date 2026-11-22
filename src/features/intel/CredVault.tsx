@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
 import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
-import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff } from "lucide-react"
+import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
+import { EmptyState } from "../../lib/EmptyState"
 
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
 
@@ -61,6 +62,12 @@ export function CredVault() {
   const up = (id: string, patch: Partial<Credential>) =>
     setCreds(creds.map((c) => (c.id === id ? { ...c, ...patch } : c)))
 
+  const addCred = () =>
+    setCreds([
+      { id: newId("c"), username: "", secret: "", type: "password", domain: "", source: "", worksOn: [], notes: "" },
+      ...creds,
+    ])
+
   const toggleHost = (c: Credential, ip: string) => {
     const worksOn = c.worksOn.includes(ip) ? c.worksOn.filter((h) => h !== ip) : [...c.worksOn, ip]
     up(c.id, { worksOn })
@@ -79,19 +86,25 @@ export function CredVault() {
         >
           {reveal ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
-        <button
-          className="primary"
-          onClick={() =>
-            setCreds([
-              { id: newId("c"), username: "", secret: "", type: "password", domain: "", source: "", worksOn: [], notes: "" },
-              ...creds,
-            ])
-          }
-        >
+        <button className="primary" onClick={addCred}>
           <Plus size={13} /> {t("intel.creds.add")}
         </button>
       </div>
 
+      {creds.length === 0 && (
+        <EmptyState
+          icon={KeyRound}
+          title={t("intel.creds.empty")}
+          body={t("intel.creds.emptyBody")}
+          action={
+            <button className="primary" onClick={addCred}>
+              <Plus size={13} /> {t("intel.creds.add")}
+            </button>
+          }
+        />
+      )}
+
+      {creds.length > 0 && (
       <table className="data-table cred-table">
         <thead>
           <tr>
@@ -228,6 +241,7 @@ export function CredVault() {
           ))}
         </tbody>
       </table>
+      )}
 
       {harvested.length > 0 && (
         <>
