@@ -4,7 +4,7 @@ import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
 import { useTranslation } from "react-i18next"
-import { STATUS_COLOR } from "../canvas/types"
+import { STATUS_COLOR, isHostNode } from "../canvas/types"
 import { Target } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
@@ -35,7 +35,7 @@ export default function GenericDashboard() {
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
 
-  const hosts = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type))
+  const hosts = nodes.filter(isHostNode)
   const doneCount = hosts.filter((n) => obj.hostsDone[n.id]).length
   const setDone = (id: string, v: boolean) => save({ hostsDone: { ...obj.hostsDone, [id]: v } })
 

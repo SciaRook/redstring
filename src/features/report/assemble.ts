@@ -1,5 +1,5 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types";
-import { HostNode } from "../canvas/types";
+import { HostNode, isHostNode } from "../canvas/types";
 import { baseScore, parseVector } from "../../lib/cvss";
 
 export const REDACTED = "[redacted]"
@@ -17,7 +17,7 @@ export function assetNames(f: Finding, nodes: HostNode[]): string {
 }
 
 export function hostTable(nodes: HostNode[]): string {
-  const hosts = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
+  const hosts = nodes.filter((n) => isHostNode(n) && (n.data.ip || n.data.hostname))
   if (hosts.length === 0) return "_No hosts recorded._"
   const rows = hosts.map((n) => {
     const d = n.data

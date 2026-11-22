@@ -1,10 +1,9 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types"
-import { HostNode } from "../canvas/types"
+import { HostNode, isHostNode } from "../canvas/types"
 import { assetNames, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
 
-const REAL_HOST = (n: HostNode) =>
-  !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname)
+const REAL_HOST = (n: HostNode) => isHostNode(n) && (n.data.ip || n.data.hostname)
 
 function sortedFindings(findings: Finding[]): Finding[] {
   return [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))

@@ -210,6 +210,14 @@ export function defaultOs(type: HostType): string {
   return nodeTypeDef(type).os ?? ""
 }
 
+// Node types that are not a real machine: structure, annotations and images.
+const NON_HOST_TYPES: HostType[] = ["note", "command", "group", "attacker", "image"]
+
+// A machine the operator works against, as counted on the dashboard, report and status bar.
+export function isHostNode(node: HostNode): boolean {
+  return !NON_HOST_TYPES.includes(node.data.type)
+}
+
 function nodeSize(n: HostNode): { w: number; h: number } {
   const sw = typeof n.style?.width === "number" ? n.style.width : 0
   const sh = typeof n.style?.height === "number" ? n.style.height : 0

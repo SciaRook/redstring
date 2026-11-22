@@ -4,6 +4,7 @@ import { api, FindingTemplate } from "../../lib/api"
 import { fileToDataUrl } from "../../lib/file"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
+import { isHostNode } from "../canvas/types"
 import {
   Finding,
   EvidenceItem,
@@ -71,7 +72,7 @@ export function FindingsTable() {
     up(f.id, { evidence: [...(f.evidence ?? []), item] })
   }
   const hostNodes = nodes
-    .filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type) && (n.data.ip || n.data.hostname))
+    .filter((n) => isHostNode(n) && (n.data.ip || n.data.hostname))
     .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
   const up = (id: string, patch: Partial<Finding>) =>
     setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))

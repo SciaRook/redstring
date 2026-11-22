@@ -4,7 +4,7 @@ import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useTranslation } from "react-i18next"
-import { STATUS_COLOR } from "../canvas/types"
+import { STATUS_COLOR, isHostNode } from "../canvas/types"
 import { Flag, Camera, ShieldCheck } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
@@ -48,7 +48,7 @@ export default function Dashboard() {
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
 
-  const machines = nodes.filter((n) => !["note", "command", "group", "attacker"].includes(n.data.type))
+  const machines = nodes.filter(isHostNode)
   const m = (id: string): MachineObj => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
   const setM = (id: string, patch: Partial<MachineObj>) =>
     save({ ...obj, machines: { ...obj.machines, [id]: { ...m(id), ...patch } } })
