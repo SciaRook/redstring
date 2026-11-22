@@ -84,7 +84,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
           <Plus size={14} />
         </button>
       </div>
-      <div className="case-list" style={{ flex: 1 }}>
+      <div className="case-list u-flex-1">
         {app.cases.map((c) => {
           const active = app.current?.meta.name === c.name && !showSettings
           const openThis = () => {
@@ -107,10 +107,9 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                 <span className="kind">{c.kind}</span>
               </div>
               <button
-                className="ghost-btn"
+                className="ghost-btn u-flex-none"
                 title={t("shell.deleteCase")}
                 aria-label={t("shell.deleteCaseNamed", { name: c.name })}
-                style={{ flex: "none" }}
                 onClick={(e) => {
                   e.stopPropagation()
                   void deleteCase(c.name)
@@ -139,7 +138,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                     <FileText size={13} />
                     <input
                       autoFocus
-                      style={{ flex: 1, minWidth: 0 }}
+                      className="u-flex-1 u-minw0"
                       value={renameVal}
                       onChange={(e) => setRenameVal(e.target.value)}
                       onKeyDown={(e) => {
@@ -148,7 +147,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                       }}
                       onBlur={() => void commitRename(n.path)}
                     />
-                    <button className="ghost-btn" style={{ flex: "none" }} aria-label={t("shell.renameNote")} onMouseDown={(e) => e.preventDefault()}>
+                    <button className="ghost-btn u-flex-none" aria-label={t("shell.renameNote")} onMouseDown={(e) => e.preventDefault()}>
                       <Check size={13} />
                     </button>
                   </div>
@@ -168,19 +167,17 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                   <FileText size={13} />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name}</span>
                   <button
-                    className="ghost-btn note-act"
+                    className="ghost-btn note-act u-flex-none"
                     title={t("shell.renameNote")}
                     aria-label={t("shell.renameNote")}
-                    style={{ flex: "none" }}
                     onClick={(e) => { e.stopPropagation(); setRenameVal(n.name); setRenaming(n.path) }}
                   >
                     <Pencil size={12} />
                   </button>
                   <button
-                    className="ghost-btn note-act"
+                    className="ghost-btn note-act u-flex-none"
                     title={t("shell.deleteNote")}
                     aria-label={t("shell.deleteNoteNamed", { name: n.name })}
-                    style={{ flex: "none" }}
                     onClick={(e) => { e.stopPropagation(); void deleteNote(n.path, n.name) }}
                   >
                     <Trash2 size={12} />
@@ -191,13 +188,13 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
           </div>
           <div style={{ padding: "var(--sp-1) var(--sp-2)", display: "flex", gap: "var(--sp-1)" }}>
             <input
-              style={{ flex: 1, minWidth: 0 }}
+              className="u-flex-1 u-minw0"
               placeholder={t("shell.newNote")}
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addNote()}
             />
-            <button className="ghost-btn" style={{ flex: "none" }} aria-label={t("shell.addNote")} onClick={addNote}>
+            <button className="ghost-btn u-flex-none" aria-label={t("shell.addNote")} onClick={addNote}>
               <FilePlus2 size={14} />
             </button>
           </div>

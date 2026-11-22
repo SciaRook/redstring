@@ -272,7 +272,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
             </div>
           ))}
         </div>
-        <div className="main" style={{ flex: 1 }}>
+        <div className="main u-flex-1">
           <CoverForm cover={cover} onChange={setCov} onPickLogo={pickLogo} />
           <ReportToolbar
             outDir={outDir}

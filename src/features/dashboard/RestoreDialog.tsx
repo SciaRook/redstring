@@ -78,13 +78,13 @@ export function RestoreDialog({ caseName, onClose }: { caseName: string; onClose
         </div>
         {error && <div className="pill warn">{error}</div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button style={{ flex: "none" }} onClick={onClose}>
+          <button className="u-flex-none" onClick={onClose}>
             {t("common.cancel")}
           </button>
-          <button style={{ flex: "none" }} disabled={busy || !selected} onClick={() => restore(false)}>
+          <button className="u-flex-none" disabled={busy || !selected} onClick={() => restore(false)}>
             {t("snapshots.restoreHere")}
           </button>
-          <button className="primary" style={{ flex: "none" }} disabled={busy || !selected || !newName.trim()} onClick={() => restore(true)}>
+          <button className="primary u-flex-none" disabled={busy || !selected || !newName.trim()} onClick={() => restore(true)}>
             {t("snapshots.restoreNew")}
           </button>
         </div>

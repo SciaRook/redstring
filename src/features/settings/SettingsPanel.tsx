@@ -41,7 +41,7 @@ function Appearance() {
       <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.appearance.hint")}</div>
       <div className="row">
         {opts.map((o) => (
-          <button key={o.v} className={theme === o.v ? "primary" : ""} style={{ flex: "none" }} onClick={() => setTheme(o.v)}>
+          <button key={o.v} className={theme === o.v ? "primary u-flex-none" : "u-flex-none"} onClick={() => setTheme(o.v)}>
             {o.label}
           </button>
         ))}
@@ -123,10 +123,10 @@ function DataPrivacy() {
       <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.privacy.hint")}</div>
       {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
       <div className="row">
-        <button className="icon-btn" style={{ flex: "none" }} disabled={busy} onClick={exportAll}>
+        <button className="icon-btn u-flex-none" disabled={busy} onClick={exportAll}>
           <FolderOpen size={13} /> {busy ? t("settings.privacy.exporting") : t("settings.privacy.exportAll")}
         </button>
-        <button className="icon-btn" style={{ flex: "none" }} disabled={busy} onClick={deleteAll}>
+        <button className="icon-btn u-flex-none" disabled={busy} onClick={deleteAll}>
           <Trash2 size={13} /> {t("settings.privacy.deleteAll")}
         </button>
       </div>
@@ -174,18 +174,18 @@ function ReferenceManager() {
       {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
       {sources.map((s) => (
         <div key={s.id} className="ref-source">
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="u-flex-1 u-minw0">
             <div>
               <strong>{s.name}</strong> {s.synced && <span className="pill ok">{t("settings.reference.files", { n: s.files })}</span>}
             </div>
             <div className="hint mono">{s.url}</div>
             <div className="hint">{s.license}</div>
           </div>
-          <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => sync(s.id)}>
+          <button className="icon-btn u-flex-none" disabled={busy === s.id} onClick={() => sync(s.id)}>
             <RefreshCw size={13} /> {busy === s.id ? t("settings.reference.working") : s.synced ? t("settings.reference.update") : t("settings.reference.sync")}
           </button>
           {s.synced && (
-            <button className="icon-btn" style={{ flex: "none" }} disabled={busy === s.id} onClick={() => remove(s.id)}>
+            <button className="icon-btn u-flex-none" disabled={busy === s.id} onClick={() => remove(s.id)}>
               <Trash2 size={13} />
             </button>
           )}
@@ -231,11 +231,11 @@ function PackManager() {
       {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
       <div className="row" style={{ marginBottom: "var(--sp-2)" }}>
         {packs.length === 0 && (
-          <button className="primary" style={{ flex: "none" }} onClick={createExample}>
+          <button className="primary u-flex-none" onClick={createExample}>
             {t("settings.packs.createExample")}
           </button>
         )}
-        <button className="icon-btn" style={{ flex: "none" }} onClick={openFolder}>
+        <button className="icon-btn u-flex-none" onClick={openFolder}>
           <FolderOpen size={13} /> {t("settings.packs.openFolder")}
         </button>
       </div>
@@ -244,7 +244,7 @@ function PackManager() {
       )}
       {packs.map((p) => (
         <div key={p.dir} className="ref-source">
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="u-flex-1 u-minw0">
             {p.error ? (
               <>
                 <div><strong className="mono">{p.dir}</strong> <span className="pill warn">{t("settings.packs.broken")}</span></div>
@@ -274,7 +274,7 @@ function Row({ label, value, onChange, pick, }: { label: string; value: string; 
       <div className="row">
         <input className="mono" value={value} onChange={(e) => onChange(e.target.value)} />
         {pick && (
-          <button className="icon-btn" style={{ flex: "none" }} onClick={pick}>
+          <button className="icon-btn u-flex-none" onClick={pick}>
             <FolderOpen size={14} />
           </button>
         )}
@@ -347,8 +347,8 @@ export default function SettingsPanel() {
         </section>
 
         <div className="settings-save">
-          {savedMsg && <span className="pill ok" style={{ flex: "none" }}>{t("settings.saved")}</span>}
-          <button className="primary" style={{ flex: "none" }} onClick={async () => {
+          {savedMsg && <span className="pill ok u-flex-none">{t("settings.saved")}</span>}
+          <button className="primary u-flex-none" onClick={async () => {
             await saveSettings(draft)
             setSavedMsg(true)
             setTimeout(() => setSavedMsg(false), 1500)

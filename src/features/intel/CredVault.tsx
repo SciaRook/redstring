@@ -74,7 +74,7 @@ export function CredVault() {
   }
 
   return (
-    <div className="panel" style={{ flex: 1 }}>
+    <div className="panel u-flex-1">
       <div className="surface-head">
         <strong>{t("intel.creds.title")}</strong>
         <span className="spacer" />
@@ -248,7 +248,7 @@ export function CredVault() {
           <div className="section-label">{t("intel.creds.fromCanvas")}</div>
           {harvested.map((h) => (
             <div key={h.id} className="harvest-row">
-              <span className="mono" style={{ flex: 1 }}>
+              <span className="mono u-flex-1">
                 {h.domain ? `${h.domain}\\` : ""}
                 {h.username || t("intel.creds.noUser")} : {reveal ? h.secret : "••••••••"} <span className="tag">{h.source}</span>
               </span>

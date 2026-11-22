@@ -100,7 +100,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
           </div>
         ))}
       </div>
-      <div className="main" style={{ flex: 1 }}>
+      <div className="main u-flex-1">
         <div className="toolbar">
           <div className="field">
             <label>{t("payloads.lhost")}</label>
@@ -137,8 +137,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
           </div>
         </div>
         <div
-          className="panel"
-          style={{ flex: 1 }}
+          className="panel u-flex-1"
           ref={panelRef}
           onScroll={() => {
             try {

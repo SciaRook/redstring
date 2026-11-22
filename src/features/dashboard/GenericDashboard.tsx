@@ -40,7 +40,7 @@ export default function GenericDashboard() {
   const setDone = (id: string, v: boolean) => save({ hostsDone: { ...obj.hostsDone, [id]: v } })
 
   return (
-    <div className="panel scroll" style={{ flex: 1 }}>
+    <div className="panel scroll u-flex-1">
       <DashHead />
 
       <ScoreCard

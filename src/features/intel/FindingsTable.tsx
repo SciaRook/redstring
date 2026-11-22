@@ -102,7 +102,7 @@ export function FindingsTable() {
   }
 
   return (
-    <div className="panel" style={{ flex: 1 }}>
+    <div className="panel u-flex-1">
       <div className="surface-head">
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />

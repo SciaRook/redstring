@@ -876,6 +876,17 @@ h4 {
   flex: 1;
 }
 
+/* layout utilities */
+.u-flex-1 {
+  flex: 1;
+}
+.u-flex-none {
+  flex: none;
+}
+.u-minw0 {
+  min-width: 0;
+}
+
 .pill {
   font-size: var(--fz-xs);
   padding: 0.143rem 0.571rem;

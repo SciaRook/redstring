@@ -159,7 +159,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
           </div>
         )}
       </div>
-      <div className="panel" style={{ flex: 1 }}>
+      <div className="panel u-flex-1">
         {!current && <div className="hint">{t("commands.noCaseHint")}</div>}
         {rules?.errors.map((e, i) => (
           <div key={i} className="pill warn block">

@@ -127,7 +127,7 @@ export function FindingsList() {
           <span className="pill" style={{ flex: "none", color: `var(--sev-${f.severity})`, borderColor: `var(--sev-${f.severity})` }}>
             {f.severity}
           </span>
-          <span style={{ flex: 1 }}>{f.title || t("dashboard.untitled")}</span>
+          <span className="u-flex-1">{f.title || t("dashboard.untitled")}</span>
           <span className="hint">{f.status}</span>
         </div>
       ))}

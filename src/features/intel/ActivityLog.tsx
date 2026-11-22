@@ -16,7 +16,7 @@ export function ActivityLog() {
     setText("")
   }
   return (
-    <div className="panel" style={{ flex: 1 }}>
+    <div className="panel u-flex-1">
       <strong>{t("intel.activity.title")}</strong>
       <div className="activity-compose">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -44,7 +44,7 @@ export function ActivityLog() {
         <div key={e.ts} className="activity-row">
           <span className="mono hint activity-time">{e.ts.replace("T", " ").slice(5, 19)}</span>
           <span className="tag">{e.kind}</span>
-          <span style={{ flex: 1 }}>{e.text}</span>
+          <span className="u-flex-1">{e.text}</span>
           <button className="icon-btn" onClick={() => remove(e.ts)}>
             <Trash2 size={12} />
           </button>

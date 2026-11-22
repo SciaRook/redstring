@@ -61,7 +61,7 @@ export default function Dashboard() {
   const reportPct = Math.round((preset.reportItems.filter((i) => obj.reportDone[i]).length / preset.reportItems.length) * 100)
 
   return (
-    <div className="panel scroll" style={{ flex: 1 }}>
+    <div className="panel scroll u-flex-1">
       <DashHead
         right={
           <>

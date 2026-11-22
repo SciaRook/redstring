@@ -123,7 +123,7 @@ export default function NoteEditor({ path }: { path: string }) {
   const startLine = cursors[path]
 
   return (
-    <div className="main" style={{ flex: 1 }}>
+    <div className="main u-flex-1">
       <div className="toolbar">
         <span className="mono toolbar-path">{path}</span>
         <span className="spacer" />

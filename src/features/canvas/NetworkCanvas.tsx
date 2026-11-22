@@ -314,7 +314,7 @@ function Flow() {
 
   return (
     <div className="view">
-      <div className="main" style={{ flex: 1 }}>
+      <div className="main u-flex-1">
         <div className="toolbar">
           <div className="node-library-anchor">
             <button className="icon-btn" onClick={() => setLibOpen((v) => !v)}>

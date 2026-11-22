@@ -35,7 +35,7 @@ export default function EngagementPanel() {
   }
 
   return (
-    <div className="panel scroll form-narrow" style={{ flex: 1 }}>
+    <div className="panel scroll form-narrow u-flex-1">
       <h2>{t("engagement.title")}</h2>
       <div className="hint form-intro">{t("engagement.intro")}</div>
       <div className="row">

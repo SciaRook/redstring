@@ -161,10 +161,10 @@ export default function App() {
           <h2><span className="brand-red" style={{ color: "var(--brand)" }}>Red</span>String</h2>
           <p className="hint">{t("shell.emptyHint")}</p>
           <div className="first-run-actions">
-            <button className="primary" style={{ flex: "none" }} onClick={() => setShowNew(true)}>
+            <button className="primary u-flex-none" onClick={() => setShowNew(true)}>
               {t("shell.createFirstCase")}
             </button>
-            <button style={{ flex: "none" }} disabled={sampleBusy} onClick={() => void loadSample()}>
+            <button className="u-flex-none" disabled={sampleBusy} onClick={() => void loadSample()}>
               {t("shell.loadSample")}
             </button>
           </div>

@@ -31,7 +31,7 @@ export default function ReferenceViewer({ path }: { path: string }) {
   })
 
   return (
-    <div className="main" style={{ flex: 1 }}>
+    <div className="main u-flex-1">
       <div className="toolbar">
         <span className="pill">{t("ref.badge")}</span>
         <span className="mono toolbar-path">{source}</span>

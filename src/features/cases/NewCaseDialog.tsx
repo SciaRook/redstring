@@ -81,10 +81,10 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
         </div>
         {error && <div className="pill warn">{error}</div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button style={{ flex: "none" }} onClick={onClose}>
+          <button className="u-flex-none" onClick={onClose}>
             {t("common.cancel")}
           </button>
-          <button className="primary" style={{ flex: "none" }} disabled={busy} onClick={submit}>
+          <button className="primary u-flex-none" disabled={busy} onClick={submit}>
             {t("common.create")}
           </button>
         </div>
