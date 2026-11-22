@@ -91,6 +91,7 @@
   /* radii */
   --radius-sm: 0.286rem;
   --radius: 0.429rem;
+  --radius-md: 0.571rem;
   --radius-lg: 0.714rem;
   --radius-pill: 999px;
 
@@ -680,7 +681,7 @@ h4 {
 .preview pre {
   background: var(--bg-1);
   padding: 0.857rem;
-  border-radius: 0.571rem;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   border: 1px solid var(--line);
 }
@@ -1560,7 +1561,7 @@ h4 {
 .modal {
   background: var(--bg-1);
   border: 1px solid var(--line);
-  border-radius: 0.714rem;
+  border-radius: var(--radius-lg);
   padding: 1.429rem;
   width: 32.857rem;
   max-width: 92vw;
@@ -1665,7 +1666,7 @@ h4 {
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 0.571rem 1.714rem rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 
@@ -1763,10 +1764,17 @@ h4 {
 .rf-node {
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: 0.571rem;
+  border-radius: var(--radius-md);
   min-width: 10.714rem;
   font-size: 0.857rem;
   overflow: hidden;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.rf-node:hover {
+  border-color: var(--surface-4);
+  box-shadow: var(--shadow-2);
 }
 
 .rf-node .n-head {
@@ -1786,9 +1794,10 @@ h4 {
   gap: 0.143rem;
 }
 
-.rf-node.sel {
+.rf-node.sel,
+.rf-node.sel:hover {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-2);
 }
 
 .n-note {

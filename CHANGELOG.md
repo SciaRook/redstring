@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
 
 ### Changed
+- Canvas nodes now have a subtle shadow and lift slightly when you hover them, so they read as cards above the grid.
 - Search and indexing no longer need an Obsidian vault. Your case notes are always indexed and searchable; vault notes are added on top when a vault is set.
 - The findings library picker is now searchable. Type to filter the built-in templates by title or CWE instead of scrolling the whole list.
 - Credential secrets are now masked by default in the vault, with a show/hide toggle.
