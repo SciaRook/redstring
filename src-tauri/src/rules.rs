@@ -16,6 +16,7 @@ pub const BUNDLED: &[(&str, &str)] = &[
   ("active-directory.yaml", include_str!("../../rules/active-directory.yaml")),
   ("ad-attacks.yaml", include_str!("../../rules/ad-attacks.yaml")),
   ("services-extra.yaml", include_str!("../../rules/services-extra.yaml")),
+  ("cloud.yaml", include_str!("../../rules/cloud.yaml")),
   ("metasploit.yaml", include_str!("../../rules/metasploit.yaml")),
 ];
 

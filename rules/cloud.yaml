@@ -1,0 +1,93 @@
+# RedString rule pack
+# Cloud enumeration: Azure / Entra ID, AWS and GCP.
+# Command facts only; descriptions are original. source points at the tool.
+
+# --- Azure / Entra ID ---
+- id: cloud-az-whoami
+  category: cloud
+  title: Azure signed-in context
+  description: Show the account, tenant and subscriptions the current credential can see.
+  roles: []
+  inputs: {}
+  command: az account show && az account list -o table
+  source: az
+
+- id: cloud-az-roles
+  category: cloud
+  title: Azure role assignments
+  description: List role assignments to find what the current principal can do.
+  roles: []
+  inputs: {}
+  command: az role assignment list --all -o table
+  source: az
+
+- id: cloud-az-resources
+  category: cloud
+  title: Azure resource inventory
+  description: Enumerate resources across subscriptions to map the environment.
+  roles: []
+  inputs: {}
+  command: az resource list -o table
+  source: az
+
+- id: cloud-roadrecon-gather
+  category: cloud
+  title: ROADrecon gather
+  description: Pull the full Entra ID directory into a local database for offline analysis.
+  roles: []
+  inputs: {}
+  steps:
+    - label: Authenticate
+      cmd: roadrecon auth -u {{user}} -p '{{pass}}'
+    - label: Gather the directory
+      cmd: roadrecon gather
+    - label: Browse locally
+      cmd: roadrecon gui
+  source: roadrecon
+
+- id: cloud-az-scoutsuite
+  category: cloud
+  title: ScoutSuite Azure audit
+  description: Produce an offline security report of the Azure tenant.
+  roles: []
+  inputs: {}
+  command: scout azure --cli
+  source: scoutsuite
+
+# --- AWS ---
+- id: cloud-aws-whoami
+  category: cloud
+  title: AWS caller identity
+  description: Show which IAM principal the current keys belong to.
+  roles: []
+  inputs: {}
+  command: aws sts get-caller-identity
+  source: aws
+
+- id: cloud-aws-enum
+  category: cloud
+  title: AWS quick inventory
+  description: List S3 buckets, EC2 instances and IAM users to map access.
+  roles: []
+  inputs: {}
+  command: aws s3 ls; aws ec2 describe-instances --query "Reservations[].Instances[].InstanceId"; aws iam list-users
+  source: aws
+
+- id: cloud-aws-scoutsuite
+  category: cloud
+  title: ScoutSuite AWS audit
+  description: Produce an offline security report of the AWS account.
+  roles: []
+  inputs: {}
+  command: scout aws
+  source: scoutsuite
+
+# --- GCP ---
+- id: cloud-gcp-enum
+  category: cloud
+  title: GCP project inventory
+  description: Show the active account and list projects and compute instances.
+  roles: []
+  inputs: {}
+  command: gcloud auth list; gcloud projects list; gcloud compute instances list
+  source: gcloud
