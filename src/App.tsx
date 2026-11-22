@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
+import { listen } from "@tauri-apps/api/event"
 import { useApp } from "./store/app"
 import { useCanvas } from "./store/canvas"
 import type { TabKind } from "./store/app"
@@ -54,10 +55,21 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    // Case folders added or removed in the data directory outside the app.
+    const unlisten = listen("cases-changed", () => void useApp.getState().refreshCases())
+    return () => void unlisten.then((off) => off())
+  }, [])
+
+  useEffect(() => {
     if (app.current) {
-      void canvas.load(app.current.meta.name)
-      void useIntel.getState().load(app.current.meta.name)
-      void useActivity.getState().load(app.current.meta.name)
+      const name = app.current.meta.name
+      void canvas.load(name)
+      void useIntel.getState().load(name)
+      void useActivity.getState().load(name)
+    } else {
+      useCanvas.setState({ caseName: "", nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
+      useIntel.setState({ caseName: "", creds: [], findings: [] })
+      useActivity.setState({ caseName: "", entries: [] })
     }
   }, [app.current?.meta.name])
 

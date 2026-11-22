@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
 
 ### Fixed
+- Credentials, findings and the activity log are now strictly per case. Switching cases could briefly show, and let you edit into, the previous case's data before the new case finished loading.
+- A case folder added to or removed from the data directory outside the app now updates the sidebar straight away, without a restart.
 - Corrected three reverse-shell payloads (bash read-line, Ruby, socat) that were malformed and failed when run.
 - The node inspector's open-ports field no longer eats the comma as you type, so you can enter several ports in one go, and the suggested next steps update live as you add them.
 - A node added from the node library now shows the selection border right away, matching a clicked node.

@@ -52,16 +52,12 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
   future: [],
 
   load: async (caseName) => {
+    // Claim the new case and clear the graph before awaiting, so an edit during
+    // the read never persists to the previous case.
+    set({ caseName, nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
     const data = (await api.readCanvas(caseName)) as { nodes?: HostNode[]; edges?: RedEdge[] } | null
-    set({
-      caseName,
-      nodes: data?.nodes ?? [],
-      edges: data?.edges ?? [],
-      selected: null,
-      selectedEdge: null,
-      past: [],
-      future: [],
-    })
+    if (get().caseName !== caseName) return
+    set({ nodes: data?.nodes ?? [], edges: data?.edges ?? [] })
   },
 
   setGraph: (nodes, edges, record = false) => {

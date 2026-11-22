@@ -22,11 +22,15 @@ export const useIntel = create<IntelStore>((set, get) => ({
   findings: [],
 
   load: async (caseName) => {
+    // Claim the new case and clear data before awaiting, so edits during the
+    // read never route to the previous case and its data is never shown here.
+    set({ caseName, creds: [], findings: [] })
     const [creds, findings] = await Promise.all([
       api.readCaseDoc<Credential[]>(caseName, "creds.json"),
       api.readCaseDoc<Finding[]>(caseName, "findings.json"),
     ])
-    set({ caseName, creds: creds ?? [], findings: findings ?? [] })
+    if (get().caseName !== caseName) return
+    set({ creds: creds ?? [], findings: findings ?? [] })
   },
 
   setCreds: (creds) => {

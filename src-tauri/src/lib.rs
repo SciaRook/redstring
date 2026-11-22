@@ -505,13 +505,22 @@ fn start_watcher(app: tauri::AppHandle) {
   if !vault.as_os_str().is_empty() && vault != cases && vault.is_dir() {
     let _ = watcher.watch(&vault, RecursiveMode::Recursive);
   }
+  let cases_root = cases.clone();
   std::thread::spawn(move || {
     let _keep = watcher;
     let mut last = std::time::Instant::now();
+    let mut last_cases = std::time::Instant::now();
     loop {
       match rx.recv_timeout(std::time::Duration::from_secs(2)) {
         Ok(Ok(ev)) => {
           let md = ev.paths.iter().any(|p| p.extension().is_some_and(|x| x == "md"));
+          // A case folder added, removed or renamed outside the app sits directly
+          // under the cases root. Tell the UI so its case list stays current.
+          let case_change = ev.paths.iter().any(|p| p.parent() == Some(cases_root.as_path()));
+          if case_change && last_cases.elapsed() > std::time::Duration::from_millis(500) {
+            last_cases = std::time::Instant::now();
+            let _ = app.emit("cases-changed", ());
+          }
           if md && last.elapsed() > std::time::Duration::from_millis(800) {
             last = std::time::Instant::now();
             let st: State<AppState> = app.state();

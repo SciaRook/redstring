@@ -20,8 +20,12 @@ export const useActivity = create<ActivityStore>((set, get) => ({
   entries: [],
 
   load: async (caseName) => {
+    // Claim the new case and clear entries before awaiting, so a logged step
+    // during the read never routes to the previous case.
+    set({ caseName, entries: [] })
     const entries = await api.readCaseDoc<LogEntry[]>(caseName, "activity.json")
-    set({ caseName, entries: entries ?? [] })
+    if (get().caseName !== caseName) return
+    set({ entries: entries ?? [] })
   },
 
   add: (text, kind = "note") => {
