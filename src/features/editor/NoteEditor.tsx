@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { fileToDataUrl } from "../../lib/file"
 import CodeMirror, { ReactCodeMirrorRef } from "@uiw/react-codemirror"
@@ -30,8 +30,20 @@ export default function NoteEditor({ path }: { path: string }) {
   const [saved, setSaved] = useState(true)
   const [ready, setReady] = useState(false)
   const ref = useRef<ReactCodeMirrorRef>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const loadedPath = useRef("")
+
+  // Keep the preview aligned to where the editor is scrolled, so typing or
+  // scrolling the editor no longer jumps the preview back to the top.
+  const syncPreview = useCallback(() => {
+    const scroller = ref.current?.view?.scrollDOM
+    const pv = previewRef.current
+    if (!scroller || !pv) return
+    const editorMax = scroller.scrollHeight - scroller.clientHeight
+    const ratio = editorMax > 0 ? scroller.scrollTop / editorMax : 0
+    pv.scrollTop = ratio * (pv.scrollHeight - pv.clientHeight)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -120,6 +132,11 @@ export default function NoteEditor({ path }: { path: string }) {
       })
     : ""
 
+  // Re-apply the alignment after the preview re-renders from an edit.
+  useLayoutEffect(() => {
+    syncPreview()
+  }, [preview, mode, syncPreview])
+
   const startLine = cursors[path]
 
   return (
@@ -152,6 +169,7 @@ export default function NoteEditor({ path }: { path: string }) {
                 }
               }}
               onCreateEditor={(view) => {
+                view.scrollDOM.addEventListener("scroll", syncPreview, { passive: true })
                 if (startLine && startLine > 1) {
                   const line = Math.min(startLine, view.state.doc.lines)
                   const pos = view.state.doc.line(line).from
@@ -162,7 +180,7 @@ export default function NoteEditor({ path }: { path: string }) {
             />
           </div>
         )}
-        <div className="preview" dangerouslySetInnerHTML={{ __html: preview }} />
+        <div ref={previewRef} className="preview" dangerouslySetInnerHTML={{ __html: preview }} />
       </div>
     </div>
   )

@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
 
 ### Fixed
+- The note preview no longer jumps to the top as you type, and now follows the editor's scroll position in split view.
 - Image nodes on the canvas are no longer counted as machines on the dashboard, in the status bar or in the report.
 - Credentials, findings and the activity log are now strictly per case. Switching cases could briefly show, and let you edit into, the previous case's data before the new case finished loading.
 - A case folder added to or removed from the data directory outside the app now updates the sidebar straight away, without a restart.
