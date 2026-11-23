@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
 
 ### Changed
+- New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.
 - Copying a command or payload no longer adds an activity-log entry — copying is not running. Inserting one into a note still logs it.
 - The findings, credentials and activity views now show a designed empty state with an icon and a next step instead of a bare line.
 - Canvas nodes now have a subtle shadow and lift slightly when you hover them, so they read as cards above the grid.

@@ -76,7 +76,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
             className="mono"
             value={targets}
             onChange={(e) => setTargets(e.target.value)}
-            placeholder={"web01\ndb01\n10.0.0.10"}
+            placeholder={"web01\n10.0.0.0/24\nhttps://app.test"}
           />
         </div>
         {error && <div className="pill warn">{error}</div>}

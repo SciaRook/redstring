@@ -59,6 +59,33 @@ pub fn validate_name(name: &str) -> Result<(), AppError> {
   }
 }
 
+// A target is scope text (host, CIDR or URL), not a filename, so it is lenient.
+// The derived note filename is sanitised by target_filename instead.
+pub fn validate_target(target: &str) -> Result<(), AppError> {
+  if target.trim().is_empty() || target.chars().any(char::is_control) {
+    return Err(AppError::Invalid(format!("invalid target: {target}")));
+  }
+  Ok(())
+}
+
+// Map a scope target to a safe note filename stem: keep alphanumerics, dots and
+// dashes, fold every other run into a single underscore, with no path separators.
+fn target_filename(target: &str) -> String {
+  let mut slug = String::new();
+  let mut underscore = false;
+  for c in target.trim().chars() {
+    if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+      slug.push(c);
+      underscore = false;
+    } else if !underscore {
+      slug.push('_');
+      underscore = true;
+    }
+  }
+  let trimmed: String = slug.trim_matches(|c| c == '_' || c == '.').chars().take(64).collect();
+  if trimmed.is_empty() { "target".into() } else { trimmed }
+}
+
 pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, AppError> {
   validate_name(name)?;
   safe_join(cases_root, name)
@@ -109,7 +136,7 @@ pub fn create(
     return Err(AppError::Invalid(format!("case already exists: {name}")));
   }
   for t in targets {
-    validate_name(t)?;
+    validate_target(t)?;
   }
   fs::create_dir_all(dir.join("notes")).map_err(AppError::from)?;
   fs::create_dir_all(dir.join("images")).map_err(AppError::from)?;
@@ -131,7 +158,7 @@ pub fn create(
   .map_err(AppError::from)?;
   for t in targets {
     fs::write(
-      dir.join("notes").join(format!("{t}.md")),
+      dir.join("notes").join(format!("{}.md", target_filename(t))),
     render_template(TARGET_TEMPLATE, t, name, &date),
     )
     .map_err(AppError::from)?;
@@ -308,6 +335,28 @@ mod tests {
     let s = read_json(&dir, ".session.json", Value::Null);
     assert_eq!(s["activeTab"], "canvas");
     assert_eq!(list(&cases).len(), 1);
+  }
+
+  #[test]
+  fn create_accepts_cidr_and_url_targets() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cases = tmp.path().join("Cases");
+    create(&cases, "Scope", "lab", "", &["10.0.0.0/24".into(), "https://app.test/login".into()]).unwrap();
+    let data = load(tmp.path(), &cases, "Scope").unwrap();
+    let names: Vec<_> = data.notes.iter().map(|n| n.name.as_str()).collect();
+    assert_eq!(data.notes.len(), 3); // two targets plus scratch
+    assert!(names.iter().all(|n| !n.contains('/') && !n.contains('\\')));
+    assert!(names.contains(&"10.0.0.0_24"));
+    // a control character in a target is still rejected
+    assert!(create(&cases, "Bad", "lab", "", &["ok\u{0007}bad".into()]).is_err());
+  }
+
+  #[test]
+  fn target_filename_is_path_safe() {
+    assert_eq!(target_filename("10.0.0.0/24"), "10.0.0.0_24");
+    assert_eq!(target_filename("https://app.test/a?b=c"), "https_app.test_a_b_c");
+    assert_eq!(target_filename("../../etc/passwd"), "etc_passwd");
+    assert_eq!(target_filename("///"), "target");
   }
 
   #[test]
