@@ -11,6 +11,7 @@ interface IntelStore {
   setCreds: (creds: Credential[]) => void
   setFindings: (findings: Finding[]) =>  void
   mergeFindings: (imported: ImportedFinding[]) => number
+  mergeCreds: (parsed: Omit<Credential, "id">[]) => number
 }
 
 let credTimer: number | undefined
@@ -70,6 +71,21 @@ export const useIntel = create<IntelStore>((set, get) => ({
       })
     }
     if (fresh.length) get().setFindings([...fresh, ...findings])
+    return fresh.length
+  },
+
+  mergeCreds: (parsed) => {
+    const { creds } = get()
+    const seen = new Set(creds.map((c) => `${c.username}\u0000${c.secret}`))
+    const fresh: Credential[] = []
+    for (const p of parsed) {
+      if (!p.username && !p.secret) continue
+      const key = `${p.username}\u0000${p.secret}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      fresh.push({ ...p, id: newId("c") })
+    }
+    if (fresh.length) get().setCreds([...fresh, ...creds])
     return fresh.length
   },
 }))

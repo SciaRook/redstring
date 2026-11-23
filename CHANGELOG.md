@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restore a case from one of its snapshots, either in place (the current state is backed up first) or into a new case so the current one is kept.
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
 - The activity log now fills itself from real events. A host reaching user or root access, an imported scan, and a cracked hash are filled in automatically from their respective views.
+- Import credentials in bulk: paste secretsdump output or user:password lines straight into the vault instead of typing each row.
+- Paste a hashcat potfile into the vault import to fill in the cracked password on every matching captured hash.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.

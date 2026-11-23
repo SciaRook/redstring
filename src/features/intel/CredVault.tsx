@@ -6,6 +6,7 @@ import { useActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
 import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
+import { CredImport } from "./CredImport"
 
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
 
@@ -19,6 +20,7 @@ export function CredVault() {
   )
   const [open, setOpen] = useState<string | null>(null)
   const [reveal, setReveal] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const hashCreds = creds.filter((c) => c.type === "hash")
   const credLabel = (c: Credential) => `${c.domain ? `${c.domain}\\` : ""}${c.username || t("intel.creds.noUser")}`
 
@@ -89,10 +91,15 @@ export function CredVault() {
         >
           {reveal ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
+        <button onClick={() => setImportOpen((v) => !v)}>
+          <Download size={13} /> {t("intel.creds.import")}
+        </button>
         <button className="primary" onClick={addCred}>
           <Plus size={13} /> {t("intel.creds.add")}
         </button>
       </div>
+
+      {importOpen && <CredImport onClose={() => setImportOpen(false)} />}
 
       {creds.length === 0 && (
         <EmptyState

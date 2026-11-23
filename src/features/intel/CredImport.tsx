@@ -1,0 +1,43 @@
+import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { useIntel } from "../../store/intel"
+import { parseCreds, parsePotfile, correlatePotfile } from "./credParser"
+
+export function CredImport({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const creds = useIntel((s) => s.creds)
+  const mergeCreds = useIntel((s) => s.mergeCreds)
+  const [text, setText] = useState("")
+  const parsed = useMemo(() => parseCreds(text), [text])
+  const cracks = useMemo(() => correlatePotfile(parsePotfile(text), creds), [text, creds])
+  const total = parsed.length + cracks.length
+
+  const apply = () => {
+    mergeCreds([...parsed, ...cracks])
+    onClose()
+  }
+
+  return (
+    <div className="field">
+      <textarea
+        rows={5}
+        className="mono"
+        autoFocus
+        placeholder={t("intel.creds.importPlaceholder")}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="row">
+        <span className="hint">
+          {t("intel.creds.importFound", { count: parsed.length })}
+          {cracks.length > 0 && ` · ${t("intel.creds.importCracked", { count: cracks.length })}`}
+        </span>
+        <span className="spacer" />
+        <button onClick={onClose}>{t("common.cancel")}</button>
+        <button className="primary" disabled={total === 0} onClick={apply}>
+          {t("intel.creds.importAdd", { count: total })}
+        </button>
+      </div>
+    </div>
+  )
+}

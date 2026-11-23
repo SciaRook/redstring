@@ -191,7 +191,12 @@
       "capturedAt": "Captured at",
       "notes": "Notes",
       "reveal": "Show secrets",
-      "hide": "Hide secrets"
+      "hide": "Hide secrets",
+      "import": "Import",
+      "importPlaceholder": "Paste secretsdump, user:password, or a hashcat potfile, one per line",
+      "importFound": "{{count}} found",
+      "importCracked": "{{count}} cracked",
+      "importAdd": "Add {{count}}"
     },
     "findings": {
       "title": "Findings",
