@@ -253,7 +253,7 @@ pub fn parse_file(path: &Path) -> Result<ImportResult, AppError> {
   if ext == "gnmap" || (content.contains("Host:") && content.contains("Ports:")) {
     return Ok(ImportResult { hosts: parse_gnmap(&content), findings: vec![] });
   }
-  // nmap, and masscan -oX (nmap-compatible XML)
+  // nmap, and masscan -oX
   Ok(ImportResult { hosts: parse_xml(&content)?, findings: vec![] })
 }
 

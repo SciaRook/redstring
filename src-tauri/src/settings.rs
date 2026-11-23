@@ -97,7 +97,7 @@ impl Settings {
     if p.exists() {
       return Ok(p);
     }
-    // Vault notes are indexed relative to the vault, so fall back to it for reads.
+    // Vault notes are indexed relative to the vault
     if !self.vault_root.trim().is_empty()
       && let Ok(vp) = safe_join(&self.vault(), rel)
       && vp.exists()

@@ -217,9 +217,6 @@ impl Index {
     Ok(count)
   }
 
-  // Cases live under storage_base and are always indexed; vault notes are added when a
-  // vault is set. Each root carries the base its paths are made relative to, so a note
-  // opens via Settings::resolve regardless of which root it came from.
   pub fn sync(
     &mut self,
     storage_base: &Path,

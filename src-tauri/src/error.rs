@@ -2,8 +2,8 @@ use serde::ser::{Serialize, SerializeStruct, Serializer};
 use thiserror::Error;
 
 // Errors returned across the Tauri command boundary. Serialized as
-// { kind, message } so the frontend can discriminate on kind and still
-// show a readable message for every variant.
+// { kind, message }.
+// This way, the frontend can discriminate on kind and still show a readable message for every variant.
 #[derive(Debug, Error, specta::Type)]
 pub enum AppError {
   #[error("{0}")]

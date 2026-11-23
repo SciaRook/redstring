@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-// useState whose value is saved to localStorage, so it survives tab switches and reloads.
+// useState whose value is saved to localStorage
 export function usePersistentState<T>(key: string, initial: T): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(() => {
     try {

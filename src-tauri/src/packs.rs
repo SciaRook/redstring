@@ -23,8 +23,7 @@ pub struct PackInfo {
   pub error: Option<String>,
 }
 
-// A discovered pack flattened for the management view; error is set for a pack
-// whose manifest could not be read or parsed.
+// A discovered pack flattened for the management view
 #[derive(Serialize, Clone, Debug, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PackSummary {

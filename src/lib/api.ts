@@ -1,6 +1,6 @@
 // Stable api.* surface over the generated bindings so no component holds a raw
 // invoke or a hand-written Rust type. Serialize variants are the populated
-// read shape; Deserialize args accept them too.
+// read shape. Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
 export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"

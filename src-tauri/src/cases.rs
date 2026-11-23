@@ -140,7 +140,6 @@ pub fn create(
   Ok(meta)
 }
 
-// Restore a snapshot either over the source case (in place) or into a new case.
 pub fn restore_snapshot(
   cases_root: &Path,
   case: &str,

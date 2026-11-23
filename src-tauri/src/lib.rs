@@ -383,7 +383,6 @@ fn list_packs() -> Vec<packs::PackSummary> {
   packs::summaries()
 }
 
-// Writes a working sample pack so a new user has something to open and copy.
 #[tauri::command]
 #[specta::specta]
 fn create_example_pack() -> Result<String, AppError> {
@@ -391,7 +390,6 @@ fn create_example_pack() -> Result<String, AppError> {
   Ok(dir.to_string_lossy().into_owned())
 }
 
-// Returns the plugins directory, creating it so the frontend can open it.
 #[tauri::command]
 #[specta::specta]
 fn plugins_dir() -> Result<String, AppError> {

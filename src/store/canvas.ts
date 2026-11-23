@@ -52,8 +52,8 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
   future: [],
 
   load: async (caseName) => {
-    // Claim the new case and clear the graph before awaiting, so an edit during
-    // the read never persists to the previous case.
+    // Claim the new case and clear the graph before awaiting
+    // An edit during the read never persists to the previous case.
     set({ caseName, nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
     const data = (await api.readCanvas(caseName)) as { nodes?: HostNode[]; edges?: RedEdge[] } | null
     if (get().caseName !== caseName) return
@@ -89,7 +89,7 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
 
   addNode: (node) => {
     get().commit()
-    // Select the new node in React Flow too, so it gets the selection border.
+    // Select the new node in React Flow too.
     const others = get().nodes.map((n) => (n.selected ? { ...n, selected: false } : n))
     set({ nodes: [...others, { ...node, selected: true }], selected: node.id })
     get().persist()
