@@ -3,8 +3,15 @@ import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { api, Hit } from "../../lib/api";
 import { useApp } from "../../store/app";
+import { useCanvas } from "../../store/canvas";
+import { useIntel } from "../../store/intel";
+import { RAIL_VIEWS } from "../../lib/views";
+import type { TabKind } from "../../lib/viewKinds";
+import { buildPaletteItems, filterItems, PaletteItem } from "./paletteItems";
 
 const FILTERS = ["all", "note", "case", "code", "reference"] as const
+
+type Entry = { kind: "item"; item: PaletteItem } | { kind: "hit"; hit: Hit }
 
 function highlight(snippet: string) {
   const parts = snippet.split(/[\u0002\u0003]/)
@@ -13,7 +20,9 @@ function highlight(snippet: string) {
 
 export default function CommandPalette() {
   const { t } = useTranslation()
-  const { paletteOpen, setPalette, openTab, settings } = useApp()
+  const { paletteOpen, setPalette, openTab, settings, cases, current } = useApp()
+  const { nodes } = useCanvas()
+  const { findings, creds } = useIntel()
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all")
   const [hits, setHits] = useState<Hit[]>([])
@@ -50,7 +59,55 @@ export default function CommandPalette() {
     }, 140)
   }, [query, filter, paletteOpen])
 
-  const open = useCallback(
+  const openView = useCallback(
+    (kind: TabKind) => {
+      const v = RAIL_VIEWS.find((x) => x.kind === kind)
+      openTab({ id: kind, kind, title: v ? t(v.titleKey) : kind })
+      setPalette(false)
+    },
+    [openTab, setPalette, t]
+  )
+
+  const selectHost = useCallback(
+    (id: string) => {
+      openView("canvas")
+      useCanvas.getState().select(id)
+    },
+    [openView]
+  )
+
+  const items = buildPaletteItems({
+    t,
+    cases,
+    currentCase: current?.meta.name ?? null,
+    nodes,
+    findings,
+    creds,
+    openView,
+    openCase: (name) => {
+      setPalette(false)
+      void useApp.getState().openCase(name)
+    },
+    selectHost,
+    openIntel: () => openView("intel"),
+    newCase: () => {
+      setPalette(false)
+      window.dispatchEvent(new CustomEvent("redstring:new-case"))
+    },
+    openSettings: () => {
+      setPalette(false)
+      window.dispatchEvent(new CustomEvent("redstring:open-settings"))
+    },
+  })
+
+  const localItems = filter === "all" ? filterItems(items, query) : []
+  const entries: Entry[] = [
+    ...localItems.map((item): Entry => ({ kind: "item", item })),
+    ...hits.map((hit): Entry => ({ kind: "hit", hit })),
+  ]
+  const active = entries.length ? Math.min(Math.max(sel, 0), entries.length - 1) : 0
+
+  const openHit = useCallback(
     (hit: Hit) => {
       if (hit.path.startsWith("@ref/")) {
         openTab({ id: hit.path, kind: "reference", title: hit.title, path: hit.path })
@@ -73,8 +130,19 @@ export default function CommandPalette() {
     [settings]
   )
 
+  const runEntry = useCallback(
+    (e: Entry | undefined, obsidian: boolean) => {
+      if (!e) return
+      if (e.kind === "item") e.item.run()
+      else if (obsidian) openInObsidian(e.hit)
+      else openHit(e.hit)
+    },
+    [openHit, openInObsidian]
+  )
+
   if (!paletteOpen) return null
 
+  let lastGroup = ""
   return (
     <div className="palette-backdrop" onClick={() => setPalette(false)}>
       <div className="palette" role="dialog" aria-modal="true" aria-label={t("palette.aria")} onClick={(e) => e.stopPropagation()}>
@@ -86,13 +154,12 @@ export default function CommandPalette() {
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault()
-              setSel((s) => Math.min(s + 1, hits.length - 1))
+              setSel((s) => Math.min(s + 1, entries.length - 1))
             } else if (e.key === "ArrowUp") {
               e.preventDefault()
               setSel((s) => Math.max(s - 1, 0))
-            } else if (e.key === "Enter" && hits[sel]) {
-              if (e.shiftKey) openInObsidian(hits[sel])
-              else open(hits[sel])
+            } else if (e.key === "Enter") {
+              runEntry(entries[active], e.shiftKey)
             } else if (e.key === "Tab") {
               e.preventDefault()
               const i = FILTERS.indexOf(filter)
@@ -116,24 +183,43 @@ export default function CommandPalette() {
           </span>
         </div>
         <div className="results">
-          {hits.map((h, i) => (
-            <div
-              key={`${h.path}-${h.line}-${i}`}
-              className={`result ${i === sel ? "sel" : ""}`}
-              onMouseEnter={() => setSel(i)}
-              onClick={() => open(h)}
-            >
-              <div className="r-head">
-                <span className="r-title">{h.title}</span>
-                {h.heading && <span className="r-path">{h.heading}</span>}
-                <span className="spacer" />
-                <span className="pill">{h.inCode ? "code" : h.kind}</span>
+          {entries.map((e, i) => {
+            const group = e.kind === "item" ? `palette.group.${e.item.group}` : "palette.group.search"
+            const header = group !== lastGroup ? ((lastGroup = group), t(group)) : null
+            return (
+              <div key={e.kind === "item" ? e.item.id : `${e.hit.path}-${e.hit.line}-${i}`}>
+                {header && <div className="palette-group">{header}</div>}
+                {e.kind === "item" ? (
+                  <div
+                    className={`result ${i === active ? "sel" : ""}`}
+                    onMouseEnter={() => setSel(i)}
+                    onClick={() => e.item.run()}
+                  >
+                    <div className="r-head">
+                      <span className="r-title">{e.item.label}</span>
+                      {e.item.sub && <span className="r-path">{e.item.sub}</span>}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={`result ${i === active ? "sel" : ""}`}
+                    onMouseEnter={() => setSel(i)}
+                    onClick={() => openHit(e.hit)}
+                  >
+                    <div className="r-head">
+                      <span className="r-title">{e.hit.title}</span>
+                      {e.hit.heading && <span className="r-path">{e.hit.heading}</span>}
+                      <span className="spacer" />
+                      <span className="pill">{e.hit.inCode ? "code" : e.hit.kind}</span>
+                    </div>
+                    <div className="r-path">{e.hit.path}</div>
+                    <div className="r-snip">{highlight(e.hit.snippet)}</div>
+                  </div>
+                )}
               </div>
-              <div className="r-path">{h.path}</div>
-              <div className="r-snip">{highlight(h.snippet)}</div>
-            </div>
-          ))}
-          {query && hits.length === 0 && <div className="result">{t("palette.noMatches")}</div>}
+            )
+          })}
+          {query && entries.length === 0 && <div className="result">{t("palette.noMatches")}</div>}
         </div>
       </div>
     </div>

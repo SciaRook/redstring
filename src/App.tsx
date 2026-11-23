@@ -61,6 +61,18 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    // Actions dispatched from the command palette.
+    const onNew = () => setShowNew(true)
+    const onSettings = () => setShowSettings(true)
+    window.addEventListener("redstring:new-case", onNew)
+    window.addEventListener("redstring:open-settings", onSettings)
+    return () => {
+      window.removeEventListener("redstring:new-case", onNew)
+      window.removeEventListener("redstring:open-settings", onSettings)
+    }
+  }, [])
+
+  useEffect(() => {
     if (app.current) {
       const name = app.current.meta.name
       void canvas.load(name)

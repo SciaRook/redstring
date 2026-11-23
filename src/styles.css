@@ -1241,6 +1241,18 @@ h4 {
   overflow-y: auto;
 }
 
+.palette-group {
+  padding: var(--sp-2) var(--sp-4) var(--sp-1);
+  font-size: var(--fz-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  background: var(--surface-1);
+  position: sticky;
+  top: 0;
+}
+
 .result {
   padding: var(--sp-2) var(--sp-4);
   border-bottom: 1px solid var(--line);
