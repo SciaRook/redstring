@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The activity log now fills itself from real events. A host reaching user or root access, an imported scan, and a cracked hash are filled in automatically from their respective views.
 - Import credentials in bulk: paste secretsdump output or user:password lines straight into the vault instead of typing each row.
 - Paste a hashcat potfile into the vault import to fill in the cracked password on every matching captured hash.
+- The vault import now cracks hashes pasted in the same block as their potfile, and says when a potfile line matches no captured hash instead of doing nothing silently.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.

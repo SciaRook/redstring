@@ -196,6 +196,7 @@
       "importPlaceholder": "Paste secretsdump, user:password, or a hashcat potfile, one per line",
       "importFound": "{{count}} found",
       "importCracked": "{{count}} cracked",
+      "importNoMatch": "no captured hash matches this potfile",
       "importAdd": "Add {{count}}"
     },
     "findings": {

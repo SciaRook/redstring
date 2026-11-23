@@ -52,4 +52,14 @@ describe("parseCreds", () => {
   it("yields nothing when no captured hash matches", () => {
     expect(correlatePotfile(parsePotfile("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:x"), [])).toHaveLength(0)
   })
+
+  it("correlates a potfile against a hash parsed from the same text", () => {
+    const text =
+      "CORP\\svc:1104:aad3b435b51404eeaad3b435b51404ee:31d6cfe0d16ae931b73c59d7e0c089c0:::\n" +
+      "31d6cfe0d16ae931b73c59d7e0c089c0:Password1"
+    const [cracked] = correlatePotfile(parsePotfile(text), parseCreds(text))
+    expect(cracked?.type).toBe("password")
+    expect(cracked?.username).toBe("svc")
+    expect(cracked?.secret).toBe("Password1")
+  })
 })

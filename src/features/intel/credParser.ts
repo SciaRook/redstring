@@ -87,7 +87,8 @@ export function parsePotfile(text: string): PotLine[] {
 }
 
 // For each captured hash whose NT value is in the potfile, produce a cracked-password credential.
-export function correlatePotfile(pot: PotLine[], existing: Credential[]): ParsedCred[] {
+// `existing` is already-saved creds and/or ones being imported in the same paste (the latter have no id yet).
+export function correlatePotfile(pot: PotLine[], existing: ReadonlyArray<ParsedCred & { id?: string }>): ParsedCred[] {
   if (pot.length === 0) return []
   const plainByHash = new Map(pot.map((p) => [p.hash, p.plain]))
   const out: ParsedCred[] = []

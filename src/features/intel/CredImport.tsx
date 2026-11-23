@@ -9,7 +9,8 @@ export function CredImport({ onClose }: { onClose: () => void }) {
   const mergeCreds = useIntel((s) => s.mergeCreds)
   const [text, setText] = useState("")
   const parsed = useMemo(() => parseCreds(text), [text])
-  const cracks = useMemo(() => correlatePotfile(parsePotfile(text), creds), [text, creds])
+  const pot = useMemo(() => parsePotfile(text), [text])
+  const cracks = useMemo(() => correlatePotfile(pot, [...creds, ...parsed]), [pot, creds, parsed])
   const total = parsed.length + cracks.length
 
   const apply = () => {
@@ -31,6 +32,7 @@ export function CredImport({ onClose }: { onClose: () => void }) {
         <span className="hint">
           {t("intel.creds.importFound", { count: parsed.length })}
           {cracks.length > 0 && ` · ${t("intel.creds.importCracked", { count: cracks.length })}`}
+          {pot.length > 0 && cracks.length === 0 && ` · ${t("intel.creds.importNoMatch")}`}
         </span>
         <span className="spacer" />
         <button onClick={onClose}>{t("common.cancel")}</button>
