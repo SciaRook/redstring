@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export the canvas as a PNG or JPG image from the canvas toolbar.
 - Restore a case from one of its snapshots, either in place (the current state is backed up first) or into a new case so the current one is kept.
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
+- The activity log now fills itself from real events. A host reaching user or root access, an imported scan, and a cracked hash are filled in automatically from their respective views.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.
@@ -45,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Note and command nodes no longer show a redundant second notes field in the inspector, or interface and ingress/egress markers on their connection points. They stay connectable.
 - Fixed the Intel, Commands, and Payloads views starting too short and clipping their content.
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
+- Copying commands no longer logs them as "ran command [x]".
 
 ### Fixed
 - The note preview no longer jumps to the top as you type, and now follows the editor's scroll position in split view.

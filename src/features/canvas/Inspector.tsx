@@ -1,10 +1,13 @@
 import { useState } from "react"
 import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
+import { useActivity } from "../../store/activity"
 import { useTranslation } from "react-i18next"
 import { HostData, Status, Port, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
 import { ROLES, render, Context } from "../../lib/template"
 import { Trash2, Copy, Eye, EyeOff } from "lucide-react"
+
+const MILESTONE_STATUSES: Status[] = ["user", "root"]
 
 function NextSteps({ id, data }: { id: string; data: HostData }) {
   const { t } = useTranslation()
@@ -152,7 +155,14 @@ function Secret({ label, value, onChange }: { label: string; value?: string; onC
 function NodeInspector({ id, data }: { id: string, data: HostData }) {
   const { t } = useTranslation()
   const { updateNode, deleteSelected } = useCanvas()
+  const addActivity = useActivity((s) => s.add)
   const up = (patch: Partial<HostData>) => updateNode(id, patch)
+  const setStatus = (next: Status) => {
+    up({ status: next })
+    if (next !== data.status && MILESTONE_STATUSES.includes(next)) {
+      addActivity(t("intel.activity.auto.access", { host: data.label || data.ip || id, status: next }), "access")
+    }
+  }
   const isHost = !["note", "command", "group", "image"].includes(data.type)
   const canNote = isHost || data.type === "image"
   // A domain user is an account, not a machine: no address, OS, ports or next-steps.
@@ -192,7 +202,7 @@ function NodeInspector({ id, data }: { id: string, data: HostData }) {
             )}
             <div className="field">
               <label>{t("inspector.status")}</label>
-              <select value={data.status ?? "unscanned"} onChange={(e) => up({ status: e.target.value as Status })}>
+              <select value={data.status ?? "unscanned"} onChange={(e) => setStatus(e.target.value as Status)}>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {s}

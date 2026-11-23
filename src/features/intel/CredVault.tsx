@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
+import { useActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
 import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
@@ -12,6 +13,7 @@ export function CredVault() {
   const { t } = useTranslation()
   const { creds, setCreds } = useIntel()
   const { nodes } = useCanvas()
+  const addActivity = useActivity((s) => s.add)
   const hosts = nodes.flatMap((n) =>
     n.data.ip ? [{ ip: n.data.ip, label: n.data.label, hostname: n.data.hostname }] : []
   )
@@ -38,6 +40,7 @@ export function CredVault() {
       ...creds,
     ])
     setOpen(id)
+    addActivity(t("intel.activity.auto.cracked", { user: hash.username || t("intel.creds.noUser") }), "cred")
   }
 
   const harvested = useMemo(() => {

@@ -224,7 +224,12 @@
       "setDate": "Set date",
       "setTime": "Set time",
       "ranCommand": "Ran command: {{title}}",
-      "usedPayload": "Used payload: {{title}}"
+      "usedPayload": "Used payload: {{title}}",
+      "auto": {
+        "access": "{{host}} reached {{status}} access",
+        "scan": "Imported scan: {{count}} hosts, {{findings}} findings",
+        "cracked": "Cracked {{user}}"
+      }
     }
   },
   "commands": {

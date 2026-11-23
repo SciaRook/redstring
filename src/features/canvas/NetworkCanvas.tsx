@@ -27,6 +27,7 @@ import { nodeTypes } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
 import { useIntel } from "../../store/intel"
+import { useActivity } from "../../store/activity"
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
@@ -56,6 +57,7 @@ function pickImageFile(): Promise<File | null> {
 function Flow() {
   const { t } = useTranslation()
   const { nodes, edges, caseName, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
+  const addActivity = useActivity((s) => s.add)
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
   const [dragStart, setDragStart] = useState(false)
@@ -75,6 +77,7 @@ function Flow() {
       const { added, updated } = mergeScan(result.hosts)
       const findings = useIntel.getState().mergeFindings(result.findings)
       setNote(t("canvas.imported", { count: result.hosts.length, added, updated, findings }))
+      addActivity(t("intel.activity.auto.scan", { count: result.hosts.length, findings }), "scan")
       setTimeout(() => rf.fitView({ duration: 300 }), 50)
     } catch (e) {
       setNote(errorMessage(e))
