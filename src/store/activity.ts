@@ -11,7 +11,7 @@ interface ActivityStore {
   caseName: string
   entries: LogEntry[]
   load: (caseName: string) => Promise<void>
-  add: (text: string, kind?: string) => void
+  add: (text: string, kind?: string, ts?: string) => void
   remove: (ts: string) => void
 }
 
@@ -28,10 +28,13 @@ export const useActivity = create<ActivityStore>((set, get) => ({
     set({ entries: entries ?? [] })
   },
 
-  add: (text, kind = "note") => {
+  add: (text, kind = "note", ts) => {
     const t = text.trim()
     if (!t) return
-    const entries = [{ ts: new Date().toISOString(), kind, text: t }, ...get().entries]
+    // Keep newest first even when an entry is back-dated to a chosen time.
+    const entries = [{ ts: ts || new Date().toISOString(), kind, text: t }, ...get().entries].sort((a, b) =>
+      b.ts.localeCompare(a.ts)
+    )
     set({ entries })
     const { caseName } = get()
     if (caseName) void api.writeCaseDoc(caseName, "activity.json", entries)

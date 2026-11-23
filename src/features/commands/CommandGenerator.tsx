@@ -221,14 +221,14 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
                         </span>
                       )}
                       <span className={r.missing.length ? "cmd-missing" : ""}>{r.text}</span>
-                      <button className="icon-btn cmd-copy" onClick={() => { copy(r.text); logUse(rule) }}>
+                      <button className="icon-btn cmd-copy" onClick={() => copy(r.text)}>
                         <Copy size={12} />
                       </button>
                     </div>
                   )
                 })}
                 <div className="cmd-actions">
-                  <button onClick={() => { copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n")); logUse(rule) }}>
+                  <button onClick={() => copy(rule.steps.map((s) => render(s.cmd, ctx).text).join("\n"))}>
                     <Copy size={12} /> {t("commands.copyAll")}
                   </button>
                   {activeIsNote && (

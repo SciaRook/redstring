@@ -1,20 +1,43 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useActivity } from "../../store/activity"
-import { Trash2, ScrollText } from "lucide-react"
+import { Trash2, ScrollText, Calendar, Clock } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
 
 const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
+
+const pad = (n: number) => String(n).padStart(2, "0")
+const nowDate = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+const nowTime = () => {
+  const d = new Date()
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
 
 export function ActivityLog() {
   const { t } = useTranslation()
   const { entries, add, remove } = useActivity()
   const [text, setText] = useState("")
   const [kind, setKind] = useState("note")
+  const [dateVal, setDateVal] = useState("")
+  const [timeVal, setTimeVal] = useState("")
+
   const submit = () => {
-    add(text, kind)
+    const d = new Date()
+    if (dateVal) {
+      const [y, m, day] = dateVal.split("-").map(Number)
+      if (y && m && day) d.setFullYear(y, m - 1, day)
+    }
+    if (timeVal) {
+      const [hh, mm] = timeVal.split(":").map(Number)
+      d.setHours(hh ?? 0, mm ?? 0, 0, 0)
+    }
+    add(text, kind, dateVal || timeVal ? d.toISOString() : undefined)
     setText("")
   }
+
   return (
     <div className="panel u-flex-1">
       <strong>{t("intel.activity.title")}</strong>
@@ -33,10 +56,32 @@ export function ActivityLog() {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
         />
+        <button
+          className={`icon-btn ${dateVal ? "on" : ""}`}
+          title={t("intel.activity.setDate")}
+          aria-pressed={!!dateVal}
+          onClick={() => setDateVal((v) => (v ? "" : nowDate()))}
+        >
+          <Calendar size={13} />
+        </button>
+        <button
+          className={`icon-btn ${timeVal ? "on" : ""}`}
+          title={t("intel.activity.setTime")}
+          aria-pressed={!!timeVal}
+          onClick={() => setTimeVal((v) => (v ? "" : nowTime()))}
+        >
+          <Clock size={13} />
+        </button>
         <button className="primary" onClick={submit}>
           {t("common.add")}
         </button>
       </div>
+      {(dateVal || timeVal) && (
+        <div className="activity-when">
+          {dateVal && <input type="date" value={dateVal} onChange={(e) => setDateVal(e.target.value)} />}
+          {timeVal && <input type="time" value={timeVal} onChange={(e) => setTimeVal(e.target.value)} />}
+        </div>
+      )}
       {entries.length === 0 && (
         <EmptyState icon={ScrollText} title={t("intel.activity.empty")} body={t("intel.activity.emptyBody")} />
       )}

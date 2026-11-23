@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - More privilege-escalation commands: Windows (AlwaysInstallElevated, autologon and stored credentials, SeBackupPrivilege SAM dump, DLL-hijack PATH scan) and Linux (kernel exploit search, NFS no_root_squash, docker group, sudo LD_PRELOAD, PATH hijack, SSH key hunt).
 - Added a Cloud command category for Azure/Entra ID, AWS and GCP enumeration (az, roadrecon, ScoutSuite, aws and gcloud).
 - The Ctrl/Cmd + K palette is now a launcher: jump to any view, case, host, finding or credential, or run New case and Settings, alongside the note search.
+- Log activity at a custom date or time, not just now: toggle a date picker, a time picker, or both when adding an entry.
 - Keyboard shortcuts: Ctrl/Cmd + 1-9 to jump to an item on the sidebar, Ctrl/Cmd + W to close the current tab, Ctrl/Cmd + Tab to cycle open tabs.
 - Add screenshots to a finding by pasting from the clipboard while editing it, or dragging an image onto the evidence area.
 - Rename or delete a note from the Explorer.
@@ -28,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A node's note can be shown directly on the canvas or kept hidden, with a toggle in the inspector.
 
 ### Changed
+- Copying a command or payload no longer adds an activity-log entry — copying is not running. Inserting one into a note still logs it.
 - The findings, credentials and activity views now show a designed empty state with an icon and a next step instead of a bare line.
 - Canvas nodes now have a subtle shadow and lift slightly when you hover them, so they read as cards above the grid.
 - Search and indexing no longer need an Obsidian vault. Your case notes are always indexed and searchable; vault notes are added on top when a vault is set.

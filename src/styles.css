@@ -1492,6 +1492,12 @@ h4 {
   flex: 1;
 }
 
+.activity-when {
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+}
+
 .activity-row {
   display: flex;
   align-items: baseline;

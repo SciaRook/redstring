@@ -157,7 +157,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
                   <span className="tag">{p.platform}</span>
                   {p.encodable && enc !== "raw" && <span className="tag user">{enc}</span>}
                   <span className="spacer" />
-                  <button className="icon-btn" onClick={() => { copy(text); logUse(p.label) }}>
+                  <button className="icon-btn" onClick={() => copy(text)}>
                     <Copy size={12} /> {t("payloads.copy")}
                   </button>
                   {activeIsNote && (
