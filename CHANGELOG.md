@@ -31,9 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import credentials in bulk: paste secretsdump output or user:password lines straight into the vault instead of typing each row.
 - Paste a hashcat potfile into the vault import to fill in the cracked password on every matching captured hash.
 - The vault import now cracks hashes pasted in the same block as their potfile, and says when a potfile line matches no captured hash instead of doing nothing silently.
+- Select several canvas nodes — Ctrl/Shift-click each, or Shift-drag a box — and set their status or colour, or delete them, all at once.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.
+- Internal: added the missing 40px spacing token and put the note editor's font on the type scale. No visible change beyond a hair more editor text size.
 - Copying a command or payload no longer adds an activity-log entry — copying is not running. Inserting one into a note still logs it.
 - The findings, credentials and activity views now show a designed empty state with an icon and a next step instead of a bare line.
 - Canvas nodes now have a subtle shadow and lift slightly when you hover them, so they read as cards above the grid.

@@ -367,6 +367,7 @@ function Flow() {
             }}
             onPaneContextMenu={(e) => e.preventDefault()}
             deleteKeyCode={["Delete", "Backspace"]}
+            multiSelectionKeyCode={["Shift", "Control", "Meta"]}
             onNodesDelete={() => commit()}
             onNodeDragStop={(_, node) => onDragStop(node as HostNode)}
             minZoom={0.2}

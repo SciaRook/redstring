@@ -25,6 +25,8 @@ interface CanvasStore {
   updateEdge: (id: string, data: Record<string, unknown>) => void
   addNode: (node: HostNode) => void
   deleteSelected: () => void
+  updateSelectedNodes: (data: Partial<HostData>) => void
+  deleteSelectedNodes: () => void
   select: (id: string | null) => void
   selectEdge: (id: string | null) => void
   undo: () => void
@@ -104,6 +106,25 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
       edges: edges.filter(
         (e) => e.id !== selectedEdge && e.source !== selected && e.target !== selected
       ),
+      selected: null,
+      selectedEdge: null,
+    })
+    get().persist()
+  },
+
+  updateSelectedNodes: (data) => {
+    get().commit()
+    set({ nodes: get().nodes.map((n) => (n.selected ? { ...n, data: { ...n.data, ...data } } : n)) })
+    get().persist()
+  },
+
+  deleteSelectedNodes: () => {
+    const ids = new Set(get().nodes.filter((n) => n.selected).map((n) => n.id))
+    if (ids.size === 0) return
+    get().commit()
+    set({
+      nodes: get().nodes.filter((n) => !ids.has(n.id) && !(n.parentId != null && ids.has(n.parentId))),
+      edges: get().edges.filter((e) => !ids.has(e.source) && !ids.has(e.target)),
       selected: null,
       selectedEdge: null,
     })

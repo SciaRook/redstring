@@ -374,7 +374,15 @@
     "direction": "Direction",
     "listen": "Listen",
     "dest": "Dest",
-    "active": "Active"
+    "active": "Active",
+    "bulk": {
+      "title": "{{count}} nodes selected",
+      "delete": "Delete selected",
+      "setStatus": "Set status for all",
+      "choose": "Choose…",
+      "setColor": "Set colour for all",
+      "hint": "Changes apply to all {{count}} selected ({{hosts}} hosts)."
+    }
   },
   "cracking": {
     "patterns": "Patterns",

@@ -62,13 +62,14 @@
   /* focus */
   --focus: var(--blue);
 
-  /* spacing scale, 4px grid */
+  /* spacing scale: rem-converted 4px steps at a 14px base */
   --sp-1: 0.286rem;
   --sp-2: 0.571rem;
   --sp-3: 0.857rem;
   --sp-4: 1.143rem;
   --sp-5: 1.714rem;
   --sp-6: 2.286rem;
+  --sp-7: 2.857rem;
   --sp-8: 3.429rem;
 
   /* type scale */

@@ -12,7 +12,7 @@ import { Eye, Columns, Save } from "lucide-react"
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "var(--surface-0)", color: "var(--text)", height: "100%", fontSize: "0.964rem" },
+    "&": { backgroundColor: "var(--surface-0)", color: "var(--text)", height: "100%", fontSize: "var(--fz-md)" },
     ".cm-content": { fontFamily: "var(--mono)", padding: "0.857rem 1rem" },
     ".cm-gutters": { backgroundColor: "var(--surface-0)", color: "var(--muted-2)", border: "none" },
     ".cm-activeLine": { backgroundColor: "var(--surface-1)" },

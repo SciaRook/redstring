@@ -3,7 +3,7 @@ import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
 import { useActivity } from "../../store/activity"
 import { useTranslation } from "react-i18next"
-import { HostData, Status, Port, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting } from "./types"
+import { HostData, Status, Port, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting, isHostNode, HostNode } from "./types"
 import { ROLES, render, Context } from "../../lib/template"
 import { Trash2, Copy, Eye, EyeOff } from "lucide-react"
 
@@ -331,9 +331,62 @@ function EdgeInspector({ id }: { id: string }) {
   )
 }
 
+function BulkInspector({ nodes }: { nodes: HostNode[] }) {
+  const { t } = useTranslation()
+  const { updateSelectedNodes, deleteSelectedNodes } = useCanvas()
+  const addActivity = useActivity((s) => s.add)
+  const hostCount = nodes.filter(isHostNode).length
+
+  const setStatus = (next: Status) => {
+    if (MILESTONE_STATUSES.includes(next)) {
+      for (const n of nodes) {
+        if (isHostNode(n) && n.data.status !== next) {
+          addActivity(t("intel.activity.auto.access", { host: n.data.label || n.data.ip || n.id, status: next }), "access")
+        }
+      }
+    }
+    updateSelectedNodes({ status: next })
+  }
+
+  return (
+    <>
+      <div className="insp-head">
+        <strong>{t("inspector.bulk.title", { count: nodes.length })}</strong>
+        <button className="icon-btn" onClick={deleteSelectedNodes} title={t("inspector.bulk.delete")}>
+          <Trash2 size={14} />
+        </button>
+      </div>
+      <div className="field">
+        <label>{t("inspector.bulk.setStatus")}</label>
+        <select value="" onChange={(e) => e.target.value && setStatus(e.target.value as Status)}>
+          <option value="">{t("inspector.bulk.choose")}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="field">
+        <label>{t("inspector.bulk.setColor")}</label>
+        <input type="color" onChange={(e) => updateSelectedNodes({ color: e.target.value })} />
+      </div>
+      <div className="hint">{t("inspector.bulk.hint", { count: nodes.length, hosts: hostCount })}</div>
+    </>
+  )
+}
+
 export default function Inspector() {
   const { t } = useTranslation()
   const { selected, selectedEdge, nodes } = useCanvas()
+  const selectedNodes = nodes.filter((n) => n.selected)
+  if (selectedNodes.length > 1) {
+    return (
+      <div className="inspector">
+        <BulkInspector nodes={selectedNodes} />
+      </div>
+    )
+  }
   if (selectedEdge) {
     return (
       <div className="inspector">
