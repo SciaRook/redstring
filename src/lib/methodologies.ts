@@ -165,7 +165,7 @@ const SURFACES: Record<string, TabKind[]> = {
   htb: ["dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
   network: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
   webapp: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "report"],
-  forensics: ["engagement", "dashboard", "canvas", "intel", "report"],
+  forensics: ["engagement", "dashboard", "canvas", "intel", "timeline", "report"],
   redteam: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
 }
 

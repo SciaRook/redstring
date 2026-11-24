@@ -10,6 +10,7 @@ import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app"
 import { useCanvas } from "../../store/canvas";
 import { useIntel } from "../../store/intel";
 import { useActivity, activityMarkdown } from "../../store/activity";
+import { useTimeline, timelineMarkdown } from "../../store/timeline";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
@@ -28,6 +29,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   const { nodes } = useCanvas()
   const { creds, findings } = useIntel()
   const { entries } = useActivity()
+  const { events } = useTimeline()
   const [defaults, setDefaults] = useState<Section[]>([])
   const [overrides, setOverrides] = useState<Record<string, string>>({})
   const [onState, setOnState] = useState<Record<string, boolean>>({})
@@ -145,6 +147,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
       .replace("{{findings-detail}}", findingsDetail(findings, nodes))
       .replace("{{creds}}", credsAppendix(creds, redact))
       .replace("{{activity}}", activityMarkdown(entries))
+      .replace("{{timeline}}", timelineMarkdown(events))
 
   const secBody = useMemo(
     () =>
@@ -152,7 +155,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
         .filter((s) => s.on)
         .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
         .join("\n"),
-    [sections, nodes, creds, findings, entries, redact]
+    [sections, nodes, creds, findings, entries, events, redact]
   )
 
   const markdown = useMemo(() => {

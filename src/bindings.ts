@@ -165,54 +165,6 @@ export type NoteEntry = {
 	path: string,
 };
 
-export type PackSummary = PackSummary_Serialize | PackSummary_Deserialize;
-
-export type PackSummary_Deserialize = {
-	id: string,
-	name: string,
-	version: string,
-	kind: string,
-	author: string,
-	description: string,
-	capabilities: string[],
-	dir: string,
-	error?: string | null,
-};
-
-export type PackSummary_Serialize = {
-	id: string,
-	name: string,
-	version: string,
-	kind: string,
-	author: string,
-	description: string,
-	capabilities: string[],
-	dir: string,
-	error: string | null,
-};
-
-export type PayloadEntry = PayloadEntry_Serialize | PayloadEntry_Deserialize;
-
-export type PayloadEntry_Deserialize = {
-	id?: string,
-	group?: string,
-	label?: string,
-	platform?: string,
-	template?: string,
-	encodable?: boolean,
-	pack?: string,
-};
-
-export type PayloadEntry_Serialize = {
-	id: string,
-	group: string,
-	label: string,
-	platform: string,
-	template: string,
-	encodable: boolean,
-	pack: string,
-};
-
 export type ReportPaths = ReportPaths_Serialize | ReportPaths_Deserialize;
 
 export type ReportPaths_Deserialize = {

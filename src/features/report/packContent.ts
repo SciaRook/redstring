@@ -207,7 +207,7 @@ const forensicsPack: ReportPack = {
       id: "timeline",
       title: "Timeline",
       on: true,
-      body: `Reconstruct the sequence of events from the artefacts recovered, with timestamps and the source of each.`
+      body: `Reconstruct the sequence of events from the artefacts recovered, with timestamps and the source of each.\n\n{{timeline}}`
     },
     {
       id: "Summary",

@@ -1539,6 +1539,62 @@ h4 {
   width: 10rem;
 }
 
+.timeline-compose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+
+.timeline-compose input,
+.timeline-compose select {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.timeline-compose .timeline-when {
+  flex: none;
+}
+
+.timeline-compose .timeline-event {
+  flex: 2;
+}
+
+.timeline-compose .primary {
+  flex: none;
+}
+
+.timeline-filter {
+  margin: 0 0 var(--sp-3);
+}
+
+.timeline-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  border-top: 1px solid var(--line);
+}
+
+.timeline-when-col {
+  flex: none;
+  width: 11rem;
+}
+
+.timeline-system {
+  flex: none;
+  width: 9rem;
+  color: var(--text-2);
+}
+
+.timeline-source {
+  flex: none;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dash-cols {
   display: flex;
   gap: var(--sp-5);

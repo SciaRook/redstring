@@ -124,8 +124,18 @@
     "intel": "Intel",
     "report": "Report",
     "engagement": "Engagement",
+    "timeline": "Timeline",
     "note": "Note",
     "reference": "Reference"
+  },
+  "timeline": {
+    "title": "Investigation timeline",
+    "system": "System",
+    "event": "What happened",
+    "source": "Source artefact",
+    "allPhases": "All phases",
+    "empty": "No events yet",
+    "emptyBody": "Reconstruct the incident forward in time: add each event you find with the artefact it came from."
   },
   "status": {
     "noCase": "No case open",

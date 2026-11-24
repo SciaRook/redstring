@@ -7,6 +7,7 @@ export interface ViewMeta {
 export const VIEW_META = {
   dashboard: { titleKey: "views.dashboard", rail: true, needsPath: false },
   engagement: { titleKey: "views.engagement", rail: true, needsPath: false },
+  timeline: { titleKey: "views.timeline", rail: true, needsPath: false },
   canvas: { titleKey: "views.canvas", rail: true, needsPath: false },
   commands: { titleKey: "views.commands", rail: true, needsPath: false },
   payloads: { titleKey: "views.payloads", rail: true, needsPath: false },
