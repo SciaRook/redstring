@@ -15,4 +15,10 @@ describe("methodology surfaces", () => {
   it("maps the legacy exam alias onto the oscp surface", () => {
     expect(surfaceFor("exam")).toEqual(surfaceFor("oscp"))
   })
+
+  it("opens each methodology on a first view that is part of its surface", () => {
+    for (const m of METHODOLOGIES) {
+      expect(surfaceFor(m.id)).toContain(m.firstView)
+    }
+  })
 })

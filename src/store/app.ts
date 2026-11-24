@@ -125,12 +125,8 @@ export const useApp = create<AppStore>((set, get) => ({
       return true
     })
     if (tabs.length === 0) {
-      if (getMethodology(data.meta.kind).dashboardFirst) {
-        tabs = [{ id: "dashboard", kind: "dashboard", title: "Dashboard" }]
-      } else {
-        const first = data.notes.find((n) => n.name === "scratch") ?? data.notes[0]
-        if (first) tabs = [{ id: first.path, kind: "note", title: first.name, path: first.path }]
-      }
+      const firstView = getMethodology(data.meta.kind).firstView
+      tabs = [{ id: firstView, kind: firstView, title: firstView }]
     }
     const sessionTab = session ? tabs.find((t) => t.id === session.activeTab) : undefined
     const active = sessionTab?.id ?? tabs[0]?.id ?? ""
