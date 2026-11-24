@@ -6,7 +6,6 @@ mod export;
 mod files;
 mod findings;
 mod index;
-mod packs;
 mod refs;
 mod rules;
 mod scan;
@@ -373,33 +372,6 @@ fn import_scan(path: String) -> Result<scan::ImportResult, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn load_payload_packs() -> Result<Vec<packs::PayloadEntry>, AppError> {
-  Ok(packs::load_payloads())
-}
-
-#[tauri::command]
-#[specta::specta]
-fn list_packs() -> Vec<packs::PackSummary> {
-  packs::summaries()
-}
-
-#[tauri::command]
-#[specta::specta]
-fn create_example_pack() -> Result<String, AppError> {
-  let dir = packs::create_example()?;
-  Ok(dir.to_string_lossy().into_owned())
-}
-
-#[tauri::command]
-#[specta::specta]
-fn plugins_dir() -> Result<String, AppError> {
-  let dir = settings::plugins_dir();
-  std::fs::create_dir_all(&dir)?;
-  Ok(dir.to_string_lossy().into_owned())
-}
-
-#[tauri::command]
-#[specta::specta]
 fn snapshot_case(state: State<AppState>, case_name: String) -> Result<archive::Snapshot, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   archive::snapshot(&dir)
@@ -572,8 +544,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
     environment, import_scan, snapshot_case, list_snapshots, restore_snapshot, export_case, export_all, export_image,
-    reference_sources, sync_reference, remove_reference, read_reference, load_payload_packs,
-    list_packs, plugins_dir, create_example_pack
+    reference_sources, sync_reference, remove_reference, read_reference
   ])
   .dangerously_cast_bigints_to_number()
 }

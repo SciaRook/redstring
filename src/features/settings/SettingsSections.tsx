@@ -2,9 +2,8 @@ import { errorMessage } from "../../lib/errors"
 import { useTheme, Theme } from "../../store/theme"
 import { useEffect, useState } from "react"
 import { ask, open } from "@tauri-apps/plugin-dialog"
-import { openPath } from "@tauri-apps/plugin-opener"
 import { useApp } from "../../store/app"
-import { api, Settings, ReferenceSource, PackSummary } from "../../lib/api"
+import { api, Settings, ReferenceSource } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { LOCALES, setLocale } from "../../lib/i18n"
@@ -273,78 +272,6 @@ export function ReferenceManager() {
               <Trash2 size={13} />
             </button>
           )}
-        </div>
-      ))}
-    </section>
-  )
-}
-
-export function PackManager() {
-  const { t } = useTranslation()
-  const [packs, setPacks] = useState<PackSummary[]>([])
-  const [err, setErr] = useState("")
-  const [msg, setMsg] = useState("")
-  const refresh = () => api.listPacks().then(setPacks)
-  useEffect(() => { void refresh() }, [])
-
-  const openFolder = async () => {
-    try {
-      await openPath(await api.pluginsDir())
-    } catch (e) {
-      setErr(errorMessage(e))
-    }
-  }
-
-  const createExample = async () => {
-    setErr("")
-    setMsg("")
-    try {
-      await api.createExamplePack()
-      setMsg(t("settings.packs.created"))
-      await refresh()
-    } catch (e) {
-      setErr(errorMessage(e))
-    }
-  }
-
-  return (
-    <section className="settings-group">
-      <h3>{t("settings.packs.title")}</h3>
-      <div className="hint">{t("settings.packs.hint")}</div>
-      {err && <div className="pill warn block">{err}</div>}
-      {msg && <div className="pill ok block">{msg}</div>}
-      <div className="row">
-        {packs.length === 0 && (
-          <button className="primary u-flex-none" onClick={createExample}>
-            {t("settings.packs.createExample")}
-          </button>
-        )}
-        <button className="icon-btn u-flex-none" onClick={openFolder}>
-          <FolderOpen size={13} /> {t("settings.packs.openFolder")}
-        </button>
-      </div>
-      {packs.length === 0 && (
-        <div className="hint">{t("settings.packs.emptyTitle")} {t("settings.packs.emptyBody")}</div>
-      )}
-      {packs.map((p) => (
-        <div key={p.dir} className="ref-source">
-          <div className="u-flex-1 u-minw0">
-            {p.error ? (
-              <>
-                <div><strong className="mono">{p.dir}</strong> <span className="pill warn">{t("settings.packs.broken")}</span></div>
-                <div className="hint mono">{p.error}</div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <strong>{p.name || p.id}</strong> <span className="tag">{p.kind}</span>
-                  {p.version && <span className="hint"> v{p.version}</span>}
-                </div>
-                {p.description && <div className="hint">{p.description}</div>}
-                {p.author && <div className="hint">{p.author}</div>}
-              </>
-            )}
-          </div>
         </div>
       ))}
     </section>

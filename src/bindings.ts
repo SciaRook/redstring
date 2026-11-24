@@ -46,10 +46,6 @@ export const commands = {
 	syncReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("sync_reference", { id }, options),
 	removeReference: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_reference", { id }, options),
 	readReference: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("read_reference", { path }, options),
-	loadPayloadPacks: (options?: InvokeOptions) => __TAURI_INVOKE<PayloadEntry_Serialize[]>("load_payload_packs", undefined, options),
-	listPacks: (options?: InvokeOptions) => __TAURI_INVOKE<PackSummary_Serialize[]>("list_packs", undefined, options),
-	pluginsDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("plugins_dir", undefined, options),
-	createExamplePack: (options?: InvokeOptions) => __TAURI_INVOKE<string>("create_example_pack", undefined, options),
 };
 
 /* Types */

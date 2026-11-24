@@ -8,7 +8,6 @@ import {
   DataPrivacy,
   Language,
   ListenerSection,
-  PackManager,
   ReferenceManager,
   ReportingSection,
   StorageSection,
@@ -17,7 +16,7 @@ import {
 const CATEGORIES: { id: string; sections: string[] }[] = [
   { id: "engagement", sections: ["storage", "reporting", "listener"] },
   { id: "general", sections: ["appearance", "canvas", "language"] },
-  { id: "content", sections: ["reference", "packs"] },
+  { id: "content", sections: ["reference"] },
   { id: "data", sections: ["privacy"] },
 ]
 
@@ -44,7 +43,6 @@ export default function SettingsPanel() {
       case "canvas": return <CanvasDefaults />
       case "language": return <Language />
       case "reference": return <ReferenceManager />
-      case "packs": return <PackManager />
       case "privacy": return <DataPrivacy />
       default: return null
     }

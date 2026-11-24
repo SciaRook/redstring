@@ -63,21 +63,10 @@ struct SourceDef {
 
 // Bundled sources plus any from reference packs, the pack overriding a bundled id.
 fn all_sources() -> Vec<SourceDef> {
-  let mut out: Vec<SourceDef> = SOURCES
+  SOURCES
     .iter()
     .map(|s| SourceDef { id: s.id.into(), name: s.name.into(), url: s.url.into(), license: s.license.into() })
-    .collect();
-  for e in crate::packs::load_sources() {
-    match out.iter_mut().find(|s| s.id == e.id) {
-      Some(existing) => {
-        existing.name = e.name;
-        existing.url = e.url;
-        existing.license = e.license;
-      }
-      None => out.push(SourceDef { id: e.id, name: e.name, url: e.url, license: e.license }),
-    }
-  }
-  out
+    .collect()
 }
 
 fn find(id: &str) -> Option<SourceDef> {

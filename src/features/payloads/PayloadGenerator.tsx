@@ -4,8 +4,7 @@ import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useActivity } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
-import { GROUPS, Group, Platform, Payload, mergePayloadPacks } from "./payloads"
-import { api, PayloadEntry } from "../../lib/api"
+import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
 import { ToastFn } from "../shell/Toast"
 import { usePersistentState } from "../../lib/usePersistentState"
@@ -38,11 +37,8 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
   const [platform, setPlatform] = useState<Platform | "all">("all")
   const [enc, setEnc] = useState<Encoding>("raw")
   const [query, setQuery] = useState("")
-  const [packEntries, setPackEntries] = useState<PayloadEntry[]>([])
   const panelRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    void api.loadPayloadPacks().then(setPackEntries).catch(() => setPackEntries([]))
-  }, [])
+
   // Restore the payload list scroll position across tab switches.
   useEffect(() => {
     const el = panelRef.current
@@ -53,7 +49,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
       // ignore storage failures
     }
   }, [])
-  const payloads = useMemo(() => mergePayloadPacks(packEntries), [packEntries])
+  const payloads = PAYLOADS
 
   const ctx: Context = useMemo(
     () => ({ inputs: { lhost, lport }, roles: {}, vars: {}, settings: { lhost, lport } }),

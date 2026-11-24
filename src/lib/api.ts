@@ -17,8 +17,6 @@ export type { Template_Serialize as FindingTemplate } from "../bindings"
 export type { Library_Serialize as FindingLibrary } from "../bindings"
 export type { SourceStatus as ReferenceSource } from "../bindings"
 export type { ReportPaths_Serialize as ReportPaths, EnvInfo, CodeBlock } from "../bindings"
-export type { PayloadEntry_Serialize as PayloadEntry } from "../bindings"
-export type { PackSummary_Serialize as PackSummary } from "../bindings"
 
 export const api = {
   getSettings: commands.getSettings,
@@ -63,8 +61,4 @@ export const api = {
   syncReference: commands.syncReference,
   removeReference: commands.removeReference,
   readReference: commands.readReference,
-  loadPayloadPacks: commands.loadPayloadPacks,
-  listPacks: commands.listPacks,
-  pluginsDir: commands.pluginsDir,
-  createExamplePack: commands.createExamplePack,
 }
