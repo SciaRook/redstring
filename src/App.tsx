@@ -10,6 +10,7 @@ import Explorer from "./features/shell/Explorer"
 import { useIntel } from "./store/intel"
 import { useActivity } from "./store/activity"
 import { useTimeline } from "./store/timeline"
+import { useObjectives } from "./store/objectives"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import { createSampleCase } from "./features/cases/sampleCase"
 import { errorMessage } from "./lib/errors"
@@ -80,11 +81,13 @@ export default function App() {
       void useIntel.getState().load(name)
       void useActivity.getState().load(name)
       void useTimeline.getState().load(name)
+      void useObjectives.getState().load(name)
     } else {
       useCanvas.setState({ caseName: "", nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
       useIntel.setState({ caseName: "", creds: [], findings: [] })
       useActivity.setState({ caseName: "", entries: [] })
       useTimeline.setState({ caseName: "", events: [] })
+      useObjectives.setState({ caseName: "", objectives: [] })
     }
   }, [app.current?.meta.name])
 

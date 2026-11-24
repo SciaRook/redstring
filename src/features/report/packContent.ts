@@ -240,7 +240,7 @@ const redTeamPack: ReportPack = {
       id: "objectives",
       title: "Objectives and Rules of Engagement",
       on: true,
-      body: `Record the agreed objectives, the authorised scope, and the rules of engagement including any deconfliction process.`
+      body: `Record the agreed objectives, the authorised scope, and the rules of engagement including any deconfliction process.\n\n{{objectives}}`
     },
     {
       id: "summary",

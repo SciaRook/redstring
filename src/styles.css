@@ -1595,6 +1595,63 @@ h4 {
   white-space: nowrap;
 }
 
+.obj-compose {
+  display: flex;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+
+.obj-compose input {
+  flex: 1;
+}
+
+.obj-board {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.obj-col {
+  flex: 1;
+  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.obj-col-head {
+  font-size: var(--fz-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.obj-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+
+.obj-card.primary {
+  border-color: var(--accent);
+}
+
+.obj-card.primary .obj-star {
+  color: var(--accent);
+}
+
+.obj-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
 .dash-cols {
   display: flex;
   gap: var(--sp-5);

@@ -166,7 +166,7 @@ const SURFACES: Record<string, TabKind[]> = {
   network: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
   webapp: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "report"],
   forensics: ["engagement", "dashboard", "canvas", "intel", "timeline", "report"],
-  redteam: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+  redteam: ["engagement", "objectives", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
 }
 
 export function surfaceFor(kind: string): TabKind[] {

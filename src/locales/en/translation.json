@@ -125,6 +125,7 @@
     "report": "Report",
     "engagement": "Engagement",
     "timeline": "Timeline",
+    "objectives": "Objectives",
     "note": "Note",
     "reference": "Reference"
   },
@@ -136,6 +137,14 @@
     "allPhases": "All phases",
     "empty": "No events yet",
     "emptyBody": "Reconstruct the incident forward in time: add each event you find with the artefact it came from."
+  },
+  "objectives": {
+    "title": "Objectives",
+    "placeholder": "New objective...",
+    "notes": "How it was achieved",
+    "primary": "Primary objective",
+    "empty": "No objectives yet",
+    "emptyBody": "Track the operation's goals: add each objective and move it across the board as you progress."
   },
   "status": {
     "noCase": "No case open",
