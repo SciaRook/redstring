@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
 - Copying commands no longer logs them as "ran command [x]".
 - Internal: font sizes use the type-scale tokens instead of hard values.
+- Internal: moved repeated Settings panel inline styles onto design-system classes.
 
 ### Fixed
 - The note preview no longer jumps to the top as you type, and now follows the editor's scroll position in split view.

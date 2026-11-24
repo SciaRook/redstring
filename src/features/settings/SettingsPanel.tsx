@@ -16,7 +16,7 @@ function Language() {
   return (
     <section className="settings-group">
       <h3>{t("settings.language.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)"}}>{t("settings.language.hint")}</div>
+      <div className="hint">{t("settings.language.hint")}</div>
       <select value={i18n.language} onChange={(e) => setLocale(e.target.value)} style={{ maxWidth: "14rem" }}>
         {LOCALES.map((l) => (
           <option key={l.id} value={l.id}>{l.label}</option>
@@ -38,7 +38,7 @@ function Appearance() {
   return (
     <section className="settings-group">
       <h3>{t("settings.appearance.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.appearance.hint")}</div>
+      <div className="hint">{t("settings.appearance.hint")}</div>
       <div className="row">
         {opts.map((o) => (
           <button key={o.v} className={theme === o.v ? "primary u-flex-none" : "u-flex-none"} onClick={() => setTheme(o.v)}>
@@ -58,7 +58,7 @@ function CanvasDefaults() {
   return (
     <section className="settings-group">
       <h3>{t("settings.canvas.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.canvas.hint")}</div>
+      <div className="hint">{t("settings.canvas.hint")}</div>
       <div className="field">
         <label>{t("settings.canvas.edgeRouting")}</label>
         <select value={edgeRouting} onChange={(e) => setEdgeRouting(e.target.value as EdgeRouting)} style={{ maxWidth: "14rem" }}>
@@ -120,8 +120,8 @@ function DataPrivacy() {
   return (
     <section className="settings-group">
       <h3>{t("settings.privacy.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.privacy.hint")}</div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
+      <div className="hint">{t("settings.privacy.hint")}</div>
+      {msg && <div className="pill ok block">{msg}</div>}
       <div className="row">
         <button className="icon-btn u-flex-none" disabled={busy} onClick={exportAll}>
           <FolderOpen size={13} /> {busy ? t("settings.privacy.exporting") : t("settings.privacy.exportAll")}
@@ -170,8 +170,8 @@ function ReferenceManager() {
   return (
     <section className="settings-group">
       <h3>{t("settings.reference.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.reference.hint")}</div>
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
+      <div className="hint">{t("settings.reference.hint")}</div>
+      {msg && <div className="pill ok block">{msg}</div>}
       {sources.map((s) => (
         <div key={s.id} className="ref-source">
           <div className="u-flex-1 u-minw0">
@@ -226,10 +226,10 @@ function PackManager() {
   return (
     <section className="settings-group">
       <h3>{t("settings.packs.title")}</h3>
-      <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.packs.hint")}</div>
-      {err && <div className="pill warn" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{err}</div>}
-      {msg && <div className="pill ok" style={{ display: "block", marginBottom: "var(--sp-2)" }}>{msg}</div>}
-      <div className="row" style={{ marginBottom: "var(--sp-2)" }}>
+      <div className="hint">{t("settings.packs.hint")}</div>
+      {err && <div className="pill warn block">{err}</div>}
+      {msg && <div className="pill ok block">{msg}</div>}
+      <div className="row">
         {packs.length === 0 && (
           <button className="primary u-flex-none" onClick={createExample}>
             {t("settings.packs.createExample")}
@@ -334,12 +334,12 @@ export default function SettingsPanel() {
             <Row label={t("settings.author")} value={draft.author} onChange={(v) => up({ author: v })} />
           </div>
           <Row label={t("settings.pandocPath")} value={draft.pandocPath} onChange={(v) => up({ pandocPath: v })} />
-          {!env?.pandoc && <div className="pill warn" style={{ display: "block" }}>{t("settings.pandocWarn")}</div>}
+          {!env?.pandoc && <div className="pill warn block">{t("settings.pandocWarn")}</div>}
         </section>
 
         <section className="settings-group">
           <h3>{t("settings.listener.title")}</h3>
-          <div className="hint" style={{ marginBottom: "var(--sp-2)" }}>{t("settings.listener.hint")}</div>
+          <div className="hint">{t("settings.listener.hint")}</div>
           <div className="row">
             <Row label={t("settings.lhost")} value={draft.lhost} onChange={(v) => up({ lhost: v})} />
             <Row label={t("settings.lport")} value={draft.lport} onChange={(v) => up({ lport: v})} />
