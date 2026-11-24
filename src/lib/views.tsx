@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { LayoutDashboard, Network, Terminal, Skull, KeyRound, FileText, ClipboardList, Unlock, MemoryStick } from "lucide-react";
-import { getMethodology } from "./methodologies";
+import { getMethodology, surfaceFor } from "./methodologies";
 import { VIEW_META, type TabKind } from "./viewKinds";
 import Dashboard from "../features/dashboard/Dashboard";
 import GenericDashboard from "../features/dashboard/GenericDashboard";
@@ -84,3 +84,9 @@ export function getView(kind: string): ViewDef | undefined {
 }
 
 export const RAIL_VIEWS = VIEWS.filter((v) => v.rail)
+
+export function methodologySurface(kind: string): ViewDef[] {
+  return surfaceFor(kind)
+    .map((k) => BY_KIND[k])
+    .filter((v): v is ViewDef => !!v)
+}

@@ -1,3 +1,5 @@
+import { TabKind } from "./viewKinds"
+
 export interface PointColumn {
   key: "local" | "proof" | "screenshot"
   label: string
@@ -151,6 +153,26 @@ const ALIASES: Record<string, string> = { exam: "oscp" }
 const BY_ID: Record<string, Methodology> = Object.fromEntries(
   METHODOLOGIES.map((m) => [m.id, m])
 )
+
+const DEFAULT_SURFACE: TabKind[] = [
+  "dashboard", "canvas", "intel", "commands", "payloads", "overflow", "report", "engagement",
+]
+
+const SURFACES: Record<string, TabKind[]> = {
+  oscp: DEFAULT_SURFACE,
+  lab: DEFAULT_SURFACE,
+  generic: DEFAULT_SURFACE,
+  htb: ["dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+  network: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+  webapp: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "report"],
+  forensics: ["engagement", "dashboard", "canvas", "intel", "report"],
+  redteam: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+}
+
+export function surfaceFor(kind: string): TabKind[] {
+  const id = ALIASES[kind] ?? kind
+  return SURFACES[id] ?? DEFAULT_SURFACE
+}
 
 export function getMethodology(kind: string): Methodology {
   const id = ALIASES[kind] ?? kind

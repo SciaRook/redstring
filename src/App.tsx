@@ -14,7 +14,7 @@ import { createSampleCase } from "./features/cases/sampleCase"
 import { errorMessage } from "./lib/errors"
 import StatusBar from "./features/shell/StatusBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
-import { RAIL_VIEWS, getView } from "./lib/views"
+import { methodologySurface, getView } from "./lib/views"
 import { keyActivate } from "./lib/keyActivate"
 import { useTranslation } from "react-i18next"
 import {
@@ -107,8 +107,9 @@ export default function App() {
 
       // Ctrl/Cmd + 1..9 -> jump to rail views
       if (!e.shiftKey && /^[1-9]$/.test(e.key)) {
-        const view = RAIL_VIEWS[Number(e.key) - 1]
-        if (view && useApp.getState().current) {
+        const current = useApp.getState().current
+        const view = current ? methodologySurface(current.meta.kind)[Number(e.key) - 1] : undefined
+        if (view && current) {
           e.preventDefault()
           setShowSettings(false)
           useApp.getState().openTab({ id: view.kind, kind: view.kind, title: t(view.titleKey) })
@@ -220,7 +221,7 @@ export default function App() {
             {explorerCollapsed ? <PanelLeft size={14} /> : <PanelLeftClose size={18} />}
         </button>
         {app.current &&
-          RAIL_VIEWS.map((v) => {
+          methodologySurface(app.current.meta.kind).map((v) => {
             const active = !showSettings && app.activeTab === v.kind
             return (
               <button

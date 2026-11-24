@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The workspace now fits the engagement. Each methodology shows only the tools that suit it, in a sensible order.
+
 ## [0.9.0] - 2026-11-24
 
 ### Added
