@@ -24,6 +24,9 @@ import {
   Mail,
   FileKey,
   Users,
+  Container,
+  ShipWheel,
+  Layers,
   Image as ImageIcon,
 } from "lucide-react"
 import { HostData, HostNode, HostType, STATUS_COLOR, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
@@ -51,6 +54,9 @@ const ICONS: Record<NodeIcon, typeof Server> = {
   mail: Mail,
   "file-key": FileKey,
   users: Users,
+  container: Container,
+  "ship-wheel": ShipWheel,
+  layers: Layers,
   image: ImageIcon,
 }
 

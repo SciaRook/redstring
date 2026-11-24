@@ -5,6 +5,7 @@ const TYPES: HostType[] = [
   "attacker", "windows", "linux", "dc", "web", "db",
   "firewall", "router", "generic", "group", "note", "command",
   "switch", "vpn", "proxy", "cloud", "wifi", "fileshare", "mail", "adcs", "user", "image",
+  "container", "k8s", "esxi",
 ]
 
 describe("node catalog", () => {

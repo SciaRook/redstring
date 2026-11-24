@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Find on the canvas: type in the toolbar search to light up hosts matching a search query.
 - A toggleable canvas legend shows what each host status colour means.
 - The start-up screen shows a spinner while the app loads.
+- Three new canvas node types for virtualised targets: Container, Kubernetes, and ESXi host.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.

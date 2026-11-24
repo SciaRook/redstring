@@ -23,6 +23,9 @@ export type HostType =
   | "mail"
   | "adcs"
   | "user"
+  | "container"
+  | "k8s"
+  | "esxi"
   | "image"
 
 export type Status = "unscanned" | "enumerated" | "foothold" | "user" | "root"
@@ -158,6 +161,9 @@ export const NODE_ICONS = [
   "mail",
   "file-key",
   "users",
+  "container",
+  "ship-wheel",
+  "layers",
   "image",
 ] as const
 export type NodeIcon = (typeof NODE_ICONS)[number]
@@ -194,6 +200,9 @@ export const NODE_TYPES: NodeTypeDef[] = [
   { type: "mail", label: "Mail Server", icon: "mail", category: "service", view: "host" },
   { type: "adcs", label: "AD Certificate Services", icon: "file-key", category: "identity", view: "host", os: "windows" },
   { type: "user", label: "Domain User", icon: "users", category: "identity", view: "host" },
+  { type: "container", label: "Container", icon: "container", category: "service", view: "host", os: "linux" },
+  { type: "k8s", label: "Kubernetes", icon: "ship-wheel", category: "infrastructure", view: "host", os: "linux" },
+  { type: "esxi", label: "ESXi Host", icon: "layers", category: "infrastructure", view: "host" },
 ]
 
 const BY_TYPE = Object.fromEntries(NODE_TYPES.map((d) => [d.type, d])) as Record<HostType, NodeTypeDef>
