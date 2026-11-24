@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secondary text that was too faint to read now meets the accessibility contrast standard.
 - Internal: font sizes use the type-scale tokens instead of hard values.
 - Internal: moved repeated Settings panel inline styles onto design-system classes.
+- Reverse shell and file-transfer commands are now only in the Payload Generator instead of being duplicated in the command catalog.
 
 ### Fixed
 - The note preview no longer jumps to the top as you type, and now follows the editor's scroll position in split view.

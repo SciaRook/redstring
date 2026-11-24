@@ -8,7 +8,7 @@ pub const SERVICE_MAP: &str = include_str!("../../rules/service-map.yaml");
 pub const BUNDLED: &[(&str, &str)] = &[
   ("enumeration.yaml", include_str!("../../rules/enumeration.yaml")),
   ("web.yaml", include_str!("../../rules/web.yaml")),
-  ("shells-transfer.yaml", include_str!("../../rules/shells-transfer.yaml")),
+  ("exploits-evasion.yaml", include_str!("../../rules/exploits-evasion.yaml")),
   ("passwords.yaml", include_str!("../../rules/passwords.yaml")),
   ("privesc-windows.yaml", include_str!("../../rules/privesc-windows.yaml")),
   ("privesc-linux.yaml", include_str!("../../rules/privesc-linux.yaml")),
