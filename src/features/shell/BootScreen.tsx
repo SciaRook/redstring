@@ -17,7 +17,10 @@ export default function BootScreen() {
           <button className="boot-retry" onClick={() => void init()}>{t("boot.retry")}</button>
         </>
       ) : (
-        <div className="boot-status">{status.name ? t(status.key, { name: status.name }) : t(status.key)}</div>
+        <>
+          <div className="boot-spinner" aria-hidden="true" />
+          <div className="boot-status">{status.name ? t(status.key, { name: status.name }) : t(status.key)}</div>
+        </>
       )}
     </div>
   )

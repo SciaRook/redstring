@@ -630,6 +630,27 @@ h4 {
   font-size: var(--fz-xs);
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-spinner {
+  width: 1.429rem;
+  height: 1.429rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-spinner {
+    animation: none;
+  }
+}
+
 .boot-error {
   max-width: 32rem;
   text-align: center;

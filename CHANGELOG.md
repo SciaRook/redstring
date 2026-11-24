@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Select several canvas nodes — Ctrl/Shift-click each, or Shift-drag a box — and set their status or colour, or delete them, all at once.
 - Find on the canvas: type in the toolbar search to light up hosts matching a search query.
 - A toggleable canvas legend shows what each host status colour means.
+- The start-up screen shows a spinner while the app loads.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.
