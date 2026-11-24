@@ -748,6 +748,11 @@ h4 {
   padding-left: 1.857rem;
 }
 
+.react-flow__node.dimmed {
+  opacity: 0.25;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
 .lhost-input {
   width: 10.714rem;
 }

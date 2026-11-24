@@ -344,7 +344,8 @@
     "imported": "Imported {{count}} hosts: {{added}} new, {{updated}} updated · {{findings}} findings",
     "undo": "Undo",
     "redo": "Redo",
-    "addNode": "Add node"
+    "addNode": "Add node",
+    "find": "Find host"
   },
   "inspector": {
     "empty": "Select a node or connection to edit it.",

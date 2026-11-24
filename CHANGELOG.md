@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paste a hashcat potfile into the vault import to fill in the cracked password on every matching captured hash.
 - The vault import now cracks hashes pasted in the same block as their potfile, and says when a potfile line matches no captured hash instead of doing nothing silently.
 - Select several canvas nodes — Ctrl/Shift-click each, or Shift-drag a box — and set their status or colour, or delete them, all at once.
+- Find on the canvas: type in the toolbar search to light up hosts matching a search query.
 
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.

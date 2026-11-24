@@ -34,7 +34,8 @@ import { cssColor } from "../../lib/theme"
 import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
-import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search } from "lucide-react"
+import { nodeMatches } from "./filter"
 
 const edgeTypes = { microchip: MicrochipEdge }
 
@@ -63,6 +64,7 @@ function Flow() {
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
   const [libOpen, setLibOpen] = useState(false)
+  const [filter, setFilter] = useState("")
   const active = useTheme((s) => s.active)
   const prefs = useCanvasPrefs()
 
@@ -161,6 +163,13 @@ function Flow() {
     () => [...nodes].sort((a, b) => (a.type === "group" ? 0 : 1) - (b.type === "group" ? 0 : 1)),
     [nodes]
   )
+
+  const displayNodes = useMemo(() => {
+    if (!filter.trim()) return sortedNodes
+    return sortedNodes.map((n) =>
+      nodeMatches(n, filter) ? n : { ...n, className: [n.className, "dimmed"].filter(Boolean).join(" ") }
+    )
+  }, [sortedNodes, filter])
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -325,6 +334,10 @@ function Flow() {
             </button>
             {libOpen && <NodeLibrary onPick={pick} onClose={() => setLibOpen(false)} />}
           </div>
+          <div className="toolbar-search">
+            <Search size={13} />
+            <input placeholder={t("canvas.find")} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          </div>
           <span className="spacer" />
           {note && <span className="pill ok">{note}</span>}
           <button className="icon-btn" onClick={importScan}>
@@ -346,7 +359,7 @@ function Flow() {
         <div className="canvas-host" onDrop={onDrop} onDragOver={onDragOver}>
           <ReactFlow
             key={caseName}
-            nodes={sortedNodes}
+            nodes={displayNodes}
             edges={styledEdges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
