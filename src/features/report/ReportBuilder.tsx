@@ -12,6 +12,7 @@ import { useIntel } from "../../store/intel";
 import { useActivity, activityMarkdown } from "../../store/activity";
 import { useTimeline, timelineMarkdown } from "../../store/timeline";
 import { useObjectives, objectivesMarkdown } from "../../store/objectives";
+import { useCustody, custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
@@ -32,6 +33,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   const { entries } = useActivity()
   const { events } = useTimeline()
   const { objectives } = useObjectives()
+  const { items: evidence } = useCustody()
   const [defaults, setDefaults] = useState<Section[]>([])
   const [overrides, setOverrides] = useState<Record<string, string>>({})
   const [onState, setOnState] = useState<Record<string, boolean>>({})
@@ -151,6 +153,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
       .replace("{{activity}}", activityMarkdown(entries))
       .replace("{{timeline}}", timelineMarkdown(events))
       .replace("{{objectives}}", objectivesMarkdown(objectives))
+      .replace("{{custody}}", custodyMarkdown(evidence))
 
   const secBody = useMemo(
     () =>
@@ -158,7 +161,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
         .filter((s) => s.on)
         .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
         .join("\n"),
-    [sections, nodes, creds, findings, entries, events, objectives, redact]
+    [sections, nodes, creds, findings, entries, events, objectives, evidence, redact]
   )
 
   const markdown = useMemo(() => {

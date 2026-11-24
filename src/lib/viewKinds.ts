@@ -9,6 +9,7 @@ export const VIEW_META = {
   engagement: { titleKey: "views.engagement", rail: true, needsPath: false },
   timeline: { titleKey: "views.timeline", rail: true, needsPath: false },
   objectives: { titleKey: "views.objectives", rail: true, needsPath: false },
+  custody: { titleKey: "views.custody", rail: true, needsPath: false },
   canvas: { titleKey: "views.canvas", rail: true, needsPath: false },
   commands: { titleKey: "views.commands", rail: true, needsPath: false },
   payloads: { titleKey: "views.payloads", rail: true, needsPath: false },

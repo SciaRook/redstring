@@ -126,6 +126,7 @@
     "engagement": "Engagement",
     "timeline": "Timeline",
     "objectives": "Objectives",
+    "custody": "Evidence",
     "note": "Note",
     "reference": "Reference"
   },
@@ -145,6 +146,20 @@
     "primary": "Primary objective",
     "empty": "No objectives yet",
     "emptyBody": "Track the operation's goals: add each objective and move it across the board as you progress."
+  },
+  "custody": {
+    "title": "Chain of custody",
+    "add": "Add evidence",
+    "exhibit": "Exhibit #",
+    "description": "Description",
+    "source": "Acquired from",
+    "acquiredAt": "Acquired (UTC)",
+    "acquiredBy": "Acquired by",
+    "hash": "Hash",
+    "storage": "Storage location",
+    "notes": "Handling notes",
+    "empty": "No evidence yet",
+    "emptyBody": "Log each exhibit as you acquire it: where it came from, who collected it, its hash, and where it is held."
   },
   "status": {
     "noCase": "No case open",

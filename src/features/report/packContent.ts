@@ -201,7 +201,7 @@ const forensicsPack: ReportPack = {
       id: "evidence",
       title: "Scope and evidence",
       on: true,
-      body: `Record the systems and media examined, how each item of evidence was acquired, and the chain of custody maintained throughout.`,
+      body: `Record the systems and media examined, how each item of evidence was acquired, and the chain of custody maintained throughout.\n\n{{custody}}`,
     },
     {
       id: "timeline",

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The workspace now fits the engagement. Each methodology shows only the tools that suit it, in a sensible order.
 - Forensics cases get a dedicated Timeline view for reconstructing an incident. Add each event with the system and the source artefact it came from, read oldest-first, and it drops straight into the forensic report.
+- Forensics cases get a chain-of-custody register for logging each exhibit: where it was acquired, by whom, its integrity hash, and where it is stored.
 - Red team cases get an Objectives board for tracking the operation's goals by status, flagging the crown jewels, and recording how each was achieved, with an achieved/primary summary and outcome table fed into the red-team report.
 
 ## [0.9.0] - 2026-11-24
