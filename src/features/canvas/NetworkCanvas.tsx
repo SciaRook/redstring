@@ -31,10 +31,10 @@ import { useActivity } from "../../store/activity"
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent } from "./types"
+import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent, STATUS_COLOR } from "./types"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
-import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search, Palette } from "lucide-react"
 import { nodeMatches } from "./filter"
 
 const edgeTypes = { microchip: MicrochipEdge }
@@ -55,12 +55,26 @@ function pickImageFile(): Promise<File | null> {
   })
 }
 
+function CanvasLegend() {
+  return (
+    <div className="canvas-legend">
+      {Object.entries(STATUS_COLOR).map(([status, color]) => (
+        <span key={status} className="legend-row">
+          <span className="ring" style={{ background: color }} />
+          {status}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 function Flow() {
   const { t } = useTranslation()
   const { nodes, edges, caseName, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
   const addActivity = useActivity((s) => s.add)
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
+  const [showLegend, setShowLegend] = useState(false)
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
   const [libOpen, setLibOpen] = useState(false)
@@ -349,6 +363,9 @@ function Flow() {
           <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
             <Cable size={14} /> {showTunnels ? t("canvas.hideTunnels") : t("canvas.showTunnels")}
           </button>
+          <button className="icon-btn" onClick={() => setShowLegend((v) => !v)}>
+            <Palette size={14} /> {showLegend ? t("canvas.hideLegend") : t("canvas.showLegend")}
+          </button>
           <button className="icon-btn" title={t("canvas.undo")} onClick={undo}>
             <Undo2 size={14} />
           </button>
@@ -357,6 +374,7 @@ function Flow() {
           </button>
         </div>
         <div className="canvas-host" onDrop={onDrop} onDragOver={onDragOver}>
+          {showLegend && <CanvasLegend />}
           <ReactFlow
             key={caseName}
             nodes={displayNodes}

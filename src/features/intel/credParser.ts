@@ -2,11 +2,11 @@ import { Credential, HashFormat, splitNtlm } from "./types"
 
 export type ParsedCred = Omit<Credential, "id">
 
-// secretsdump NTLM line: [DOMAIN\]user:rid:lmhash:nthash:::  (anything after the ::: varies, ignore it)
+// secretsdump: [DOMAIN\]user:rid:lm:nt:::
 const SECRETSDUMP = /^([^:]+):\d+:([0-9a-f]{32}):([0-9a-f]{32}):::/i
-// A bare hash on the left of a pair means it is a potfile line, not user:password. Leave it for later.
+// bare-hash left is a potfile line, skip it in pairs
 const LOOKS_LIKE_HASH = /^[0-9a-f]{16,}$/i
-// Kerberos key rows from secretsdump. Skip rather than store as a bogus "password".
+// skip kerberos key rows, not passwords
 const KERBEROS_KEY = /^(aes256|aes128|des)-/i
 
 function splitUser(userpart: string): { domain: string; username: string } {
@@ -70,7 +70,7 @@ export interface PotLine {
   plain: string
 }
 
-// hashcat potfile line: nthash:plaintext (NTLM, -m 1000). Non-hex left side is a dump line, not a potfile line.
+// potfile: nthash:plaintext
 export function parsePotfile(text: string): PotLine[] {
   const out: PotLine[] = []
   for (const raw of text.split(/\r?\n/)) {
@@ -86,8 +86,7 @@ export function parsePotfile(text: string): PotLine[] {
   return out
 }
 
-// For each captured hash whose NT value is in the potfile, produce a cracked-password credential.
-// `existing` is already-saved creds and/or ones being imported in the same paste (the latter have no id yet).
+// existing covers saved creds and same-paste creds, which have no id yet
 export function correlatePotfile(pot: PotLine[], existing: ReadonlyArray<ParsedCred & { id?: string }>): ParsedCred[] {
   if (pot.length === 0) return []
   const plainByHash = new Map(pot.map((p) => [p.hash, p.plain]))
