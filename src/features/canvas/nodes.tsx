@@ -176,7 +176,7 @@ function GroupNodeView({ data, selected }: NodeProps<HostNode>) {
       <div
         style={{
           padding: "0.286rem 0.571rem",
-          fontSize: "0.786rem",
+          fontSize: "var(--fz-xs)",
           color: "var(--text)",
           background: "var(--node-group-head)",
           borderTopLeftRadius: "0.643rem",

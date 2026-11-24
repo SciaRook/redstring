@@ -79,6 +79,7 @@
   --fz-lg: 1.143rem;
   --fz-xl: 1.429rem;
   --fz-2xl: 1.857rem;
+  --fz-3xl: 2.429rem;
   --lh-tight: 1.25;
   --lh-snug: 1.4;
   --lh: 1.5;
@@ -620,7 +621,7 @@ h4 {
 }
 
 .boot-word {
-  font-size: 1.6rem;
+  font-size: var(--fz-2xl);
   font-weight: 600;
 }
 
@@ -1341,7 +1342,7 @@ h4 {
 }
 
 .scorecard-value {
-  font-size: 2.429rem;
+  font-size: var(--fz-3xl);
   font-weight: var(--fw-bold);
   line-height: 1;
 }
@@ -1612,7 +1613,7 @@ h4 {
 }
 
 .field label {
-  font-size: 0.857rem;
+  font-size: var(--fz-sm);
   color: var(--text-dim);
 }
 
@@ -1824,7 +1825,7 @@ h4 {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   min-width: 10.714rem;
-  font-size: 0.857rem;
+  font-size: var(--fz-sm);
   overflow: hidden;
   box-shadow: var(--shadow-1);
   transition: box-shadow var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
@@ -2351,7 +2352,7 @@ input.dot-iface {
 .toast-close:hover { color: var(--text); }
 
 .hint {
-  font-size: 0.857rem;
+  font-size: var(--fz-sm);
   color: var(--text-dim);
 }
 
@@ -2389,7 +2390,7 @@ input.dot-iface {
 
 .kbd {
   font-family: var(--mono);
-  font-size: 0.786rem;
+  font-size: var(--fz-xs);
   background: var(--bg-3);
   border: 1px solid var(--line);
   border-radius: 0.286rem;
