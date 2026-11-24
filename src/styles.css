@@ -313,7 +313,7 @@ h4 {
 }
 
 .st-dim {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 
@@ -407,7 +407,7 @@ h4 {
   font-size: var(--fz-xs);
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .ghost-btn {
@@ -455,7 +455,7 @@ h4 {
 
 .case-item .kind {
   font-size: var(--fz-xs);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .note-row .note-act {
@@ -1024,7 +1024,7 @@ h4 {
   justify-content: center;
   border: 1px dashed var(--line);
   border-radius: var(--radius-sm);
-  color: var(--text-3);
+  color: var(--text-2);
   cursor: pointer;
 }
 
@@ -1063,7 +1063,7 @@ h4 {
   gap: var(--sp-1);
   padding: var(--sp-2);
   border-bottom: 1px solid var(--line);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .lib-search input {
@@ -1196,7 +1196,7 @@ h4 {
   display: block;
   margin-top: var(--sp-1);
   font-size: var(--fz-xs);
-  color: var(--text-3);
+  color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1240,7 +1240,7 @@ h4 {
 }
 
 .report-cover .rc-meta {
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fz-sm);
 }
 
@@ -1254,7 +1254,7 @@ h4 {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-3);
+  color: var(--text-2);
   background: var(--surface-1);
   position: sticky;
   top: 0;
@@ -1307,7 +1307,7 @@ h4 {
   font-size: var(--fz-xs);
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .dash-head {
@@ -1735,7 +1735,7 @@ h4 {
   gap: 0.357rem;
   padding: 0.5rem 0.643rem;
   border-bottom: 1px solid var(--line);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .node-library-search input {
@@ -1757,7 +1757,7 @@ h4 {
   font-size: var(--fz-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .node-library-item {
@@ -1782,7 +1782,7 @@ h4 {
 .node-library-empty {
   padding: 0.857rem;
   text-align: center;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fz-sm);
 }
 
@@ -1898,7 +1898,7 @@ h4 {
   gap: var(--sp-1);
   width: 100%;
   height: 100%;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fz-xs);
 }
 
@@ -1908,7 +1908,7 @@ h4 {
   align-items: center;
   gap: 0.15rem;
   font-size: var(--fz-xs);
-  color: var(--text-3);
+  color: var(--text-2);
   white-space: nowrap;
   pointer-events: all;
 }
@@ -1987,7 +1987,7 @@ input.dot-iface {
   font-size: var(--fz-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .cred-token {
@@ -2157,7 +2157,7 @@ input.dot-iface {
 .cvss-clear {
   margin-left: auto;
   font-size: var(--fz-xs);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .tag {
@@ -2350,7 +2350,7 @@ input.dot-iface {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-3);
+  color: var(--text-2);
   cursor: pointer;
 }
 .toast-close:hover { color: var(--text); }
@@ -2368,7 +2368,7 @@ input.dot-iface {
   gap: var(--sp-2);
   padding: var(--sp-6) var(--sp-4);
   text-align: center;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .empty-state-icon {

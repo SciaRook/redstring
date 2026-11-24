@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the Intel, Commands, and Payloads views starting too short and clipping their content.
 - Toasts now show success, warning, and error states with a matching colour and icon, slide-in animation, and can be dismissed.
 - Copying commands no longer logs them as "ran command [x]".
+- Secondary text that was too faint to read now meets the accessibility contrast standard.
 - Internal: font sizes use the type-scale tokens instead of hard values.
 - Internal: moved repeated Settings panel inline styles onto design-system classes.
 
