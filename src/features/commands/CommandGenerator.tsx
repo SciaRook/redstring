@@ -1,7 +1,8 @@
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
-import { useCanvas, contextFrom } from "../../store/canvas";
+import { useCanvas } from "../../store/canvas";
+import { contextFrom } from "../../lib/templateContext";
 import { isMachineNode } from "../canvas/nodeData";
 import { useActivity } from "../../store/activity";
 import { Rule } from "../../lib/api";

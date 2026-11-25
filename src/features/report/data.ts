@@ -1,6 +1,6 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types"
 import { isAddressedHost, type CanvasNode } from "../canvas/nodeData"
-import { assetNames, REDACTED } from "./assemble"
+import { assetNames, nodeDetails, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
 
 
@@ -16,6 +16,11 @@ export function reportData(nodes: CanvasNode[], findings: Finding[], creds: Cred
       os: n.data.os ?? "",
       status: n.data.status,
       ports: (n.data.ports ?? []).map((p) => ({ port: p.port, service: p.service })),
+    })),
+    details: nodeDetails(nodes, redact).map(({ name, type, fields }) => ({
+      name,
+      type,
+      fields: Object.fromEntries(fields.map(({ field, value }) => [field.key, value])),
     })),
     findings: sortedFindings(findings).map((f) => ({
       title: f.title,

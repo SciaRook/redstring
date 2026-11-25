@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { api } from "../lib/api"
+import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
 export const OBJECTIVE_STATUSES = ["not-started", "in-progress", "achieved", "not-achieved"] as const
@@ -70,9 +71,6 @@ export function objectivesMarkdown(objectives: Objective[]): string {
   const lead =
     `${achieved} of ${objectives.length} objectives achieved` +
     (primary.length ? ` (${primaryWon} of ${primary.length} primary).` : ".")
-  const cell = (s: string) => s.replace(/\|/g, "\\|")
-  const rows = objectives.map(
-    (o) => `| ${cell(o.title)} | ${o.primary ? "Primary" : "—"} | ${statusLabel(o.status)} | ${cell(o.notes)} |`
-  )
-  return [lead, "", "| Objective | Priority | Status | Outcome notes |", "|---|---|---|---|", ...rows].join("\n")
+  const rows = objectives.map((o) => [o.title, o.primary ? "Primary" : "—", statusLabel(o.status), o.notes])
+  return [lead, "", markdownTable(["Objective", "Priority", "Status", "Outcome notes"], rows)].join("\n")
 }

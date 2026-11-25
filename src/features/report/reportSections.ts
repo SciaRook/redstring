@@ -3,6 +3,7 @@ import { getReportPack, Section, ReportContext } from "./packs"
 
 const AUTO_SECTIONS: Section[] = [
   { id: "auto-hosts", title: "Host Summary", on: true, body: "{{hosts}}" },
+  { id: "auto-host-details", title: "Host Details", on: true, body: "{{host-details}}" },
   { id: "auto-findings", title: "Findings Summary", on: true, body: "{{findings}}" },
   { id: "auto-findings-detail", title: "Findings Detail", on: false, body: "{{findings-detail}}" },
 ]

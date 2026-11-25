@@ -14,7 +14,7 @@ import { useTimeline, timelineMarkdown } from "../../store/timeline";
 import { useObjectives, objectivesMarkdown } from "../../store/objectives";
 import { useCustody, custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
-import { hostTable, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext } from "./packs";
 import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
@@ -24,6 +24,8 @@ import { CoverForm } from "./CoverForm";
 import { ReportToolbar, ExportFormat } from "./ReportToolbar";
 import { ToastFn } from "../shell/Toast";
 import { ChevronUp, ChevronDown } from "lucide-react";
+
+const REPORT_TOKEN = /\{\{([a-z-]+)\}\}/g
 
 export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
@@ -144,16 +146,19 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
     setCov({ logo: name })
   }
 
+  const generatedBlocks: Record<string, () => string> = {
+    hosts: () => hostTable(nodes),
+    "host-details": () => hostDetails(nodeDetails(nodes, redact), t),
+    findings: () => findingsTable(findings, nodes),
+    "findings-detail": () => findingsDetail(findings, nodes),
+    creds: () => credsAppendix(creds, redact),
+    activity: () => activityMarkdown(entries),
+    timeline: () => timelineMarkdown(events),
+    objectives: () => objectivesMarkdown(objectives),
+    custody: () => custodyMarkdown(evidence),
+  }
   const expand = (body: string) =>
-    body
-      .replace("{{hosts}}", hostTable(nodes))
-      .replace("{{findings}}", findingsTable(findings, nodes))
-      .replace("{{findings-detail}}", findingsDetail(findings, nodes))
-      .replace("{{creds}}", credsAppendix(creds, redact))
-      .replace("{{activity}}", activityMarkdown(entries))
-      .replace("{{timeline}}", timelineMarkdown(events))
-      .replace("{{objectives}}", objectivesMarkdown(objectives))
-      .replace("{{custody}}", custodyMarkdown(evidence))
+    body.replace(REPORT_TOKEN, (token, name: string) => generatedBlocks[name]?.() ?? token)
 
   const secBody = useMemo(
     () =>
@@ -161,7 +166,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
         .filter((s) => s.on)
         .map((s) => `## ${s.title}\n\n${expand(s.body)}\n`)
         .join("\n"),
-    [sections, nodes, creds, findings, entries, events, objectives, evidence, redact]
+    [sections, nodes, creds, findings, entries, events, objectives, evidence, redact, t]
   )
 
   const markdown = useMemo(() => {

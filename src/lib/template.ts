@@ -13,21 +13,11 @@ export interface CredVars {
   [k: string]: string | undefined
 }
 
-export interface NodeVars {
-  ip?: string
-  hostname?: string
-  user?: string
-  pass?: string
-  hash?: string
-  os?: string
-  domain?: string
-  lport?: string
-  [k: string]: string | undefined
-}
+export type RoleVars = Record<string, string>
 
 export interface Context {
   inputs: Record<string, string>
-  roles: Partial<Record<Role, NodeVars>>
+  roles: Partial<Record<Role, RoleVars>>
   vars: Record<string, string>
   settings: { lhost?: string; lport?: string; [k: string]: string | undefined }
   creds?: Record<string, CredVars>
@@ -51,34 +41,29 @@ function specialDefault(raw: string, ctx: Context): string | undefined {
   return raw
 }
 
+const CRED_PREFIX = "cred."
 const CRED_FIELDS = ["user", "secret", "pass", "hash", "ntlm", "lm", "domain", "type"]
+const DEFAULT_CRED_FIELD = "secret"
+
+function filled(value: string | undefined): string | undefined {
+  return value === "" ? undefined : value
+}
+
+// The handle may itself contain dots (e.g. svc.sql), so only a known last segment is a field
+function credLookup(name: string, ctx: Context): string | undefined {
+  const rest = name.slice(CRED_PREFIX.length)
+  const dot = rest.lastIndexOf(".")
+  const last = rest.slice(dot + 1).toLowerCase()
+  const named = dot >= 0 && CRED_FIELDS.includes(last)
+  const handle = named ? rest.slice(0, dot) : rest
+  return filled(ctx.creds?.[handle.toLowerCase()]?.[named ? last : DEFAULT_CRED_FIELD])
+}
 
 function lookup(name: string, ctx: Context): string | undefined {
-  if (name.includes("cred.")) {
-    const rest = name.slice(5)
-    const dot = rest.lastIndexOf(".")
-    let handle = rest
-    let field = "secret"
-    if (dot >= 0 && CRED_FIELDS.includes(rest.slice(dot + 1).toLowerCase())) {
-      handle = rest.slice(0, dot)
-      field = rest.slice(dot + 1).toLowerCase()
-    }
-    const v = ctx.creds?.[handle.toLowerCase()]?.[field]
-    return v !== undefined && v !== "" ? v : undefined
-  }
+  if (name.startsWith(CRED_PREFIX)) return credLookup(name, ctx)
   if (name.includes(".")) {
-    const parts = name.split(".")
-    const role = parts[0]
-    const field = parts[1]
-    if (role && field && isRole(role)) {
-      const node = ctx.roles[role]
-      const v = node?.[field]
-      if (v !== undefined && v !== "") return v
-      if (field === "ip") return undefined
-      if (field === "lport") return ctx.settings.lport
-      return undefined
-    }
-    return undefined
+    const [role, field] = name.split(".")
+    return role && field && isRole(role) ? filled(ctx.roles[role]?.[field]) : undefined
   }
   if (isRole(name)) return ctx.roles[name]?.ip
   if (name in ctx.inputs && ctx.inputs[name] !== "") return ctx.inputs[name]
@@ -91,7 +76,7 @@ function lookup(name: string, ctx: Context): string | undefined {
 }
 
 function toUtf16LeB64(s: string): string {
-  const buf = new Uint8Array(s.length * 2) 
+  const buf = new Uint8Array(s.length * 2)
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i)
     buf[i * 2] = c & 0xff
@@ -119,8 +104,6 @@ function applyFilter(value: string, filter: string): string {
       return encodeURIComponent(value)
     case "pwsh_b64":
       return toUtf16LeB64(value)
-    case "default":
-      return value
     default:
       return value
   }
@@ -153,23 +136,18 @@ export function render(template: string, ctx: Context): Rendered {
     const parts = expr.split("|").map((p: string) => p.trim())
     const name = parts[0] ?? ""
     let value = lookup(name, ctx)
-    let defaulted = false
     for (const f of parts.slice(1)) {
-      if (f.startsWith("default:")) {
-        if (value === undefined) {
-          value = specialDefault(f.slice("default:".length).trim(), ctx)
-          defaulted = true
-        }
+      if (f.startsWith("default:") && value === undefined) {
+        value = specialDefault(f.slice("default:".length).trim(), ctx)
       }
     }
     if (value === undefined) {
       if (!missing.includes(name)) missing.push(name)
-        return `<${name}>`
+      return `<${name}>`
     }
     for (const f of parts.slice(1)) {
-      if (!f.startsWith("default:")) value = applyFilter(value as string, f)
+      if (!f.startsWith("default:")) value = applyFilter(value, f)
     }
-    void defaulted
     return value
   })
   return { text, missing }
@@ -200,10 +178,4 @@ export function evalWhen(expr: string, ctx: Context): boolean {
   return cond
     .split("||")
     .some((or) => or.split("&&").every((and) => evalComparison(and.trim(), ctx)))
-}
-
-export function roleFields(node: NodeVars): Record<string, string> {
-  const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(node)) if (v) out[k] = v
-  return out
 }

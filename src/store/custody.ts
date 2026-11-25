@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { api } from "../lib/api"
+import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
 export interface Evidence {
@@ -63,13 +64,14 @@ export const useCustody = create<CustodyStore>((set, get) => {
 
 export function custodyMarkdown(items: Evidence[]): string {
   if (items.length === 0) return "_No evidence recorded._"
-  const cell = (s: string) => s.replace(/\|/g, "\\|")
-  const rows = items.map(
-    (e) => `| ${cell(e.exhibit)} | ${cell(e.description)} | ${cell(e.source)} | ${e.acquiredAt.replace("T", " ")} | ${cell(e.acquiredBy)} | ${cell(e.hash)} | ${cell(e.storage)} |`
-  )
-  return [
-    "| Exhibit | Description | Acquired from | Acquired (UTC) | By | Hash | Storage |",
-    "|---|---|---|---|---|---|---|",
-    ...rows,
-  ].join("\n")
+  const rows = items.map((e) => [
+    e.exhibit,
+    e.description,
+    e.source,
+    e.acquiredAt.replace("T", " "),
+    e.acquiredBy,
+    e.hash,
+    e.storage,
+  ])
+  return markdownTable(["Exhibit", "Description", "Acquired from", "Acquired (UTC)", "By", "Hash", "Storage"], rows)
 }

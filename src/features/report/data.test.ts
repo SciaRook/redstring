@@ -16,6 +16,16 @@ describe("report data export", () => {
     expect(data.hosts[0]?.ports[0]?.port).toBe("80")
   })
 
+  it("json lists each node's details by key, with secrets redacted on request", () => {
+    const router: CanvasNode = {
+      id: "3",
+      position: { x: 0, y: 0 },
+      data: { label: "RTR", type: "router", status: "unscanned", fields: { model: "IOS 15.2", snmpCommunity: "private" } },
+    }
+    const details = reportData([...nodes, router], [], [], true).details
+    expect(details).toEqual([{ name: "RTR", type: "router", fields: { model: "IOS 15.2", snmpCommunity: "[redacted]" } }])
+  })
+
   it("findings csv sorts by severity and has a header", () => {
     const f: Finding[] = [
       { id: "a", title: "Low one", severity: "low", status: "open", description: "" },

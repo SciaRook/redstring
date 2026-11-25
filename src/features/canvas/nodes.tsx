@@ -1,10 +1,12 @@
 import { memo, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Handle, Position, NodeProps, NodeResizer, type Node, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
 import { convertFileSrc } from "@tauri-apps/api/core"
 import { ArrowLeft, ArrowRight, SquareTerminal, Image as ImageIcon } from "lucide-react"
 import { STATUS_COLOR, type GroupData, type ImageData, type MachineNode, type TextData } from "./nodeData"
 import { dotsForSide, nextDirection, type DotDirection, type DotMeta, type DotSide } from "./dots"
 import { nodeIcon } from "./nodeTypes"
+import { filledFields, shownOnCanvas, textValue, type FieldDef } from "./nodeFields"
 import { useCanvas } from "../../store/canvas"
 import { useApp, resolveImage, storageBase } from "../../store/app"
 
@@ -85,10 +87,22 @@ function SideDots({ dots = {}, plain }: { dots?: Record<string, DotMeta>; plain?
   )
 }
 
+function isMono(field: FieldDef): boolean {
+  return (field.input === "text" || field.input === "lines") && field.mono === true
+}
+
 function HostNodeView({ data, selected }: NodeProps<MachineNode>) {
+  const { t } = useTranslation()
   const d = data
   const Icon = nodeIcon(d.type)
   const ring = STATUS_COLOR[d.status]
+  const ports = d.ports ?? []
+  const filled = filledFields(d.type, d.fields)
+  const canvasFields = filled.filter(({ field }) => shownOnCanvas(field))
+  const raisedFlags = filled.filter(({ field }) => field.input === "flag")
+  // The label is often the hostname already
+  const hostname = d.hostname !== d.label ? d.hostname : undefined
+  const hasBody = d.ip || hostname || ports.length > 0 || canvasFields.length > 0
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
       <SideDots dots={d.dots} />
@@ -98,13 +112,26 @@ function HostNodeView({ data, selected }: NodeProps<MachineNode>) {
         <span>{d.label || "host"}</span>
         {d.role && <span className="tag">{d.role}</span>}
       </div>
-      {(d.ip || d.hostname || (d.ports && d.ports.length > 0)) && (
+      {hasBody && (
         <div className="n-body">
           {d.ip && <span className="mono">{d.ip}</span>}
+          {hostname && <span className="mono">{hostname}</span>}
           {d.os && <span>{d.os}</span>}
-          {d.ports && d.ports.length > 0 && (
-            <span className="mono">{d.ports.map((p) => p.port).join(", ")}</span>
-          )}
+          {canvasFields.map(({ field, value }) => (
+            <span key={field.key} className={isMono(field) ? "mono" : undefined}>
+              {textValue(value)}
+            </span>
+          ))}
+          {ports.length > 0 && <span className="mono">{ports.map((p) => p.port).join(", ")}</span>}
+        </div>
+      )}
+      {raisedFlags.length > 0 && (
+        <div className="n-flags">
+          {raisedFlags.map(({ field }) => (
+            <span key={field.key} className="n-flag">
+              {t(`canvas.fields.${d.type}.${field.key}.chip`)}
+            </span>
+          ))}
         </div>
       )}
       {d.noteShown && d.note && <div className="n-note">{d.note}</div>}

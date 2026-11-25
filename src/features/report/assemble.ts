@@ -1,6 +1,9 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types";
 import { hostDisplayName, isAddressedHost, isMachineNode, type CanvasNode } from "../canvas/nodeData";
+import { filledFields, type FilledField } from "../canvas/nodeFields";
+import type { MachineType } from "../canvas/nodeTypes";
 import { baseScore, parseVector } from "../../lib/cvss";
+import { markdownTable } from "../../lib/markdownTable";
 
 export const REDACTED = "[redacted]"
 
@@ -16,19 +19,51 @@ export function assetNames(f: Finding, nodes: CanvasNode[]): string {
 export function hostTable(nodes: CanvasNode[]): string {
   const hosts = nodes.filter(isAddressedHost)
   if (hosts.length === 0) return "_No hosts recorded._"
-  const rows = hosts.map((n) => {
-    const d = n.data
-    const ports = (d.ports ?? []).map((p) => p.port).join(", ")
-    return `| ${d.hostname || d.label} | ${d.ip ?? ""} | ${d.os ?? ""} | ${d.status} | ${ports} |`
+  const rows = hosts.map(({ data }) => {
+    const ports = (data.ports ?? []).map((p) => p.port).join(", ")
+    return [data.hostname || data.label, data.ip ?? "", data.os ?? "", data.status, ports]
   })
-  return ["| Host | IP | OS | Status | Open ports |", "|---|---|---|---|---|", ...rows].join("\n")
+  return markdownTable(["Host", "IP", "OS", "Status", "Open ports"], rows)
+}
+
+export type NodeDetails = { name: string; type: MachineType; fields: FilledField[] }
+
+export function nodeDetails(nodes: CanvasNode[], redact: boolean): NodeDetails[] {
+  return nodes.filter(isMachineNode).flatMap(({ data }) => {
+    const fields = filledFields(data.type, data.fields).map((filled) =>
+      redact && filled.field.input === "secret" ? { ...filled, value: REDACTED } : filled
+    )
+    return fields.length > 0 ? [{ name: hostDisplayName(data), type: data.type, fields }] : []
+  })
+}
+
+type Translate = (key: string) => string
+
+function nodeDetailsMarkdown({ name, type, fields }: NodeDetails, t: Translate): string {
+  const typeName = t(`canvas.nodeTypes.${type}`)
+  const label = (key: string) => t(`canvas.fields.${type}.${key}.label`)
+  const values = fields
+    .filter(({ field }) => field.input !== "flag")
+    .flatMap(({ field, value }) =>
+      Array.isArray(value)
+        ? [`- **${label(field.key)}:**`, ...value.map((line) => `  - ${line}`)]
+        : [`- **${label(field.key)}:** ${String(value)}`]
+    )
+  const flags = fields.filter(({ field }) => field.input === "flag").map(({ field }) => `- ${label(field.key)}`)
+  const heading = name ? `${name} (${typeName})` : typeName
+  return [`### ${heading}`, "", ...values, ...flags].join("\n")
+}
+
+export function hostDetails(details: NodeDetails[], t: Translate): string {
+  if (details.length === 0) return `_${t("report.noHostDetails")}_`
+  return details.map((node) => nodeDetailsMarkdown(node, t)).join("\n\n")
 }
 
 export function findingsTable(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
-  const rows = sorted.map((f) => `| ${f.title || "(untitled)"} | ${f.severity} | ${assetNames(f, nodes)} | ${f.status} |`)
-  return ["| Finding | Severity | Host | Status |", "|---|---|---|---|", ...rows].join("\n")
+  const rows = sorted.map((f) => [f.title || "(untitled)", f.severity, assetNames(f, nodes), f.status])
+  return markdownTable(["Finding", "Severity", "Host", "Status"], rows)
 }
 
 export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string {
@@ -63,10 +98,13 @@ export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string
 
 export function credsAppendix(creds: Credential[], redact = false): string {
   if (creds.length === 0) return "_No credentials recorded._"
-  const rows = creds.map(
-    (c) => `| ${c.domain ? c.domain + "\\\\" : ""}${c.username} | ${redact ? REDACTED : c.secret} | ${c.type} | ${c.worksOn.join(", ")} |`
-  )
-  return ["| Account | Secret | Type | Works on |", "|---|---|---|---|", ...rows].join("\n")
+  const rows = creds.map((c) => [
+    `${c.domain ? c.domain + "\\\\" : ""}${c.username}`,
+    redact ? REDACTED : c.secret,
+    c.type,
+    c.worksOn.join(", "),
+  ])
+  return markdownTable(["Account", "Secret", "Type", "Works on"], rows)
 }
 
 const IMG = /!\[([^\]]*)\]\(([^)]+)\)/g

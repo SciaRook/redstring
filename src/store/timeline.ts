@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { api } from "../lib/api"
+import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
 export const TIMELINE_PHASES = [
@@ -64,9 +65,6 @@ export function phaseLabel(phase: TimelinePhase): string {
 
 export function timelineMarkdown(events: TimelineEvent[]): string {
   if (events.length === 0) return "_No timeline reconstructed._"
-  const cell = (s: string) => s.replace(/\|/g, "\\|")
-  const rows = events.map(
-    (e) => `| ${e.when.replace("T", " ").replace("Z", "")} | ${phaseLabel(e.phase)} | ${cell(e.system)} | ${cell(e.event)} | ${cell(e.source)} |`
-  )
-  return ["| Time (UTC) | Phase | System | Event | Source |", "|---|---|---|---|---|", ...rows].join("\n")
+  const rows = events.map((e) => [e.when.replace("T", " ").replace("Z", ""), phaseLabel(e.phase), e.system, e.event, e.source])
+  return markdownTable(["Time (UTC)", "Phase", "System", "Event", "Source"], rows)
 }

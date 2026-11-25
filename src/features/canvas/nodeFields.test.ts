@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest"
 import en from "../../locales/en/translation.json"
 import { MACHINE_TYPES } from "./nodeTypes"
-import { flagValue, linesValue, machineFields, textValue, withFieldValue } from "./nodeFields"
+import { CORE_ROLE_VARS } from "../../lib/templateContext"
+import { filledFields, flagValue, linesValue, machineFields, shownOnCanvas, textValue, withFieldValue } from "./nodeFields"
 
-type FieldText = { label?: string; hint?: string }
+type FieldText = { label?: string; hint?: string; chip?: string }
+const MAX_CANVAS_FIELDS = 2
 const fieldTexts: Record<string, Record<string, FieldText> | undefined> = en.canvas.fields
 
 describe("field schema", () => {
@@ -29,7 +31,23 @@ describe("field schema", () => {
         expect(text?.label, `${type}.${field.key}`).toBeTruthy()
         const typed = field.input === "text" || field.input === "lines" || field.input === "secret"
         expect(!!text?.hint, `${type}.${field.key} hint`).toBe(typed)
+        expect(!!text?.chip, `${type}.${field.key} chip`).toBe(field.input === "flag")
       }
+    }
+  })
+
+  it("never names a field like a core command token", () => {
+    const core: readonly string[] = CORE_ROLE_VARS
+    for (const type of MACHINE_TYPES) {
+      for (const field of machineFields(type)) expect(core, `${type}.${field.key}`).not.toContain(field.key)
+    }
+  })
+
+  it("keeps the canvas to a few plain values per node", () => {
+    for (const type of MACHINE_TYPES) {
+      const shown = machineFields(type).filter(shownOnCanvas)
+      expect(shown.length, type).toBeLessThanOrEqual(MAX_CANVAS_FIELDS)
+      for (const field of shown) expect(field.input === "text" || field.input === "choice").toBe(true)
     }
   })
 })
@@ -53,6 +71,14 @@ describe("field values", () => {
     expect(withFieldValue(flagged, "disabled", false)).toEqual({ sid: "S-1-5-21" })
     expect(withFieldValue(flagged, "sid", "")).toEqual({ disabled: true })
     expect(withFieldValue({ groups: ["a"] }, "groups", [""])).toEqual({})
+  })
+
+  it("lists only filled values, in schema order, without blank lines", () => {
+    const filled = filledFields("user", { disabled: false, groups: ["Domain Admins", " "], sid: "S-1-5-21", upn: "  " })
+    expect(filled.map(({ field, value }) => [field.key, value])).toEqual([
+      ["sid", "S-1-5-21"],
+      ["groups", ["Domain Admins"]],
+    ])
   })
 
   it("keeps blank lines while the user is still typing a list", () => {

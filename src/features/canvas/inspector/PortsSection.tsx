@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Copy } from "lucide-react"
-import { useCanvas, nodeToVars } from "../../../store/canvas"
+import { useCanvas } from "../../../store/canvas"
 import { useApp } from "../../../store/app"
 import { render, type Context } from "../../../lib/template"
+import { nodeToVars } from "../../../lib/templateContext"
 import type { MachineData, Port } from "../nodeData"
 
 function portsToText(ports: Port[]): string {

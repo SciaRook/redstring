@@ -13,6 +13,21 @@ describe("nodeMatches", () => {
     expect(nodeMatches(web, "corp")).toBe(true)
   })
 
+  it("matches the type's details but never a secret", () => {
+    const router = node({
+      label: "edge-rtr",
+      type: "router",
+      status: "unscanned",
+      fields: { routes: ["10.10.0.0/16 via 10.0.1.254"], snmpCommunity: "s3cret-community" },
+    })
+    expect(nodeMatches(router, "10.10.0.0/16")).toBe(true)
+    expect(nodeMatches(router, "s3cret")).toBe(false)
+  })
+
+  it("does not match across two values", () => {
+    expect(nodeMatches(web, "web01 10.0")).toBe(false)
+  })
+
   it("does not match unrelated text", () => {
     expect(nodeMatches(web, "dc01")).toBe(false)
   })

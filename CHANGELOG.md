@@ -15,9 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new case now opens on its methodology's most useful view, for example a Forensics case will open on its evidence register, a Red Team case will open on its objectives menu, and Exam/Lab cases open on the dashboard.
 - Network, web app, red team, and forensics cases get a per-methodology checklist. This includes the standard coverage stages for those engagement types.
 - Each kind of node has its own details in the inspector: a domain user's SID, groups, SPNs and whether it is AS-REP roastable, a router's interfaces and routes, a container's mounts and whether it is privileged, a Kubernetes cluster's API server and service account, and more. Every field shows an example of what goes in it, and secrets like SNMP communities and service account tokens are masked by default.
+- Node details now work across the app. Each node shows its key details and raised flags on the canvas.
+- Commands can now use defined node details, like `{{dc.netbios}}` or `{{target.url}}`.
+- Search can now find nodes by any of their details, such as a SID or a route.
+- The report generator now has a new Host Details section.
 
 ### Changed
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
+
+### Fixed
+- A node's hostname now shows on the canvas.
+- Report tables no longer break when a value contains a `|` or a line break.
+- A generated block used twice in one report section is now filled in both places.
+- A `$` in a value, such as a password, no longer garbles the credentials appendix.
 
 ## [0.9.0] - 2026-11-24
 

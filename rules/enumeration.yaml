@@ -10,7 +10,9 @@
 #   inputs        rule-specific editable variables with defaults
 #   command       command template
 #
-# Placeholders in command use {{name}}. Role names ({{target}} etc.) expand to the node IP
+# Placeholders in command use {{name}}. Role names ({{target}} etc.) expand to the node IP.
+# {{role.name}} reads a value from that node: core ones like {{target.hostname}}, or its type
+# details like {{dc.netbios}} or {{target.url}}. Lists are joined with commas. A flag is "true" when set.
 
 # -----------------------------------------------------------------------
 # Passive - WHOIS

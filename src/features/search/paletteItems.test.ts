@@ -75,4 +75,14 @@ describe("filterItems", () => {
     expect(filterItems(items, "10.0.0").some((i) => i.group === "hosts")).toBe(true)
     expect(filterItems(items, "nope-xyz")).toHaveLength(0)
   })
+
+  it("finds an account by a detail that is not shown, like its SID", () => {
+    const account: CanvasNode = {
+      id: "u1",
+      position: { x: 0, y: 0 },
+      data: { label: "svc_sql", type: "user", status: "unscanned", fields: { sid: "S-1-5-21-1004336348-1104" } },
+    }
+    const found = filterItems(buildPaletteItems(deps({ nodes: [account] })), "1104")
+    expect(found.map((i) => i.label)).toEqual(["svc_sql"])
+  })
 })

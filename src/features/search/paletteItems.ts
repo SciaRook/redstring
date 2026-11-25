@@ -2,12 +2,15 @@ import { RAIL_VIEWS } from "../../lib/views"
 import type { TabKind } from "../../lib/viewKinds"
 import type { CaseMeta } from "../../lib/api"
 import { hostDisplayName, isHostNode, type CanvasNode } from "../canvas/nodeData"
+import { nodeSearchText } from "../canvas/filter"
 import type { Finding, Credential } from "../intel/types"
 
 export type PaletteItem = {
   id: string
   label: string
   sub?: string
+  // Matched by the filter but not shown, like a user's SID or a site's URL
+  keywords?: string
   group: string
   run: () => void
 }
@@ -47,7 +50,8 @@ export function buildPaletteItems(d: PaletteDeps): PaletteItem[] {
     const label = hostDisplayName(n.data)
     if (!label) continue
     const sub = n.data.hostname && n.data.ip ? n.data.ip : undefined
-    items.push({ id: `host:${n.id}`, label, sub, group: "hosts", run: () => d.selectHost(n.id) })
+    const keywords = nodeSearchText(n.data)
+    items.push({ id: `host:${n.id}`, label, sub, keywords, group: "hosts", run: () => d.selectHost(n.id) })
   }
 
   for (const f of d.findings) {
@@ -67,7 +71,5 @@ export function buildPaletteItems(d: PaletteDeps): PaletteItem[] {
 export function filterItems(items: PaletteItem[], query: string): PaletteItem[] {
   const q = query.trim().toLowerCase()
   if (!q) return items
-  return items.filter(
-    (it) => it.label.toLowerCase().includes(q) || (it.sub?.toLowerCase().includes(q) ?? false)
-  )
+  return items.filter((it) => [it.label, it.sub, it.keywords].some((text) => text?.toLowerCase().includes(q)))
 }

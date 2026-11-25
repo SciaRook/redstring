@@ -2076,6 +2076,25 @@ h4 {
   gap: 0.143rem;
 }
 
+.rf-node .n-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  padding: 0.429rem 0.571rem;
+}
+
+.rf-node .n-body + .n-flags {
+  padding-top: 0;
+}
+
+.rf-node .n-flag {
+  font-size: var(--fz-xs);
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
 .rf-node.sel,
 .rf-node.sel:hover {
   border-color: var(--accent);

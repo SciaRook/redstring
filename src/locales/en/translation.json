@@ -323,7 +323,8 @@
     "dataWritten": "Data written to: {{path}}",
     "redact": "Redact secrets",
     "exportPdf": "PDF",
-    "written": "Report written: {{path}}"
+    "written": "Report written: {{path}}",
+    "noHostDetails": "No host details recorded."
   },
   "engagement": {
     "openCase": "Open a case.",
@@ -437,7 +438,8 @@
           "hint": "CORP\\helpdesk"
         },
         "smbSigningOff": {
-          "label": "SMB signing not required"
+          "label": "SMB signing not required",
+          "chip": "SMB signing off"
         }
       },
       "linux": {
@@ -471,7 +473,8 @@
           "label": "Functional level"
         },
         "ldapSigningOff": {
-          "label": "LDAP signing not enforced"
+          "label": "LDAP signing not enforced",
+          "chip": "LDAP signing off"
         }
       },
       "web": {
@@ -492,7 +495,8 @@
           "hint": "WordPress 5.8"
         },
         "waf": {
-          "label": "Behind a WAF"
+          "label": "Behind a WAF",
+          "chip": "WAF"
         }
       },
       "db": {
@@ -508,7 +512,8 @@
           "hint": "master"
         },
         "commandExecution": {
-          "label": "Can run OS commands (xp_cmdshell, UDF…)"
+          "label": "Can run OS commands (xp_cmdshell, UDF…)",
+          "chip": "Command execution"
         }
       },
       "firewall": {
@@ -570,7 +575,8 @@
           "hint": "IKE PSK"
         },
         "mfaRequired": {
-          "label": "Requires MFA"
+          "label": "Requires MFA",
+          "chip": "MFA"
         }
       },
       "proxy": {
@@ -583,7 +589,8 @@
           "hint": "http://10.0.0.5:3128"
         },
         "authRequired": {
-          "label": "Requires authentication"
+          "label": "Requires authentication",
+          "chip": "Auth required"
         }
       },
       "cloud": {
@@ -637,10 +644,12 @@
           "hint": "\\\\fs01\\Finance"
         },
         "anonymous": {
-          "label": "Anonymous access"
+          "label": "Anonymous access",
+          "chip": "Anonymous"
         },
         "writable": {
-          "label": "Writable"
+          "label": "Writable",
+          "chip": "Writable"
         }
       },
       "mail": {
@@ -653,10 +662,12 @@
           "hint": "https://mail.corp.local/owa"
         },
         "openRelay": {
-          "label": "Open relay"
+          "label": "Open relay",
+          "chip": "Open relay"
         },
         "userEnumeration": {
-          "label": "Users can be enumerated"
+          "label": "Users can be enumerated",
+          "chip": "User enumeration"
         }
       },
       "adcs": {
@@ -669,10 +680,12 @@
           "hint": "UserAuth (ESC1)"
         },
         "webEnrollment": {
-          "label": "Web enrollment enabled (ESC8)"
+          "label": "Web enrollment enabled (ESC8)",
+          "chip": "ESC8"
         },
         "subjectAltNameFlag": {
-          "label": "Any SAN accepted (ESC6)"
+          "label": "Any SAN accepted (ESC6)",
+          "chip": "ESC6"
         }
       },
       "user": {
@@ -697,13 +710,16 @@
           "hint": "Temp password Welcome1"
         },
         "asrepRoastable": {
-          "label": "No Kerberos pre-authentication (AS-REP roastable)"
+          "label": "No Kerberos pre-authentication (AS-REP roastable)",
+          "chip": "AS-REP roastable"
         },
         "adminCount": {
-          "label": "adminCount set (protected account)"
+          "label": "adminCount set (protected account)",
+          "chip": "adminCount"
         },
         "disabled": {
-          "label": "Account disabled"
+          "label": "Account disabled",
+          "chip": "Disabled"
         }
       },
       "container": {
@@ -723,10 +739,12 @@
           "hint": "CAP_SYS_ADMIN"
         },
         "privileged": {
-          "label": "Privileged"
+          "label": "Privileged",
+          "chip": "Privileged"
         },
         "dockerSocket": {
-          "label": "Docker socket mounted"
+          "label": "Docker socket mounted",
+          "chip": "Docker socket"
         }
       },
       "k8s": {
@@ -755,10 +773,12 @@
           "hint": "eyJhbGciOi…"
         },
         "anonymousAuth": {
-          "label": "Anonymous API access"
+          "label": "Anonymous API access",
+          "chip": "Anonymous API"
         },
         "kubeletExposed": {
-          "label": "Kubelet API reachable (10250)"
+          "label": "Kubelet API reachable (10250)",
+          "chip": "Kubelet exposed"
         }
       },
       "esxi": {
@@ -779,7 +799,8 @@
           "hint": "DC01"
         },
         "sshEnabled": {
-          "label": "SSH enabled"
+          "label": "SSH enabled",
+          "chip": "SSH"
         }
       }
     }

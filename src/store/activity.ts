@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { api } from "../lib/api"
+import { markdownTable } from "../lib/markdownTable"
 
 export interface LogEntry {
   ts: string
@@ -50,8 +51,6 @@ export const useActivity = create<ActivityStore>((set, get) => ({
 
 export function activityMarkdown(entries: LogEntry[]): string {
   if (entries.length === 0) return "_No activity recorded._"
-  const rows = [...entries]
-    .reverse()
-    .map((e) => `| ${e.ts.replace("T", " ").slice(0, 19)} | ${e.kind} | ${e.text.replace(/\|/g, "\\|")} |`)
-  return ["| Time (UTC) | Type | Entry |", "|---|---|---|", ...rows].join("\n")
+  const rows = [...entries].reverse().map((e) => [e.ts.replace("T", " ").slice(0, 19), e.kind, e.text])
+  return markdownTable(["Time (UTC)", "Type", "Entry"], rows)
 }

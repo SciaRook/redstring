@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
 import type { CanvasNode } from "../canvas/nodeData"
 import { Finding, Credential } from "../intel/types"
 
@@ -27,6 +27,40 @@ describe("report assemble", () => {
     const rows = findingsTable(f, nodes).split("\n")
     expect(rows[2]).toContain("Crit one")
     expect(rows[3]).toContain("Low one")
+  })
+
+  it("keeps a pipe in a finding title inside its cell", () => {
+    const f: Finding[] = [{ id: "a", title: "cmd | injection", severity: "high", status: "open", description: "" }]
+    expect(findingsTable(f, nodes)).toContain("| cmd \\| injection | high |")
+  })
+
+  it("host details list values, nested lists and raised flags under each node", () => {
+    const account: CanvasNode = {
+      id: "u",
+      position: { x: 0, y: 0 },
+      data: { label: "svc_sql", type: "user", status: "unscanned", fields: { sid: "S-1-5-21-1104", groups: ["SQL Admins"], asrepRoastable: true } },
+    }
+    const md = hostDetails(nodeDetails([...nodes, account], false), (key) => key)
+    expect(md).toBe(
+      [
+        "### svc_sql (canvas.nodeTypes.user)",
+        "",
+        "- **canvas.fields.user.sid.label:** S-1-5-21-1104",
+        "- **canvas.fields.user.groups.label:**",
+        "  - SQL Admins",
+        "- canvas.fields.user.asrepRoastable.label",
+      ].join("\n")
+    )
+  })
+
+  it("host details redact secrets when asked", () => {
+    const router: CanvasNode = {
+      id: "r",
+      position: { x: 0, y: 0 },
+      data: { label: "RTR", type: "router", status: "unscanned", fields: { snmpCommunity: "private" } },
+    }
+    expect(hostDetails(nodeDetails([router], true), (key) => key)).not.toContain("private")
+    expect(hostDetails(nodeDetails([router], false), (key) => key)).toContain("private")
   })
 
   it("numbers figures sequentially and is idempotent", () => {

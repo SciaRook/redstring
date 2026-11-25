@@ -13,8 +13,6 @@ import {
 } from "../features/canvas/nodeData"
 import { parseOperatingSystem, type MachineType, type OperatingSystem } from "../features/canvas/nodeTypes"
 import type { CanvasEdge, EdgeData } from "../features/canvas/edges"
-import { splitNtlm, type Credential } from "../features/intel/types"
-import type { Context, NodeVars, Role, CredVars } from "../lib/template"
 
 interface Snapshot {
   nodes: CanvasNode[]
@@ -264,59 +262,3 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     }, 700)
   },
 }))
-
-export function nodeToVars(data: MachineData): NodeVars {
-  return {
-    ip: data.ip,
-    hostname: data.hostname,
-    user: data.user,
-    pass: data.pass,
-    hash: data.hash,
-    os: data.os,
-    domain: data.domain,
-  }
-}
-
-export function buildRoleMap(nodes: CanvasNode[]): Partial<Record<Role, NodeVars>> {
-  const roles: Partial<Record<Role, NodeVars>> = {}
-  for (const n of nodes.filter(isMachineNode)) {
-    const role = n.data.role
-    if (role) roles[role] = nodeToVars(n.data)
-  }
-  return roles
-}
-
-export function buildCredMap(creds: Credential[]): Record<string, CredVars> {
-  const map: Record<string, CredVars> = {}
-  for (const c of creds) {
-    if (!c.username) continue
-    const nt = c.type === "hash" ? splitNtlm(c.secret) : {}
-    const vars: CredVars = {
-      user: c.username,
-      secret: c.secret,
-      domain: c.domain || undefined,
-      type: c.type,
-      pass: c.type === "password" ? c.secret : undefined,
-      hash: c.type === "hash" ? c.secret : undefined,
-      ntlm: nt.ntlm,
-      lm: nt.lm,
-    }
-    const key = c.username.toLowerCase()
-    if (!(key in map)) map[key] = vars
-    if (c.domain) {
-      const dk = `${c.domain.toLowerCase()}\\${key}`
-      if (!(dk in map)) map[dk] = vars
-    }
-  }
-  return map
-}
-
-export function contextFrom(
-  nodes: CanvasNode[],
-  inputs: Record<string, string>,
-  vars: Record<string, string>,
-  settings: { lhost? :string; lport?: string },
-  creds: Credential[] = []
-): Context {
-  return { inputs, roles: buildRoleMap(nodes), vars, settings, creds: buildCredMap(creds) }
-}
