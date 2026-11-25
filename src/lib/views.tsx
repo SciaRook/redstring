@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import {
   LayoutDashboard, Network, Terminal, Skull, KeyRound, FileText,
-  ClipboardList, Unlock, MemoryStick, History, Target, Package
+  ClipboardList, Unlock, MemoryStick, History, Target, Package,
+  ListChecks
 } from "lucide-react";
 import { getMethodology, surfaceFor } from "./methodologies";
 import { VIEW_META, type TabKind } from "./viewKinds";
@@ -18,6 +19,7 @@ import EngagementPanel from "../features/engagement/EngagementPanel";
 import ForensicsTimeline from "../features/forensics/ForensicsTimeline";
 import ObjectivesBoard from "../features/redteam/ObjectivesBoard";
 import EvidenceRegister from "../features/forensics/EvidenceRegister";
+import ChecklistView from "../features/checklist/ChecklistView";
 import NoteEditor from "../features/editor/NoteEditor";
 import ReferenceViewer from "../features/search/ReferenceViewer";
 import Inspector from "../features/canvas/Inspector";
@@ -54,6 +56,7 @@ const ICONS: Record<TabKind, IconType> = {
   timeline: History,
   objectives: Target,
   custody: Package,
+  checklist: ListChecks,
   note: FileText,
   reference: FileText,
 }
@@ -71,6 +74,7 @@ const RENDER: Record<TabKind, (ctx: ViewContext) => ReactNode> = {
   timeline: () => <ForensicsTimeline />,
   objectives: () => <ObjectivesBoard />,
   custody: () => <EvidenceRegister />,
+  checklist: () => <ChecklistView />,
   note: (c) => <NoteEditor key={c.path} path={c.path ?? ""} />,
   reference: (c) => <ReferenceViewer key={c.path} path={c.path ?? ""} />,
 }

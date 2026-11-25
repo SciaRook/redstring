@@ -163,10 +163,10 @@ const SURFACES: Record<string, TabKind[]> = {
   lab: DEFAULT_SURFACE,
   generic: DEFAULT_SURFACE,
   htb: ["dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
-  network: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
-  webapp: ["engagement", "dashboard", "canvas", "intel", "commands", "payloads", "report"],
-  forensics: ["engagement", "dashboard", "canvas", "intel", "custody", "timeline", "report"],
-  redteam: ["engagement", "objectives", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+  network: ["engagement", "checklist", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
+  webapp: ["engagement", "checklist", "dashboard", "canvas", "intel", "commands", "payloads", "report"],
+  forensics: ["engagement", "checklist", "dashboard", "canvas", "intel", "custody", "timeline", "report"],
+  redteam: ["engagement", "checklist", "objectives", "dashboard", "canvas", "intel", "commands", "payloads", "cracking", "report"],
 }
 
 export function surfaceFor(kind: string): TabKind[] {

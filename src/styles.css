@@ -1689,6 +1689,44 @@ h4 {
   flex: none;
 }
 
+.checklist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+
+.checklist-group {
+  margin-bottom: var(--sp-4);
+}
+
+.checklist-group-head {
+  font-size: var(--fz-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  padding-bottom: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  cursor: pointer;
+}
+
+.checklist-item input {
+  flex: none;
+  margin: 0;
+}
+
+.checklist-done {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
 .dash-cols {
   display: flex;
   gap: var(--sp-5);

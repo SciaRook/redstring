@@ -12,6 +12,7 @@ import { useActivity } from "./store/activity"
 import { useTimeline } from "./store/timeline"
 import { useObjectives } from "./store/objectives"
 import { useCustody } from "./store/custody"
+import { useChecklist } from "./store/checklist"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import { createSampleCase } from "./features/cases/sampleCase"
 import { errorMessage } from "./lib/errors"
@@ -84,6 +85,7 @@ export default function App() {
       void useTimeline.getState().load(name)
       void useObjectives.getState().load(name)
       void useCustody.getState().load(name)
+      void useChecklist.getState().load(name)
     } else {
       useCanvas.setState({ caseName: "", nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
       useIntel.setState({ caseName: "", creds: [], findings: [] })
@@ -91,6 +93,7 @@ export default function App() {
       useTimeline.setState({ caseName: "", events: [] })
       useObjectives.setState({ caseName: "", objectives: [] })
       useCustody.setState({ caseName: "", items: [] })
+      useChecklist.setState({ caseName: "", done: [] })
     }
   }, [app.current?.meta.name])
 

@@ -127,6 +127,7 @@
     "timeline": "Timeline",
     "objectives": "Objectives",
     "custody": "Evidence",
+    "checklist": "Checklist",
     "note": "Note",
     "reference": "Reference"
   },
@@ -160,6 +161,11 @@
     "notes": "Handling notes",
     "empty": "No evidence yet",
     "emptyBody": "Log each exhibit as you acquire it: where it came from, who collected it, its hash, and where it is held."
+  },
+  "checklist": {
+    "title": "Methodology checklist",
+    "empty": "No checklist for this methodology",
+    "emptyBody": "This engagement type has no coverage checklist. Check the dashboard to track its progress instead."
   },
   "status": {
     "noCase": "No case open",
