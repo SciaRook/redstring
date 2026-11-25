@@ -1870,6 +1870,20 @@ h4 {
   font-weight: var(--fw-semibold);
 }
 
+.insp-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
+
+.insp-details-title {
+  font-size: var(--fz-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-dim);
+}
+
 .check-item {
   display: flex;
   gap: var(--sp-2);

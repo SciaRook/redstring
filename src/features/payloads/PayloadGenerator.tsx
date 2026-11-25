@@ -9,17 +9,19 @@ import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
 import { ToastFn } from "../shell/Toast"
 import { usePersistentState } from "../../lib/usePersistentState"
+import { Select } from "../../lib/Select"
 
 const SCROLL_KEY = "rs.payloads.scroll"
 
-const ENCODINGS: { id: Encoding; label: string }[] = [
-  { id: "raw", label: "raw" },
-  { id: "b64", label: "base64" },
-  { id: "pwsh_b64", label: "pwsh -enc" },
-  { id: "url", label: "url" },
-  { id: "doubleurl", label: "double url" },
-  { id: "hex", label: "hex \\x" },
-]
+const ENCODINGS: readonly Encoding[] = ["raw", "b64", "pwsh_b64", "url", "doubleurl", "hex"]
+const ENCODING_LABELS: Record<Encoding, string> = {
+  raw: "raw",
+  b64: "base64",
+  pwsh_b64: "pwsh -enc",
+  url: "url",
+  doubleurl: "double url",
+  hex: "hex \\x",
+}
 
 const PLATFORMS: (Platform | "all")[] = ["all", "linux", "windows"]
 
@@ -109,23 +111,11 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
           </div>
           <div className="field">
             <label>{t("payloads.encoding")}</label>
-            <select value={enc} onChange={(e) => setEnc(e.target.value as Encoding)}>
-              {ENCODINGS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.label}
-                </option>
-              ))}
-            </select>
+            <Select value={enc} options={ENCODINGS} optionLabel={(encoding) => ENCODING_LABELS[encoding]} onChange={setEnc} />
           </div>
           <div className="field">
             <label>{t("payloads.platform")}</label>
-            <select value={platform} onChange={(e) => setPlatform(e.target.value as Platform | "all")}>
-              {PLATFORMS.map((x) => (
-                <option key={x} value={x}>
-                  {x}
-                </option>
-              ))}
-            </select>
+            <Select value={platform} options={PLATFORMS} onChange={setPlatform} />
           </div>
           <span className="spacer" />
           <div className="toolbar-search">

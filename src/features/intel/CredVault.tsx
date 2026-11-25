@@ -7,6 +7,7 @@ import { useActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
 import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
+import { Select } from "../../lib/Select"
 import { CredImport } from "./CredImport"
 
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
@@ -141,13 +142,7 @@ export function CredVault() {
                   onChange={(e) => up(c.id, { secret: e.target.value })} />
               </td>
               <td>
-                <select value={c.type} onChange={(e) => up(c.id, { type: e.target.value as Credential["type"] })}>
-                  {SECRET_TYPES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                <Select value={c.type} options={SECRET_TYPES} onChange={(type) => up(c.id, { type })} />
                 {c.crackedFrom && <span className="tag cracked-tag" title={t("intel.creds.crackedFromTip")}>{t("intel.creds.crackedTag")}</span>}
               </td>
               <td>

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Red team cases get an Objectives board for tracking the operation's goals by status, flagging the crown jewels, and recording how each was achieved, with an achieved/primary summary and outcome table fed into the red-team report.
 - A new case now opens on its methodology's most useful view, for example a Forensics case will open on its evidence register, a Red Team case will open on its objectives menu, and Exam/Lab cases open on the dashboard.
 - Network, web app, red team, and forensics cases get a per-methodology checklist. This includes the standard coverage stages for those engagement types.
+- Each kind of node has its own details in the inspector: a domain user's SID, groups, SPNs and whether it is AS-REP roastable, a router's interfaces and routes, a container's mounts and whether it is privileged, a Kubernetes cluster's API server and service account, and more. Every field shows an example of what goes in it, and secrets like SNMP communities and service account tokens are masked by default.
 
 ### Changed
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.

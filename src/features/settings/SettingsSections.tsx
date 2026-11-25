@@ -8,7 +8,8 @@ import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { LOCALES, setLocale } from "../../lib/i18n"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
-import type { EdgeRouting, EdgeKind } from "../canvas/edges"
+import { EDGE_KINDS, EDGE_ROUTINGS } from "../canvas/edges"
+import { Select } from "../../lib/Select"
 
 type SectionProps = { draft: Settings; up: (patch: Partial<Settings>) => void }
 
@@ -136,27 +137,26 @@ export function Appearance() {
 export function CanvasDefaults() {
   const { t } = useTranslation()
   const { edgeRouting, edgeRoutingByKind, setEdgeRouting, setEdgeRoutingForKind } = useCanvasPrefs()
-  const kinds: EdgeKind[] = ["network", "pivot", "tunnel"]
-  const options: EdgeRouting[] = ["curved", "straight", "bent", "microchip"]
   return (
     <section className="settings-group">
       <h3>{t("settings.canvas.title")}</h3>
       <div className="hint">{t("settings.canvas.hint")}</div>
       <div className="field">
         <label>{t("settings.canvas.edgeRouting")}</label>
-        <select value={edgeRouting} onChange={(e) => setEdgeRouting(e.target.value as EdgeRouting)} className="settings-select">
-          {options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <Select className="settings-select" value={edgeRouting} options={EDGE_ROUTINGS} onChange={setEdgeRouting} />
       </div>
       <label className="hint">{t("settings.canvas.byKind")}</label>
       <div className="row">
-        {kinds.map((k) => (
-          <div className="field" key={k}>
-            <label>{k}</label>
-            <select value={edgeRoutingByKind[k] ?? ""} onChange={(e) => setEdgeRoutingForKind(k, e.target.value as EdgeRouting | "")}>
-              <option value="">default</option>
-              {options.map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
+        {EDGE_KINDS.map((kind) => (
+          <div className="field" key={kind}>
+            <label>{kind}</label>
+            <Select
+              value={edgeRoutingByKind[kind]}
+              options={EDGE_ROUTINGS}
+              emptyLabel="default"
+              onChange={(routing) => setEdgeRoutingForKind(kind, routing)}
+              onClear={() => setEdgeRoutingForKind(kind, undefined)}
+            />
           </div>
         ))}
       </div>

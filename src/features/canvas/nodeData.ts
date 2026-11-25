@@ -1,6 +1,7 @@
 import type { Node } from "@xyflow/react"
 import type { Role } from "../../lib/template"
 import type { DotMeta } from "./dots"
+import type { FieldValues } from "./nodeFields"
 import {
   isMachineType,
   machineTypeDef,
@@ -48,6 +49,7 @@ export type MachineData = CommonNodeData & {
   hash?: string
   ports?: Port[]
   checklist?: Record<string, boolean>
+  fields?: FieldValues
 }
 
 export type GroupData = CommonNodeData & { type: "group" }
@@ -75,6 +77,10 @@ export function isGroupNode(node: CanvasNode): boolean {
 // A machine being worked counts as a host on the dashboard, report and status bar
 export function isHostNode(node: CanvasNode): node is MachineNode {
   return isMachineNode(node) && machineTypeDef(node.data.type).sections.includes("progress")
+}
+
+export function isAccessMilestone(status: HostStatus): boolean {
+  return status === "user" || status === "root"
 }
 
 export function isAddressedHost(node: CanvasNode): node is MachineNode {

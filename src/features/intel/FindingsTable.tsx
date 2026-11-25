@@ -20,6 +20,7 @@ import { useApp, resolveImage, storageBase } from "../../store/app"
 import { convertFileSrc } from "@tauri-apps/api/core"
 import { Plus, Trash2, X, FileWarning } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
+import { Select } from "../../lib/Select"
 
 function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: string | undefined) => void }) {
   const { t } = useTranslation()
@@ -134,20 +135,8 @@ export function FindingsTable() {
               value={f.title}
               onChange={(e) => up(f.id, { title: e.target.value })}
             />
-            <select value={f.severity} onChange={(e) => up(f.id, { severity: e.target.value as Finding["severity"] })}>
-              {SEVERITIES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <select value={f.status} onChange={(e) => up(f.id, { status: e.target.value as Finding["status"] })}>
-              {FINDING_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <Select value={f.severity} options={SEVERITIES} onChange={(severity) => up(f.id, { severity })} />
+            <Select value={f.status} options={FINDING_STATUSES} onChange={(status) => up(f.id, { status })} />
             <button className="icon-btn" onClick={() => setFindings(findings.filter((x) => x.id !== f.id))}>
               <Trash2 size={13} />
             </button>

@@ -5,6 +5,7 @@ import { useTimeline, TIMELINE_PHASES, type TimelinePhase, phaseLabel } from "..
 import { useCanvas } from "../../store/canvas"
 import { hostDisplayName, isHostNode } from "../canvas/nodeData"
 import { EmptyState } from "../../lib/EmptyState"
+import { Select } from "../../lib/Select"
 
 const pad = (n: number) => String(n).padStart(2, "0")
 const nowInput = () => {
@@ -23,7 +24,7 @@ export default function ForensicsTimeline() {
   const [event, setEvent] = useState("")
   const [source, setSource] = useState("")
   const [phase, setPhase] = useState<TimelinePhase>("execution")
-  const [filter, setFilter] = useState<TimelinePhase | "all">("all")
+  const [filter, setFilter] = useState<TimelinePhase>()
 
   const systems = useMemo(() => {
     const names = nodes.filter(isHostNode).map((n) => hostDisplayName(n.data))
@@ -37,7 +38,7 @@ export default function ForensicsTimeline() {
     setSource("")
   }
 
-  const shown = filter === "all" ? events : events.filter((e) => e.phase === filter)
+  const shown = filter ? events.filter((e) => e.phase === filter) : events
 
   return (
     <div className="panel u-flex-1">
@@ -59,27 +60,21 @@ export default function ForensicsTimeline() {
           onKeyDown={(e) => e.key === "Enter" && submit()}
         />
         <input placeholder={t("timeline.source")} value={source} onChange={(e) => setSource(e.target.value)} />
-        <select value={phase} onChange={(e) => setPhase(e.target.value as TimelinePhase)}>
-          {TIMELINE_PHASES.map((p) => (
-            <option key={p} value={p}>
-              {phaseLabel(p)}
-            </option>
-          ))}
-        </select>
+        <Select value={phase} options={TIMELINE_PHASES} optionLabel={phaseLabel} onChange={setPhase} />
         <button className="primary" onClick={submit}>
           {t("common.add")}
         </button>
       </div>
 
       <div className="timeline-filter">
-        <select value={filter} onChange={(e) => setFilter(e.target.value as TimelinePhase | "all")}>
-          <option value="all">{t("timeline.allPhases")}</option>
-          {TIMELINE_PHASES.map((p) => (
-            <option key={p} value={p}>
-              {phaseLabel(p)}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={filter}
+          options={TIMELINE_PHASES}
+          optionLabel={phaseLabel}
+          emptyLabel={t("timeline.allPhases")}
+          onChange={setFilter}
+          onClear={() => setFilter(undefined)}
+        />
       </div>
 
       {shown.length === 0 && <EmptyState icon={History} title={t("timeline.empty")} body={t("timeline.emptyBody")} />}

@@ -1,8 +1,9 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Target, Star, Trash2 } from "lucide-react"
-import { useObjectives, OBJECTIVE_STATUSES, statusLabel, type Objective, type ObjectiveStatus } from "../../store/objectives"
+import { useObjectives, OBJECTIVE_STATUSES, statusLabel, type Objective } from "../../store/objectives"
 import { EmptyState } from "../../lib/EmptyState"
+import { Select } from "../../lib/Select"
 
 export default function ObjectivesBoard() {
   const { t } = useTranslation()
@@ -74,13 +75,12 @@ function ObjectiveCard({ objective }: { objective: Objective }) {
           <Trash2 size={12} />
         </button>
       </div>
-      <select value={objective.status} onChange={(e) => update(objective.id, { status: e.target.value as ObjectiveStatus })}>
-        {OBJECTIVE_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {statusLabel(s)}
-          </option>
-        ))}
-      </select>
+      <Select
+        value={objective.status}
+        options={OBJECTIVE_STATUSES}
+        optionLabel={statusLabel}
+        onChange={(status) => update(objective.id, { status })}
+      />
       <input
         className="obj-notes"
         placeholder={t("objectives.notes")}

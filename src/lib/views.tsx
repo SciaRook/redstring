@@ -22,7 +22,7 @@ import EvidenceRegister from "../features/forensics/EvidenceRegister";
 import ChecklistView from "../features/checklist/ChecklistView";
 import NoteEditor from "../features/editor/NoteEditor";
 import ReferenceViewer from "../features/search/ReferenceViewer";
-import Inspector from "../features/canvas/Inspector";
+import Inspector from "../features/canvas/inspector/Inspector";
 import { ToastFn } from "../features/shell/Toast";
 
 type IconType = ComponentType<{ size?: number | string }>

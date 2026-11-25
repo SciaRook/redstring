@@ -1,8 +1,14 @@
 import type { Edge } from "@xyflow/react"
 
-export type EdgeKind = "network" | "pivot" | "tunnel"
-export type EdgeStyle = "solid" | "dashed" | "dotted"
-export type EdgeRouting = "curved" | "straight" | "bent" | "microchip"
+export const EDGE_KINDS = ["network", "pivot", "tunnel"] as const
+export const EDGE_STYLES = ["solid", "dashed", "dotted"] as const
+export const EDGE_ROUTINGS = ["curved", "straight", "bent", "microchip"] as const
+export const TUNNEL_TOOLS = ["ssh", "chisel", "ligolo-ng", "socat", "plink", "netsh", "sshuttle"] as const
+export const TUNNEL_DIRECTIONS = ["local", "remote", "dynamic", "remote-dynamic", "reverse-dynamic"] as const
+
+export type EdgeKind = (typeof EDGE_KINDS)[number]
+export type EdgeStyle = (typeof EDGE_STYLES)[number]
+export type EdgeRouting = (typeof EDGE_ROUTINGS)[number]
 
 export type EdgeData = {
   label?: string

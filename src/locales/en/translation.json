@@ -425,11 +425,369 @@
       "foothold": "Foothold",
       "user": "User",
       "root": "Root"
+    },
+    "fields": {
+      "windows": {
+        "osVersion": {
+          "label": "Windows version",
+          "hint": "Windows Server 2019 (build 17763)"
+        },
+        "localAdmins": {
+          "label": "Local admins",
+          "hint": "CORP\\helpdesk"
+        },
+        "smbSigningOff": {
+          "label": "SMB signing not required"
+        }
+      },
+      "linux": {
+        "distro": {
+          "label": "Distribution",
+          "hint": "Ubuntu 20.04"
+        },
+        "kernel": {
+          "label": "Kernel",
+          "hint": "5.4.0-42-generic"
+        },
+        "sudoRights": {
+          "label": "Sudo rights",
+          "hint": "(root) NOPASSWD: /usr/bin/vim"
+        },
+        "suidBinaries": {
+          "label": "SUID binaries",
+          "hint": "/usr/bin/pkexec"
+        }
+      },
+      "dc": {
+        "netbios": {
+          "label": "NetBIOS domain name",
+          "hint": "CORP"
+        },
+        "forest": {
+          "label": "Forest",
+          "hint": "corp.local"
+        },
+        "functionalLevel": {
+          "label": "Functional level"
+        },
+        "ldapSigningOff": {
+          "label": "LDAP signing not enforced"
+        }
+      },
+      "web": {
+        "url": {
+          "label": "Base URL",
+          "hint": "https://app.corp.local"
+        },
+        "vhosts": {
+          "label": "Virtual hosts",
+          "hint": "dev.app.corp.local"
+        },
+        "stack": {
+          "label": "Tech stack",
+          "hint": "nginx 1.18, PHP 7.4"
+        },
+        "cms": {
+          "label": "CMS or framework",
+          "hint": "WordPress 5.8"
+        },
+        "waf": {
+          "label": "Behind a WAF"
+        }
+      },
+      "db": {
+        "engine": {
+          "label": "Engine"
+        },
+        "version": {
+          "label": "Version",
+          "hint": "15.0.2000"
+        },
+        "databases": {
+          "label": "Databases",
+          "hint": "master"
+        },
+        "commandExecution": {
+          "label": "Can run OS commands (xp_cmdshell, UDF…)"
+        }
+      },
+      "firewall": {
+        "product": {
+          "label": "Product",
+          "hint": "pfSense 2.6"
+        },
+        "managementUrl": {
+          "label": "Management URL",
+          "hint": "https://10.0.0.1:8443"
+        },
+        "rules": {
+          "label": "Rules seen",
+          "hint": "allow 10.0.1.0/24 → 10.0.2.5:445"
+        }
+      },
+      "router": {
+        "model": {
+          "label": "Model and firmware",
+          "hint": "Cisco IOS 15.2"
+        },
+        "interfaces": {
+          "label": "Interfaces",
+          "hint": "Gi0/1 10.0.1.1/24"
+        },
+        "routes": {
+          "label": "Routes",
+          "hint": "10.10.0.0/16 via 10.0.1.254"
+        },
+        "snmpCommunity": {
+          "label": "SNMP community",
+          "hint": "public"
+        }
+      },
+      "switch": {
+        "model": {
+          "label": "Model and firmware",
+          "hint": "Cisco Catalyst 2960"
+        },
+        "vlans": {
+          "label": "VLANs",
+          "hint": "10 Users"
+        },
+        "snmpCommunity": {
+          "label": "SNMP community",
+          "hint": "public"
+        }
+      },
+      "vpn": {
+        "product": {
+          "label": "Product",
+          "hint": "FortiGate SSL VPN 7.0"
+        },
+        "protocol": {
+          "label": "Protocol"
+        },
+        "preSharedKey": {
+          "label": "Pre-shared key",
+          "hint": "IKE PSK"
+        },
+        "mfaRequired": {
+          "label": "Requires MFA"
+        }
+      },
+      "proxy": {
+        "product": {
+          "label": "Product",
+          "hint": "Squid 4.10"
+        },
+        "proxyUrl": {
+          "label": "Proxy URL",
+          "hint": "http://10.0.0.5:3128"
+        },
+        "authRequired": {
+          "label": "Requires authentication"
+        }
+      },
+      "cloud": {
+        "provider": {
+          "label": "Provider"
+        },
+        "account": {
+          "label": "Account or subscription",
+          "hint": "123456789012"
+        },
+        "region": {
+          "label": "Region",
+          "hint": "eu-west-1"
+        },
+        "resourceId": {
+          "label": "Resource ID",
+          "hint": "arn:aws:ec2:eu-west-1:123456789012:instance/i-0abc"
+        },
+        "attachedIdentity": {
+          "label": "Attached role or managed identity",
+          "hint": "arn:aws:iam::123456789012:role/web"
+        }
+      },
+      "wifi": {
+        "ssid": {
+          "label": "SSID",
+          "hint": "CorpGuest"
+        },
+        "bssid": {
+          "label": "BSSID",
+          "hint": "00:11:22:33:44:55"
+        },
+        "encryption": {
+          "label": "Encryption"
+        },
+        "channel": {
+          "label": "Channel",
+          "hint": "6"
+        },
+        "preSharedKey": {
+          "label": "Pre-shared key",
+          "hint": "WPA passphrase"
+        }
+      },
+      "fileshare": {
+        "protocol": {
+          "label": "Protocol"
+        },
+        "shares": {
+          "label": "Shares",
+          "hint": "\\\\fs01\\Finance"
+        },
+        "anonymous": {
+          "label": "Anonymous access"
+        },
+        "writable": {
+          "label": "Writable"
+        }
+      },
+      "mail": {
+        "software": {
+          "label": "Software",
+          "hint": "Exchange 2019 CU12"
+        },
+        "webmailUrl": {
+          "label": "Webmail URL",
+          "hint": "https://mail.corp.local/owa"
+        },
+        "openRelay": {
+          "label": "Open relay"
+        },
+        "userEnumeration": {
+          "label": "Users can be enumerated"
+        }
+      },
+      "adcs": {
+        "caName": {
+          "label": "CA name",
+          "hint": "CORP-CA"
+        },
+        "templates": {
+          "label": "Vulnerable templates",
+          "hint": "UserAuth (ESC1)"
+        },
+        "webEnrollment": {
+          "label": "Web enrollment enabled (ESC8)"
+        },
+        "subjectAltNameFlag": {
+          "label": "Any SAN accepted (ESC6)"
+        }
+      },
+      "user": {
+        "sid": {
+          "label": "SID",
+          "hint": "S-1-5-21-…-1104"
+        },
+        "upn": {
+          "label": "UPN",
+          "hint": "jdoe@corp.local"
+        },
+        "groups": {
+          "label": "Groups",
+          "hint": "Domain Admins"
+        },
+        "spns": {
+          "label": "SPNs",
+          "hint": "MSSQLSvc/sql01.corp.local:1433"
+        },
+        "description": {
+          "label": "AD description",
+          "hint": "Temp password Welcome1"
+        },
+        "asrepRoastable": {
+          "label": "No Kerberos pre-authentication (AS-REP roastable)"
+        },
+        "adminCount": {
+          "label": "adminCount set (protected account)"
+        },
+        "disabled": {
+          "label": "Account disabled"
+        }
+      },
+      "container": {
+        "image": {
+          "label": "Image",
+          "hint": "nginx:1.25"
+        },
+        "runtime": {
+          "label": "Runtime"
+        },
+        "mounts": {
+          "label": "Host mounts",
+          "hint": "/:/host"
+        },
+        "capabilities": {
+          "label": "Added capabilities",
+          "hint": "CAP_SYS_ADMIN"
+        },
+        "privileged": {
+          "label": "Privileged"
+        },
+        "dockerSocket": {
+          "label": "Docker socket mounted"
+        }
+      },
+      "k8s": {
+        "cluster": {
+          "label": "Cluster",
+          "hint": "prod-eu"
+        },
+        "apiServer": {
+          "label": "API server",
+          "hint": "https://10.0.0.10:6443"
+        },
+        "version": {
+          "label": "Version",
+          "hint": "v1.27.3"
+        },
+        "namespace": {
+          "label": "Namespace",
+          "hint": "default"
+        },
+        "serviceAccount": {
+          "label": "Service account",
+          "hint": "system:serviceaccount:default:web"
+        },
+        "serviceAccountToken": {
+          "label": "Service account token",
+          "hint": "eyJhbGciOi…"
+        },
+        "anonymousAuth": {
+          "label": "Anonymous API access"
+        },
+        "kubeletExposed": {
+          "label": "Kubelet API reachable (10250)"
+        }
+      },
+      "esxi": {
+        "version": {
+          "label": "Version",
+          "hint": "ESXi 7.0 U3"
+        },
+        "vcenter": {
+          "label": "vCenter",
+          "hint": "vcsa.corp.local"
+        },
+        "datastores": {
+          "label": "Datastores",
+          "hint": "datastore1"
+        },
+        "virtualMachines": {
+          "label": "Virtual machines",
+          "hint": "DC01"
+        },
+        "sshEnabled": {
+          "label": "SSH enabled"
+        }
+      }
     }
   },
   "inspector": {
     "empty": "Select a node or connection to edit it.",
     "nextSteps": "Next steps",
+    "typeDetails": "{{type}} details",
     "label": "Label",
     "ip": "IP",
     "hostname": "Hostname",
@@ -440,8 +798,8 @@
     "domain": "Domain",
     "user": "User",
     "password": "Password",
-    "revealSecret": "Show password",
-    "hideSecret": "Hide password",
+    "revealSecret": "Show",
+    "hideSecret": "Hide",
     "ntHash": "NT hash",
     "ports": "Open ports (port:service, comma separated)",
     "color": "Color",
