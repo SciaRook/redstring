@@ -1,30 +1,18 @@
 import { create } from "zustand"
-import { api } from "../lib/api"
+import { api, type CustodyItem } from "../lib/api"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
-export interface Evidence {
-  id: string
-  exhibit: string // exhibit/item number
-  description: string // what the item is
-  source: string // where/whom it was acquired from
-  acquiredAt: string // datetime-local value, recorded as UTC
-  acquiredBy: string // examiner who collected it
-  hash: string // integrity hash (algorithm + value)
-  storage: string // where the item is held
-  notes: string // handling notes
-}
-
 interface CustodyStore {
   caseName: string
-  items: Evidence[]
+  items: CustodyItem[]
   load: (caseName: string) => Promise<void>
   add: () => void
-  update: (id: string, patch: Partial<Evidence>) => void
+  update: (id: string, patch: Partial<CustodyItem>) => void
   remove: (id: string) => void
 }
 
-const blank = (): Evidence => ({
+const blank = (): CustodyItem => ({
   id: newId("ev"),
   exhibit: "",
   description: "",
@@ -37,10 +25,10 @@ const blank = (): Evidence => ({
 })
 
 export const useCustody = create<CustodyStore>((set, get) => {
-  const commit = (items: Evidence[]) => {
+  const commit = (items: CustodyItem[]) => {
     set({ items })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "custody.json", items)
+    if (caseName) void api.writeCustody(caseName, items)
   }
 
   return {
@@ -51,9 +39,9 @@ export const useCustody = create<CustodyStore>((set, get) => {
       // Claim the case and clear before awaiting
       // This way a read never routes to the previous case
       set({ caseName, items: [] })
-      const items = await api.readCaseDoc<Evidence[]>(caseName, "custody.json")
+      const items = await api.readCustody(caseName)
       if (get().caseName !== caseName) return
-      set({ items: items ?? [] })
+      set({ items })
     },
 
     add: () => commit([...get().items, blank()]),
@@ -62,7 +50,7 @@ export const useCustody = create<CustodyStore>((set, get) => {
   }
 })
 
-export function custodyMarkdown(items: Evidence[]): string {
+export function custodyMarkdown(items: CustodyItem[]): string {
   if (items.length === 0) return "_No evidence recorded._"
   const rows = items.map((e) => [
     e.exhibit,

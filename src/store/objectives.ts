@@ -1,18 +1,9 @@
 import { create } from "zustand"
-import { api } from "../lib/api"
+import { api, type Objective, type ObjectiveStatus } from "../lib/api"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
-export const OBJECTIVE_STATUSES = ["not-started", "in-progress", "achieved", "not-achieved"] as const
-export type ObjectiveStatus = (typeof OBJECTIVE_STATUSES)[number]
-
-export interface Objective {
-  id: string
-  title: string
-  status: ObjectiveStatus
-  primary: boolean // a crown-jewel objective
-  notes: string // how it was achieved
-}
+export const OBJECTIVE_STATUSES: readonly ObjectiveStatus[] = ["not-started", "in-progress", "achieved", "not-achieved"]
 
 interface ObjectivesStore {
   caseName: string
@@ -27,7 +18,7 @@ export const useObjectives = create<ObjectivesStore>((set, get) => {
   const commit = (objectives: Objective[]) => {
     set({ objectives })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "objectives.json", objectives)
+    if (caseName) void api.writeObjectives(caseName, objectives)
   }
 
   return {
@@ -35,11 +26,12 @@ export const useObjectives = create<ObjectivesStore>((set, get) => {
     objectives: [],
 
     load: async (caseName) => {
-      // Claim the case and clear before awaiting so a read never routes to the previous case.
+      // Claim the case and clear before awaiting
+      // This way a read never routes to the previous case
       set({ caseName, objectives: [] })
-      const objectives = await api.readCaseDoc<Objective[]>(caseName, "objectives.json")
+      const objectives = await api.readObjectives(caseName)
       if (get().caseName !== caseName) return
-      set({ objectives: objectives ?? [] })
+      set({ objectives })
     },
 
     add: (title) => {

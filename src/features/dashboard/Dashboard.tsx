@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { api } from "../../lib/api"
+import { api, type ExamProgress, type MachineProgress } from "../../lib/api"
+import { errorMessage } from "../../lib/errors"
 import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
@@ -8,49 +9,46 @@ import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Flag, Camera, ShieldCheck } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
-interface MachineObj {
-  points: number
-  local: boolean
-  proof: boolean
-  screenshot: boolean
-}
+const EMPTY_PROGRESS: ExamProgress = { targetPoints: 0, machines: {}, reportDone: {} }
 
-interface Objectives {
-  targetPoints: number
-  machines: Record<string, MachineObj>
-  reportDone: Record<string, boolean>
+function wholePoints(text: string): number {
+  return Math.max(0, Math.trunc(Number(text)) || 0)
 }
-
-const DEFAULT: Objectives = { targetPoints: 70, machines: {}, reportDone: {} }
 
 export default function Dashboard() {
   const { t } = useTranslation()
   const { current } = useApp()
   const { nodes } = useCanvas()
-  const [obj, setObj] = useState<Objectives>(DEFAULT)
+  const [obj, setObj] = useState<ExamProgress>(EMPTY_PROGRESS)
   const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const preset = getMethodology(current?.meta.kind ?? "oscp").points ?? OSCP_PRESET
 
   useEffect(() => {
     if (!current) return
     setLoaded(false)
-    api.readCaseDoc<Objectives | []>(current.meta.name, "points.json").then((d) => {
-      const data = Array.isArray(d) ? { ...DEFAULT, targetPoints: preset.targetPoints } : { ...DEFAULT, ...d }
-      setObj(data)
-      setLoaded(true)
-    })
+    setLoadError(null)
+    api
+      .readExamProgress(current.meta.name)
+      .then((progress) => {
+        setObj(progress)
+        setLoaded(true)
+      })
+      .catch((error: unknown) => setLoadError(errorMessage(error)))
   }, [current?.meta.name])
 
-  const save = (next: Objectives) => {
+  // Saving before the read succeeds would replace what's on disk
+  const save = (next: ExamProgress) => {
+    if (!current || !loaded) return
     setObj(next)
-    if (current) void api.writeCaseDoc(current.meta.name, "points.json", next)
+    void api.writeExamProgress(current.meta.name, next)
   }
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
 
   const machines = nodes.filter(isHostNode)
-  const m = (id: string): MachineObj => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
-  const setM = (id: string, patch: Partial<MachineObj>) =>
+  const m = (id: string): MachineProgress => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
+  const setM = (id: string, patch: Partial<MachineProgress>) =>
     save({ ...obj, machines: { ...obj.machines, [id]: { ...m(id), ...patch } } })
 
   const target = obj.targetPoints || preset.targetPoints
@@ -69,8 +67,9 @@ export default function Dashboard() {
             <input
               type="number"
               style={{ width: "5rem" }}
-              value={obj.targetPoints}
-              onChange={(e) => save({ ...obj, targetPoints: Number(e.target.value) || 0 })}
+              min={0}
+              value={target}
+              onChange={(e) => save({ ...obj, targetPoints: wholePoints(e.target.value) })}
             />
           </>
         }
@@ -86,7 +85,7 @@ export default function Dashboard() {
 
       {preset.passNote && <div className="hint dash-note">{preset.passNote}</div>}
 
-      {!loaded && <div className="hint">{t("common.loading")}</div>}
+      {!loaded && <div className="hint">{loadError ?? t("common.loading")}</div>}
 
       <div className="section-label">{t("dashboard.machines")}</div>
       {machines.length === 0 && <div className="hint">{t("dashboard.hostsEmpty")}</div>}
@@ -109,11 +108,11 @@ export default function Dashboard() {
                   {t(`canvas.status.${n.data.status}`)}
                 </td>
                 <td>
-                  <input type="number" style={{ width: "4.286rem" }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />
+                  <input type="number" style={{ width: "4.286rem" }} min={0} value={mm.points} onChange={(e) => setM(n.id, { points: wholePoints(e.target.value) })} />
                 </td>
                 {preset.columns.map((col) => (
                   <td key={col.key}>
-                    <input type="checkbox" checked={!!mm[col.key]} onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineObj>)} />
+                    <input type="checkbox" checked={!!mm[col.key]} onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineProgress>)} />
                   </td>
                 ))}
               </tr>

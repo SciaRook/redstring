@@ -106,8 +106,8 @@ const NOTE_BODY = `# Recon
 export async function createSampleCase(): Promise<string> {
   await api.createCase(NAME, KIND, DESCRIPTION, TARGETS)
   await api.writeCanvas(NAME, { nodes: nodes(), edges: edges() })
-  await api.writeCaseDoc(NAME, "findings.json", findings())
-  await api.writeCaseDoc(NAME, "creds.json", creds())
+  await api.writeFindings(NAME, findings())
+  await api.writeCreds(NAME, creds())
   const path = await api.addNote(NAME, NOTE_TITLE, false)
   await api.writeNote(path, NOTE_BODY)
   return NAME

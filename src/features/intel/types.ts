@@ -1,19 +1,6 @@
-export type SecretType = "password" | "hash" | "key" | "token"
-export type Severity = "info" | "low" | "medium" | "high" | "critical"
-export type FindingStatus = "open" | "exploited" | "reported"
+import type { Credential, FindingStatus, HashFormat, SecretType, Severity } from "../../lib/api"
 
-export type HashFormat =
-  | "ntlm"
-  | "ntlmv2"
-  | "lm"
-  | "netntlmv1"
-  | "netntlmv2"
-  | "kerberos"
-  | "dcc2"
-  | "bcrypt"
-  | "md5"
-  | "sha"
-  | "other"
+export type { Credential, EvidenceItem, Finding, FindingStatus, HashFormat, SecretType, Severity } from "../../lib/api"
 
 export const HASH_FORMATS: HashFormat[] = [
   "ntlm",
@@ -40,43 +27,6 @@ export function splitNtlm(secret: string): { lm?: string; ntlm?: string } {
     return { lm: lm || undefined, ntlm: ntlm || undefined }
   }
   return { ntlm: s }
-}
-
-export interface EvidenceItem {
-  id: string
-  image: string
-  caption?: string
-}
-
-export interface Credential {
-  id: string
-  username: string
-  secret: string
-  type: SecretType
-  domain: string
-  source: string
-  worksOn: string[]
-  notes: string
-  hashFormat?: HashFormat
-  crackedFrom?: string
-  capturedVia?: string
-  capturedAt?: string
-}
-
-export interface Finding {
-  id: string
-  title: string
-  severity: Severity
-  host?: string
-  status: FindingStatus
-  description: string
-  cwe?: string
-  cve?: string
-  references?: string[]
-  remediation?: string
-  cvss?: string
-  assets?: string[]
-  evidence?: EvidenceItem[]
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]

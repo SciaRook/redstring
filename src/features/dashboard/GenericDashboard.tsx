@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { api } from "../../lib/api"
+import { api, type HostProgress } from "../../lib/api"
+import { errorMessage } from "../../lib/errors"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
@@ -8,29 +9,35 @@ import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Target } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
-interface GenericObjectives {
-  hostsDone: Record<string, boolean>
-}
-
-const DEFAULT: GenericObjectives = { hostsDone: {} }
+const EMPTY_PROGRESS: HostProgress = { hostsDone: {} }
 
 export default function GenericDashboard() {
   const { t } = useTranslation()
   const { current } = useApp()
   const { nodes } = useCanvas()
   const { findings } = useIntel()
-  const [obj, setObj] = useState<GenericObjectives>(DEFAULT)
+  const [obj, setObj] = useState<HostProgress>(EMPTY_PROGRESS)
+  const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!current) return
-    api.readCaseDoc<GenericObjectives | []>(current.meta.name, "host-progress.json").then((d) => {
-      setObj(Array.isArray(d) ? DEFAULT : { hostsDone: d.hostsDone ?? {} })
-    })
+    setLoaded(false)
+    setLoadError(null)
+    api
+      .readHostProgress(current.meta.name)
+      .then((progress) => {
+        setObj(progress)
+        setLoaded(true)
+      })
+      .catch((error: unknown) => setLoadError(errorMessage(error)))
   }, [current?.meta.name])
 
-  const save = (next: GenericObjectives) => {
+  // Saving before the read succeeds would replace what's on disk
+  const save = (next: HostProgress) => {
+    if (!current || !loaded) return
     setObj(next)
-    if (current) void api.writeCaseDoc(current.meta.name, "host-progress.json", next)
+    void api.writeHostProgress(current.meta.name, next)
   }
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
@@ -50,6 +57,8 @@ export default function GenericDashboard() {
         complete={hosts.length > 0 && doneCount === hosts.length}
         pill={<span className="pill"><Target size={11} /> {t("dashboard.hosts.findings", { n: findings.length })}</span>}
       />
+
+      {!loaded && <div className="hint">{loadError ?? t("common.loading")}</div>}
 
       <div className="section-label">{t("dashboard.hosts.title")}</div>
       {hosts.length === 0 && <div className="hint">{t("dashboard.hostsEmpty")}</div>}

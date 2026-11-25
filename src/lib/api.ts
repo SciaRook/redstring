@@ -1,6 +1,8 @@
 // Stable api.* surface over the generated bindings so no component holds a raw
-// invoke or a hand-written Rust type. Serialize variants are the populated
-// read shape. Deserialize args accept them too.
+// invoke or a hand-written Rust type.
+//
+// Serialize variants are the populated read shape
+// Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
 export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"
@@ -17,6 +19,27 @@ export type { Template_Serialize as FindingTemplate } from "../bindings"
 export type { Library_Serialize as FindingLibrary } from "../bindings"
 export type { SourceStatus as ReferenceSource } from "../bindings"
 export type { ReportPaths_Serialize as ReportPaths, EnvInfo, CodeBlock } from "../bindings"
+export type { Credential_Serialize as Credential, Finding_Serialize as Finding } from "../bindings"
+export type { EvidenceItem_Serialize as EvidenceItem } from "../bindings"
+export type {
+  ActivityEntry,
+  ActivityKind,
+  AppError,
+  Cover,
+  CustodyItem,
+  ExamProgress,
+  FindingStatus,
+  HashFormat,
+  HostProgress,
+  MachineProgress,
+  Objective,
+  ObjectiveStatus,
+  ReportState,
+  SecretType,
+  Severity,
+  TimelineEvent,
+  TimelinePhase,
+} from "../bindings"
 
 export const api = {
   getSettings: commands.getSettings,
@@ -41,9 +64,26 @@ export const api = {
   nameIndex: commands.nameIndex,
   search: (query: string, filter: string, limit?: number) => commands.search(query, filter, limit ?? null),
   noteCodeBlocks: commands.noteCodeBlocks,
-  // Case docs are opaque per-feature JSON, so the caller names the shape.
-  readCaseDoc: <T,>(caseName: string, name: string) => commands.readCaseDoc(caseName, name) as Promise<T>,
-  writeCaseDoc: (caseName: string, name: string, value: unknown) => commands.writeCaseDoc(caseName, name, value as Value),
+  readCreds: commands.readCreds,
+  writeCreds: commands.writeCreds,
+  readFindings: commands.readFindings,
+  writeFindings: commands.writeFindings,
+  readObjectives: commands.readObjectives,
+  writeObjectives: commands.writeObjectives,
+  readActivity: commands.readActivity,
+  writeActivity: commands.writeActivity,
+  readReportState: commands.readReportState,
+  writeReportState: commands.writeReportState,
+  readTimeline: commands.readTimeline,
+  writeTimeline: commands.writeTimeline,
+  readCustody: commands.readCustody,
+  writeCustody: commands.writeCustody,
+  readChecklist: commands.readChecklist,
+  writeChecklist: commands.writeChecklist,
+  readExamProgress: commands.readExamProgress,
+  writeExamProgress: commands.writeExamProgress,
+  readHostProgress: commands.readHostProgress,
+  writeHostProgress: commands.writeHostProgress,
   loadRules: commands.loadRules,
   serviceMap: commands.serviceMap,
   loadFindingLibrary: commands.loadFindingLibrary,

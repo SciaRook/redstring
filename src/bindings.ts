@@ -23,8 +23,26 @@ export const commands = {
 	readSession: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("read_session", { caseName }, options),
 	writeSession: (caseName: string, session: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_session", { caseName, session }, options),
 	saveCaseMeta: (meta: CaseMeta_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_case_meta", { meta }, options),
-	readCaseDoc: (caseName: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Value>("read_case_doc", { caseName, name }, options),
-	writeCaseDoc: (caseName: string, name: string, value: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_case_doc", { caseName, name, value }, options),
+	readCreds: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Credential_Serialize[]>("read_creds", { caseName }, options),
+	writeCreds: (caseName: string, value: Credential_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_creds", { caseName, value }, options),
+	readFindings: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Finding_Serialize[]>("read_findings", { caseName }, options),
+	writeFindings: (caseName: string, value: Finding_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_findings", { caseName, value }, options),
+	readObjectives: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<Objective[]>("read_objectives", { caseName }, options),
+	writeObjectives: (caseName: string, value: Objective[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_objectives", { caseName, value }, options),
+	readActivity: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<ActivityEntry[]>("read_activity", { caseName }, options),
+	writeActivity: (caseName: string, value: ActivityEntry[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_activity", { caseName, value }, options),
+	readReportState: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<ReportState>("read_report_state", { caseName }, options),
+	writeReportState: (caseName: string, value: ReportState, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_report_state", { caseName, value }, options),
+	readTimeline: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<TimelineEvent[]>("read_timeline", { caseName }, options),
+	writeTimeline: (caseName: string, value: TimelineEvent[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_timeline", { caseName, value }, options),
+	readCustody: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<CustodyItem[]>("read_custody", { caseName }, options),
+	writeCustody: (caseName: string, value: CustodyItem[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_custody", { caseName, value }, options),
+	readChecklist: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("read_checklist", { caseName }, options),
+	writeChecklist: (caseName: string, value: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("write_checklist", { caseName, value }, options),
+	readExamProgress: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<ExamProgress>("read_exam_progress", { caseName }, options),
+	writeExamProgress: (caseName: string, value: ExamProgress, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_exam_progress", { caseName, value }, options),
+	readHostProgress: (caseName: string, options?: InvokeOptions) => __TAURI_INVOKE<HostProgress>("read_host_progress", { caseName }, options),
+	writeHostProgress: (caseName: string, value: HostProgress, options?: InvokeOptions) => __TAURI_INVOKE<null>("write_host_progress", { caseName, value }, options),
 	nameIndex: (options?: InvokeOptions) => __TAURI_INVOKE<NameIndex>("name_index", undefined, options),
 	syncIndex: (options?: InvokeOptions) => __TAURI_INVOKE<SyncStats>("sync_index", undefined, options),
 	search: (query: string, filter: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Hit[]>("search", { query, filter, limit }, options),
@@ -49,7 +67,17 @@ export const commands = {
 };
 
 /* Types */
-export type AppError = ({ Io: string }) & { Database?: never; Invalid?: never; NotFound?: never; Other?: never; Serialization?: never } | ({ NotFound: string }) & { Database?: never; Invalid?: never; Io?: never; Other?: never; Serialization?: never } | ({ Invalid: string }) & { Database?: never; Io?: never; NotFound?: never; Other?: never; Serialization?: never } | ({ Serialization: string }) & { Database?: never; Invalid?: never; Io?: never; NotFound?: never; Other?: never } | ({ Database: string }) & { Invalid?: never; Io?: never; NotFound?: never; Other?: never; Serialization?: never } | "Lock" | ({ Other: string }) & { Database?: never; Invalid?: never; Io?: never; NotFound?: never; Serialization?: never };
+export type ActivityEntry = {
+	id: string,
+	/**  ISO 8601 UTC */
+	ts: string,
+	kind: ActivityKind,
+	text: string,
+};
+
+export type ActivityKind = "note" | "command" | "cred" | "flag" | "exploit" | "access" | "scan" | "payload";
+
+export type AppError = { kind: "Io"; message: string } | { kind: "NotFound"; message: string } | { kind: "Invalid"; message: string } | { kind: "Serialization"; message: string } | { kind: "Database"; message: string } | { kind: "Lock"; message: string } | { kind: "Other"; message: string };
 
 export type CaseData = CaseData_Serialize | CaseData_Deserialize;
 
@@ -91,6 +119,67 @@ export type CodeBlock = {
 	line: number,
 };
 
+export type Cover = {
+	on: boolean,
+	classification: string,
+	subtitle: string,
+	/**  Attachment file name inside the case */
+	logo: string,
+};
+
+export type Credential = Credential_Serialize | Credential_Deserialize;
+
+export type Credential_Deserialize = {
+	id: string,
+	username: string,
+	secret: string,
+	type: SecretType,
+	domain: string,
+	source: string,
+	/**  IDs of the canvas nodes this credential works on */
+	worksOn: string[],
+	notes: string,
+	hashFormat?: HashFormat | null,
+	/**  ID of the hash credential this password was cracked from */
+	crackedFrom?: string | null,
+	capturedVia?: string | null,
+	capturedAt?: string | null,
+};
+
+export type Credential_Serialize = {
+	id: string,
+	username: string,
+	secret: string,
+	type: SecretType,
+	domain: string,
+	source: string,
+	/**  IDs of the canvas nodes this credential works on */
+	worksOn: string[],
+	notes: string,
+	hashFormat?: HashFormat,
+	/**  ID of the hash credential this password was cracked from */
+	crackedFrom?: string,
+	capturedVia?: string,
+	capturedAt?: string,
+};
+
+/**  One exhibit in the chain-of-custody register */
+export type CustodyItem = {
+	id: string,
+	exhibit: string,
+	description: string,
+	/**  Where or whom it was acquired from */
+	source: string,
+	/**  UTC, from a datetime-local input */
+	acquiredAt: string,
+	acquiredBy: string,
+	/**  Integrity hash, algorithm and value */
+	hash: string,
+	/**  Where the item is held */
+	storage: string,
+	notes: string,
+};
+
 export type Engagement = Engagement_Serialize | Engagement_Deserialize;
 
 export type Engagement_Deserialize = {
@@ -117,6 +206,74 @@ export type EnvInfo = {
 	casesExists: boolean,
 };
 
+export type EvidenceItem = EvidenceItem_Serialize | EvidenceItem_Deserialize;
+
+export type EvidenceItem_Deserialize = {
+	id: string,
+	/**  Attachment file name inside the case */
+	image: string,
+	caption?: string | null,
+};
+
+export type EvidenceItem_Serialize = {
+	id: string,
+	/**  Attachment file name inside the case */
+	image: string,
+	caption?: string,
+};
+
+/**  The exam dashboard's scoring, keyed by node ID */
+export type ExamProgress = {
+	/**  Zero until set */
+	targetPoints: number,
+	machines: { [key in string]: MachineProgress },
+	reportDone: { [key in string]: boolean },
+};
+
+export type Finding = Finding_Serialize | Finding_Deserialize;
+
+export type FindingStatus = "open" | "exploited" | "reported";
+
+export type Finding_Deserialize = {
+	id: string,
+	title: string,
+	severity: Severity,
+	/**  Free-text host, used when no canvas node is linked */
+	host?: string | null,
+	status: FindingStatus,
+	description: string,
+	cwe?: string | null,
+	cve?: string | null,
+	references?: string[] | null,
+	remediation?: string | null,
+	/**  CVSS vector string */
+	cvss?: string | null,
+	/**  IDs of the affected canvas nodes */
+	assets?: string[] | null,
+	evidence?: EvidenceItem_Deserialize[] | null,
+};
+
+export type Finding_Serialize = {
+	id: string,
+	title: string,
+	severity: Severity,
+	/**  Free-text host, used when no canvas node is linked */
+	host?: string,
+	status: FindingStatus,
+	description: string,
+	cwe?: string,
+	cve?: string,
+	references?: string[],
+	remediation?: string,
+	/**  CVSS vector string */
+	cvss?: string,
+	/**  IDs of the affected canvas nodes */
+	assets?: string[],
+	evidence?: EvidenceItem_Serialize[],
+};
+
+export type HashFormat = "ntlm" | "ntlmv2" | "lm" | "netntlmv1" | "netntlmv2" | "kerberos" | "dcc2" | "bcrypt" | "md5" | "sha" | "other";
+
 export type Hit = {
 	path: string,
 	title: string,
@@ -125,6 +282,11 @@ export type Hit = {
 	snippet: string,
 	kind: string,
 	inCode: boolean,
+};
+
+/**  The generic dashboard's ticks, keyed by node ID */
+export type HostProgress = {
+	hostsDone: { [key in string]: boolean },
 };
 
 export type ImportResult = {
@@ -155,6 +317,13 @@ export type Library_Serialize = {
 	errors: string[],
 };
 
+export type MachineProgress = {
+	points: number,
+	local: boolean,
+	proof: boolean,
+	screenshot: boolean,
+};
+
 export type NameIndex = {
 	files: { [key in string]: string },
 	notes: { [key in string]: string },
@@ -164,6 +333,18 @@ export type NoteEntry = {
 	name: string,
 	path: string,
 };
+
+export type Objective = {
+	id: string,
+	title: string,
+	status: ObjectiveStatus,
+	/**  A crown-jewel objective */
+	primary: boolean,
+	/**  How it was achieved */
+	notes: string,
+};
+
+export type ObjectiveStatus = "not-started" | "in-progress" | "achieved" | "not-achieved";
 
 export type ReportPaths = ReportPaths_Serialize | ReportPaths_Deserialize;
 
@@ -179,6 +360,15 @@ export type ReportPaths_Serialize = {
 	pdf: string | null,
 	html: string | null,
 	docx: string | null,
+};
+
+/**  The report builder's edits on top of the generated sections, keyed by section ID */
+export type ReportState = {
+	overrides: { [key in string]: string },
+	on: { [key in string]: boolean },
+	order: string[],
+	cover: Cover,
+	redact: boolean,
 };
 
 export type RuleOut = RuleOut_Serialize | RuleOut_Deserialize;
@@ -239,6 +429,8 @@ export type ScanPort = {
 	version: string,
 };
 
+export type SecretType = "password" | "hash" | "key" | "token";
+
 export type ServiceEntry = ServiceEntry_Serialize | ServiceEntry_Deserialize;
 
 export type ServiceEntry_Deserialize = {
@@ -290,6 +482,8 @@ export type Settings_Serialize = {
 	author: string,
 	lastCase: string,
 };
+
+export type Severity = "info" | "low" | "medium" | "high" | "critical";
 
 export type Snapshot = {
 	name: string,
@@ -354,6 +548,20 @@ export type Template_Serialize = {
 	cvss: string,
 	origin: string,
 };
+
+export type TimelineEvent = {
+	id: string,
+	/**  ISO 8601 UTC, when it happened on the system */
+	when: string,
+	/**  Host the artefact came from */
+	system: string,
+	event: string,
+	/**  Artefact the event was derived from */
+	source: string,
+	phase: TimelinePhase,
+};
+
+export type TimelinePhase = "initial-access" | "execution" | "persistence" | "privilege-escalation" | "defense-evasion" | "credential-access" | "discovery" | "lateral-movement" | "collection" | "command-and-control" | "exfiltration" | "impact";
 
 export type Tunnel = Tunnel_Serialize | Tunnel_Deserialize;
 

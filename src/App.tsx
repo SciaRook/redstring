@@ -26,9 +26,15 @@ import {
   PanelLeftClose, PanelLeft, X,
   PanelRightClose, PanelRight } from "lucide-react"
 
+// Each holds one part of the open case
+type CaseStore = {
+  getState: () => { caseName: string; load: (caseName: string) => Promise<void> }
+  setState: (partial: { caseName: string }) => void
+}
+const CASE_STORES: readonly CaseStore[] = [useCanvas, useIntel, useActivity, useTimeline, useObjectives, useCustody, useChecklist]
+
 export default function App() {
   const app = useApp()
-  const canvas = useCanvas()
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [toast, setToast] = useState<{ message: string; kind: ToastKind } | null>(null)
@@ -79,13 +85,13 @@ export default function App() {
   useEffect(() => {
     if (app.current) {
       const name = app.current.meta.name
-      void canvas.load(name)
-      void useIntel.getState().load(name)
-      void useActivity.getState().load(name)
-      void useTimeline.getState().load(name)
-      void useObjectives.getState().load(name)
-      void useCustody.getState().load(name)
-      void useChecklist.getState().load(name)
+      for (const store of CASE_STORES) {
+        store.getState().load(name).catch((error: unknown) => {
+          // Release the case so no autosave replaces the file that failed to load
+          if (store.getState().caseName === name) store.setState({ caseName: "" })
+          setToast({ message: t("shell.caseLoadFailed", { message: errorMessage(error) }), kind: "error" })
+        })
+      }
     } else {
       useCanvas.setState({ caseName: "", nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
       useIntel.setState({ caseName: "", creds: [], findings: [] })

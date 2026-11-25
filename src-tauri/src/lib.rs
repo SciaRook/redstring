@@ -1,6 +1,9 @@
 mod archive;
+mod case_doc_commands;
+mod case_docs;
 mod cases;
 mod crypto;
+mod doc_storage;
 mod error;
 mod export;
 mod files;
@@ -12,7 +15,13 @@ mod scan;
 mod settings;
 
 use base64::Engine;
+use case_doc_commands::{
+  read_activity, read_checklist, read_creds, read_custody, read_exam_progress, read_findings, read_host_progress,
+  read_objectives, read_report_state, read_timeline, write_activity, write_checklist, write_creds, write_custody,
+  write_exam_progress, write_findings, write_host_progress, write_objectives, write_report_state, write_timeline,
+};
 use cases::{CaseData, CaseMeta};
+use doc_storage::Storage;
 use error::AppError;
 use index::{Hit, Index, SyncStats};
 use rules::RuleSet;
@@ -165,32 +174,37 @@ fn save_image(state: State<AppState>, case_name: String, data_url: String) -> Re
   files::save_image(&dir, &bytes, ext)
 }
 
+const CANVAS_FILE: &str = "canvas.json";
+const SESSION_FILE: &str = ".session.json";
+
+// Since React Flow owns most of the canvas' shape it can stay as untyped JSON 
+// This also gets encrypted because node details can include secrets
 #[tauri::command]
 #[specta::specta]
 fn read_canvas(state: State<AppState>, case_name: String) -> Result<Value, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  Ok(cases::read_json(&dir, "canvas.json", serde_json::json!({"nodes": [], "edges": []})))
+  doc_storage::read_doc(&dir, CANVAS_FILE)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn write_canvas(state: State<AppState>, case_name: String, canvas: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  cases::write_json(&dir, "canvas.json", &canvas)
+  doc_storage::write_doc(&dir, CANVAS_FILE, &canvas, Storage::Encrypted)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn read_session(state: State<AppState>, case_name: String) -> Result<Value, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  Ok(cases::read_json(&dir, ".session.json", Value::Null))
+  doc_storage::read_doc(&dir, SESSION_FILE)
 }
 
 #[tauri::command]
 #[specta::specta]
 fn write_session(state: State<AppState>, case_name: String, session: Value) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  cases::write_json(&dir, ".session.json", &session)
+  doc_storage::write_doc(&dir, SESSION_FILE, &session, Storage::Plain)
 }
 
 #[tauri::command]
@@ -198,53 +212,6 @@ fn write_session(state: State<AppState>, case_name: String, session: Value) -> R
 fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &meta.name)?;
   cases::write_meta(&dir, &meta)
-}
-
-const CASE_DOCS: &[&str] = &[
-  "creds.json",
-  "findings.json",
-  "objectives.json",
-  "activity.json",
-  "report.json",
-  "timeline.json",
-  "custody.json",
-  "checklist.json",
-  "points.json",
-  "host-progress.json",
-];
-
-const SECRET_DOCS: &[&str] = &["creds.json"];
-
-fn case_doc_name(name: &str) -> Result<&'static str, AppError> {
-  CASE_DOCS
-    .iter()
-    .find(|f| **f == name)
-    .copied()
-    .ok_or_else(|| AppError::NotFound(format!("unknown case document: {name}")))
-}
-
-#[tauri::command]
-#[specta::specta]
-fn read_case_doc(state: State<AppState>, case_name: String, name: String) -> Result<Value, AppError> {
-  let file = case_doc_name(&name)?;
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  if SECRET_DOCS.contains(&file) {
-    cases::read_secret_json(&dir, file, Value::Array(vec![]), &crypto::key()?)
-  } else {
-    Ok(cases::read_json(&dir, file, Value::Array(vec![])))
-  }
-}
-
-#[tauri::command]
-#[specta::specta]
-fn write_case_doc(state: State<AppState>, case_name: String, name: String, value: Value) -> Result<(), AppError> {
-  let file = case_doc_name(&name)?;
-  let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  if SECRET_DOCS.contains(&file) {
-    cases::write_secret_json(&dir, file, &value, &crypto::key()?)
-  } else {
-    cases::write_json(&dir, file, &value)
-  }
 }
 
 #[tauri::command]
@@ -552,7 +519,10 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
   tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
     get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
     delete_note, rename_note, read_note, write_note, save_image, read_canvas, write_canvas, read_session,
-    write_session, save_case_meta, read_case_doc, write_case_doc, name_index,
+    write_session, save_case_meta, read_creds, write_creds, read_findings, write_findings, read_objectives,
+    write_objectives, read_activity, write_activity, read_report_state, write_report_state, read_timeline,
+    write_timeline, read_custody, write_custody, read_checklist, write_checklist, read_exam_progress,
+    write_exam_progress, read_host_progress, write_host_progress, name_index,
     sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
     environment, import_scan, snapshot_case, list_snapshots, restore_snapshot, export_case, export_all, export_image,
     reference_sources, sync_reference, remove_reference, read_reference

@@ -26,14 +26,14 @@ export const useIntel = create<IntelStore>((set, get) => ({
 
   load: async (caseName) => {
     // Claim the new case and clear data before awaiting
-    // Edits during the read never route to the previous case and its data is never shown here.
+    // Edits during the read never route to the previous case
     set({ caseName, creds: [], findings: [] })
     const [creds, findings] = await Promise.all([
-      api.readCaseDoc<Credential[]>(caseName, "creds.json"),
-      api.readCaseDoc<Finding[]>(caseName, "findings.json"),
+      api.readCreds(caseName),
+      api.readFindings(caseName),
     ])
     if (get().caseName !== caseName) return
-    set({ creds: creds ?? [], findings: findings ?? [] })
+    set({ creds, findings })
   },
 
   setCreds: (creds) => {
@@ -41,7 +41,7 @@ export const useIntel = create<IntelStore>((set, get) => ({
     const { caseName } = get()
     if (!caseName) return
     if (credTimer) window.clearTimeout(credTimer)
-    credTimer = window.setTimeout(() => void api.writeCaseDoc(caseName, "creds.json", creds), 500)
+    credTimer = window.setTimeout(() => void api.writeCreds(caseName, creds), 500)
   },
 
   addCredential: (credential) => get().setCreds([credential, ...get().creds]),
@@ -56,7 +56,7 @@ export const useIntel = create<IntelStore>((set, get) => ({
     const { caseName } = get()
     if (!caseName) return
     if (findTimer) window.clearTimeout(findTimer)
-    findTimer = window.setTimeout(() => void api.writeCaseDoc(caseName, "findings.json", findings), 500)
+    findTimer = window.setTimeout(() => void api.writeFindings(caseName, findings), 500)
   },
 
   mergeFindings: (imported) => {

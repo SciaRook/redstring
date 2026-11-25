@@ -1,24 +1,13 @@
 import { create } from "zustand"
-import { api } from "../lib/api"
+import { api, type TimelineEvent, type TimelinePhase } from "../lib/api"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
-export const TIMELINE_PHASES = [
+export const TIMELINE_PHASES: readonly TimelinePhase[] = [
   "initial-access", "execution", "persistence", "privilege-escalation",
   "defense-evasion", "credential-access", "discovery", "lateral-movement",
   "collection", "command-and-control", "exfiltration", "impact",
-] as const
-
-export type TimelinePhase = (typeof TIMELINE_PHASES)[number]
-
-export interface TimelineEvent {
-  id: string
-  when: string // ISO 8601 UTC, when the event occurred on the system
-  system: string // host the artefact came from
-  event: string // what happened
-  source: string // the artefact it was derived from
-  phase: TimelinePhase
-}
+]
 
 interface TimelineStore {
   caseName: string
@@ -38,23 +27,23 @@ export const useTimeline = create<TimelineStore>((set, get) => ({
     // Claim the new case and clear before awaiting
     // This way a read never routes to the previous case
     set({ caseName, events: [] })
-    const events = await api.readCaseDoc<TimelineEvent[]>(caseName, "timeline.json")
+    const events = await api.readTimeline(caseName)
     if (get().caseName !== caseName) return
-    set({ events: (events ?? []).sort(byWhen) })
+    set({ events: events.sort(byWhen) })
   },
 
   add: (event) => {
     const events = [...get().events, { ...event, id: newId("tl") }].sort(byWhen)
     set({ events })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "timeline.json", events)
+    if (caseName) void api.writeTimeline(caseName, events)
   },
 
   remove: (id) => {
     const events = get().events.filter((e) => e.id !== id)
     set({ events })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "timeline.json", events)
+    if (caseName) void api.writeTimeline(caseName, events)
   },
 }))
 

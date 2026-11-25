@@ -1,14 +1,21 @@
-// A rejected Tauri command rejects with an AppError serialized as
-// { kind, message }. Pull a readable message from that, from a plain
-// string, or from an Error, for display.
-export function errorMessage(e: unknown): string {
-  if (typeof e === "string") return e
-  if (e instanceof Error) return e.message
-  if (e && typeof e === "object") {
-    const message = (e as { message?: unknown }).message
-    if (typeof message === "string") return message
-    const kind = (e as { kind?: unknown }).kind
-    if (typeof kind === "string") return kind
-  }
-  return String(e)
+import type { AppError } from "./api"
+
+// Command failures rejects with an AppError
+// Tauri's failures reject with a plain string
+function isAppError(error: unknown): error is AppError {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "kind" in error &&
+    typeof error.kind === "string" &&
+    "message" in error &&
+    typeof error.message === "string"
+  )
+}
+
+export function errorMessage(error: unknown): string {
+  if (isAppError(error)) return error.message
+  if (typeof error === "string") return error
+  if (error instanceof Error) return error.message
+  return String(error)
 }

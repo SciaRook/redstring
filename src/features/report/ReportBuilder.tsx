@@ -19,7 +19,8 @@ import { getReportPack, Section, ReportContext } from "./packs";
 import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
-import { Cover, DEFAULT_COVER, ReportState } from "./reportState";
+import { DEFAULT_COVER } from "./reportState";
+import type { Cover, ReportState } from "../../lib/api";
 import { CoverForm } from "./CoverForm";
 import { ReportToolbar, ExportFormat } from "./ReportToolbar";
 import { ToastFn } from "../shell/Toast";
@@ -62,15 +63,20 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
     const caseName = current.meta.name
     ;(async () => {
       const built = await buildDefaultSections(current, ctx)
-      const saved = await api.readCaseDoc<ReportState | unknown[]>(caseName, "report.json")
+      let state: ReportState
+      try {
+        state = await api.readReportState(caseName)
+      } catch (error) {
+        onToast(errorMessage(error), "error")
+        return
+      }
       if (cancelled) return
-      const state = saved && !Array.isArray(saved) ? (saved as ReportState) : null
       setDefaults(built)
-      setOverrides(state?.overrides ?? {})
-      setOnState(state?.on ?? {})
-      setOrder(state?.order ?? [])
-      setCover(state?.cover ?? DEFAULT_COVER)
-      setRedact(state?.redact ?? false)
+      setOverrides(state.overrides)
+      setOnState(state.on)
+      setOrder(state.order)
+      setCover(state.cover)
+      setRedact(state.redact)
       setActive((prev) => (built.some((s) => s.id === prev) ? prev : built[0]?.id ?? ""))
     })()
     return () => {
@@ -100,7 +106,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
     const ids = new Set(defaults.map((d) => d.id))
     const keep = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => ids.has(k)))
     const doc: ReportState = { overrides: keep(ov), on: keep(on), order: ord.filter((id) => ids.has(id)), cover: cv, redact: rd }
-    void api.writeCaseDoc(current.meta.name, "report.json", doc)
+    void api.writeReportState(current.meta.name, doc)
   }
 
   const editBody = (id: string, body: string) => {

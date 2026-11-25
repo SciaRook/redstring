@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { timelineMarkdown, phaseLabel, type TimelineEvent } from "./timeline"
+import { timelineMarkdown, phaseLabel } from "./timeline"
+import type { TimelineEvent } from "../lib/api"
 
 const ev = (when: string, over: Partial<TimelineEvent> = {}): TimelineEvent => ({
   id: when,

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { ChevronDown, X } from "lucide-react"
-import { Cover } from "./reportState"
+import type { Cover } from "../../lib/api"
 
 interface CoverFormProps {
   cover: Cover

@@ -1,10 +1,10 @@
-use serde::ser::{Serialize, SerializeStruct, Serializer};
+use serde::Serialize;
 use thiserror::Error;
 
-// Errors returned across the Tauri command boundary. Serialized as
-// { kind, message }.
-// This way, the frontend can discriminate on kind and still show a readable message for every variant.
-#[derive(Debug, Error, specta::Type)]
+// Errors returned across the Tauri command boundary, serialized as { kind, message }
+// Deriving the shape keeps the generated TypeScript type identical to what the frontend receives
+#[derive(Debug, Error, Serialize, specta::Type)]
+#[serde(tag = "kind", content = "message")]
 pub enum AppError {
   #[error("{0}")]
   Io(String),
@@ -16,33 +16,10 @@ pub enum AppError {
   Serialization(String),
   #[error("{0}")]
   Database(String),
-  #[error("a lock was poisoned")]
-  Lock,
+  #[error("{0}")]
+  Lock(String),
   #[error("{0}")]
   Other(String),
-}
-
-impl AppError {
-  fn kind(&self) -> &'static str {
-    match self {
-      AppError::Io(_) => "Io",
-      AppError::NotFound(_) => "NotFound",
-      AppError::Invalid(_) => "Invalid",
-      AppError::Serialization(_) => "Serialization",
-      AppError::Database(_) => "Database",
-      AppError::Lock => "Lock",
-      AppError::Other(_) => "Other",
-    }
-  }
-}
-
-impl Serialize for AppError {
-  fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-    let mut state = serializer.serialize_struct("AppError", 2)?;
-    state.serialize_field("kind", self.kind())?;
-    state.serialize_field("message", &self.to_string())?;
-    state.end()
-  }
 }
 
 impl From<std::io::Error> for AppError {
@@ -71,6 +48,17 @@ impl From<rusqlite::Error> for AppError {
 
 impl<T> From<std::sync::PoisonError<T>> for AppError {
   fn from(_: std::sync::PoisonError<T>) -> Self {
-    AppError::Lock
+    AppError::Lock("a lock was poisoned".to_string())
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn serializes_as_kind_and_message() {
+    let error = AppError::Invalid("bad name".to_string());
+    assert_eq!(serde_json::to_value(&error).unwrap(), serde_json::json!({ "kind": "Invalid", "message": "bad name" }));
   }
 }

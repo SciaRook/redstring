@@ -1,19 +1,14 @@
 import { create } from "zustand"
-import { api } from "../lib/api"
+import { api, type ActivityEntry, type ActivityKind } from "../lib/api"
 import { markdownTable } from "../lib/markdownTable"
-
-export interface LogEntry {
-  ts: string
-  kind: string
-  text: string
-}
+import { newId } from "../features/intel/types"
 
 interface ActivityStore {
   caseName: string
-  entries: LogEntry[]
+  entries: ActivityEntry[]
   load: (caseName: string) => Promise<void>
-  add: (text: string, kind?: string, ts?: string) => void
-  remove: (ts: string) => void
+  add: (text: string, kind?: ActivityKind, ts?: string) => void
+  remove: (id: string) => void
 }
 
 export const useActivity = create<ActivityStore>((set, get) => ({
@@ -22,34 +17,34 @@ export const useActivity = create<ActivityStore>((set, get) => ({
 
   load: async (caseName) => {
     // Claim the new case and clear entries before awaiting
-    // A logged step during the read never routes to the previous case.
+    // A logged step during the read never routes to the previous case
     set({ caseName, entries: [] })
-    const entries = await api.readCaseDoc<LogEntry[]>(caseName, "activity.json")
+    const entries = await api.readActivity(caseName)
     if (get().caseName !== caseName) return
-    set({ entries: entries ?? [] })
+    set({ entries })
   },
 
   add: (text, kind = "note", ts) => {
     const t = text.trim()
     if (!t) return
-    // Keep newest first even when an entry is back-dated to a chosen time.
-    const entries = [{ ts: ts || new Date().toISOString(), kind, text: t }, ...get().entries].sort((a, b) =>
+    // Keep newest first even when an entry is back-dated to a chosen time
+    const entries = [{ id: newId("a"), ts: ts || new Date().toISOString(), kind, text: t }, ...get().entries].sort((a, b) =>
       b.ts.localeCompare(a.ts)
     )
     set({ entries })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "activity.json", entries)
+    if (caseName) void api.writeActivity(caseName, entries)
   },
 
-  remove: (ts) => {
-    const entries = get().entries.filter((e) => e.ts !== ts)
+  remove: (id) => {
+    const entries = get().entries.filter((e) => e.id !== id)
     set({ entries })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "activity.json", entries)
+    if (caseName) void api.writeActivity(caseName, entries)
   },
 }))
 
-export function activityMarkdown(entries: LogEntry[]): string {
+export function activityMarkdown(entries: ActivityEntry[]): string {
   if (entries.length === 0) return "_No activity recorded._"
   const rows = [...entries].reverse().map((e) => [e.ts.replace("T", " ").slice(0, 19), e.kind, e.text])
   return markdownTable(["Time (UTC)", "Type", "Entry"], rows)

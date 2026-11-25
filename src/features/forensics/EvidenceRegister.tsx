@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Package, Plus, Trash2 } from "lucide-react"
-import { useCustody, type Evidence } from "../../store/custody"
+import { useCustody } from "../../store/custody"
+import type { CustodyItem } from "../../lib/api"
 import { EmptyState } from "../../lib/EmptyState"
 
 export default function EvidenceRegister() {
@@ -26,13 +27,13 @@ export default function EvidenceRegister() {
   )
 }
 
-function EvidenceCard({ item }: { item: Evidence }) {
+function EvidenceCard({ item }: { item: CustodyItem }) {
   const { t } = useTranslation()
   const { update, remove } = useCustody()
   const [draft, setDraft] = useState(item)
 
   // Edit shared props for each text field locally. Persist changed card on blur
-  const field = (key: keyof Omit<Evidence, "id">) => ({
+  const field = (key: keyof Omit<CustodyItem, "id">) => ({
     value: draft[key],
     onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft({ ...draft, [key]: e.target.value }),
     onBlur: () => {

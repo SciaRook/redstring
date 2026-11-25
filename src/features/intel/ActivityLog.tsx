@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next"
 import { useActivity } from "../../store/activity"
 import { Trash2, ScrollText, Calendar, Clock } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
+import { Select } from "../../lib/Select"
+import type { ActivityKind } from "../../lib/api"
 
-const ACTIVITY_KINDS = ["note", "command", "cred", "flag", "exploit"]
+const ACTIVITY_KINDS: readonly ActivityKind[] = ["note", "command", "cred", "flag", "exploit"]
 
 const pad = (n: number) => String(n).padStart(2, "0")
 const nowDate = () => {
@@ -20,7 +22,7 @@ export function ActivityLog() {
   const { t } = useTranslation()
   const { entries, add, remove } = useActivity()
   const [text, setText] = useState("")
-  const [kind, setKind] = useState("note")
+  const [kind, setKind] = useState<ActivityKind>("note")
   const [dateVal, setDateVal] = useState("")
   const [timeVal, setTimeVal] = useState("")
 
@@ -42,13 +44,7 @@ export function ActivityLog() {
     <div className="panel u-flex-1">
       <strong>{t("intel.activity.title")}</strong>
       <div className="activity-compose">
-        <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          {ACTIVITY_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
+        <Select value={kind} options={ACTIVITY_KINDS} onChange={setKind} />
         <input
           className="activity-input"
           placeholder={t("intel.activity.placeholder")}
@@ -86,11 +82,11 @@ export function ActivityLog() {
         <EmptyState icon={ScrollText} title={t("intel.activity.empty")} body={t("intel.activity.emptyBody")} />
       )}
       {entries.map((e) => (
-        <div key={e.ts} className="activity-row">
+        <div key={e.id} className="activity-row">
           <span className="mono hint activity-time">{e.ts.replace("T", " ").slice(5, 19)}</span>
           <span className="tag">{e.kind}</span>
           <span className="u-flex-1">{e.text}</span>
-          <button className="icon-btn" onClick={() => remove(e.ts)}>
+          <button className="icon-btn" onClick={() => remove(e.id)}>
             <Trash2 size={12} />
           </button>
         </div>

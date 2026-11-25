@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Target, Star, Trash2 } from "lucide-react"
-import { useObjectives, OBJECTIVE_STATUSES, statusLabel, type Objective } from "../../store/objectives"
+import { useObjectives, OBJECTIVE_STATUSES, statusLabel } from "../../store/objectives"
+import type { Objective } from "../../lib/api"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
 

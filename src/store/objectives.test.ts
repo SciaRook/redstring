@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { objectivesMarkdown, statusLabel, type Objective } from "./objectives"
+import { objectivesMarkdown, statusLabel } from "./objectives"
+import type { Objective } from "../lib/api"
 
 const obj = (over: Partial<Objective> = {}): Objective => ({
   id: "o1",

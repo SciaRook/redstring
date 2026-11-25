@@ -1,7 +1,6 @@
 use crate::error::AppError;
 use crate::settings::{safe_join, to_rel};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -278,40 +277,6 @@ pub fn rename_note(resolved: &Path, new_title: &str) -> Result<PathBuf, AppError
   Ok(dest)
 }
 
-pub fn read_json(dir: &Path, file: &str, fallback: Value) -> Value {
-  fs::read_to_string(dir.join(file))
-    .ok()
-    .and_then(|s| serde_json::from_str(&s).ok())
-    .unwrap_or(fallback)
-}
-
-pub fn write_json(dir: &Path, file: &str, value: &Value) -> Result<(), AppError> {
-  let json = serde_json::to_string_pretty(value).map_err(AppError::from)?;
-  let tmp = dir.join(format!("{file}.tmp"));
-  fs::write(&tmp, json).map_err(AppError::from)?;
-  fs::rename(&tmp, dir.join(file)).map_err(AppError::from)
-}
-
-pub fn read_secret_json(dir: &Path, file: &str, fallback: Value, key: &[u8]) -> Result<Value, AppError> {
-  let Ok(bytes) = fs::read(dir.join(file)) else {
-    return Ok(fallback);
-  };
-  let plain = if crate::crypto::is_encrypted(&bytes) {
-    crate::crypto::decrypt(key, &bytes)?
-  } else {
-    bytes
-  };
-  serde_json::from_slice(&plain).map_err(AppError::from)
-}
-
-pub fn write_secret_json(dir: &Path, file: &str, value: &Value, key: &[u8]) -> Result<(), AppError> {
-  let plain = serde_json::to_vec(value).map_err(AppError::from)?;
-  let enc = crate::crypto::encrypt(key, &plain)?;
-  let tmp = dir.join(format!("{file}.tmp"));
-  fs::write(&tmp, &enc).map_err(AppError::from)?;
-  fs::rename(&tmp, dir.join(file)).map_err(AppError::from)
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -331,8 +296,9 @@ mod tests {
     assert!(create(&cases, "../x", "lab", "", &[]).is_err());
 
     let dir = case_dir(&cases, "Test-Ch19").unwrap();
-    write_json(&dir, ".session.json", &serde_json::json!({"activeTab": "canvas"})).unwrap();
-    let s = read_json(&dir, ".session.json", Value::Null);
+    let session = serde_json::json!({"activeTab": "canvas"});
+    crate::doc_storage::write_doc(&dir, ".session.json", &session, crate::doc_storage::Storage::Plain).unwrap();
+    let s: serde_json::Value = crate::doc_storage::read_doc(&dir, ".session.json").unwrap();
     assert_eq!(s["activeTab"], "canvas");
     assert_eq!(list(&cases).len(), 1);
   }

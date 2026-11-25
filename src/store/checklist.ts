@@ -16,9 +16,9 @@ export const useChecklist = create<ChecklistStore>((set, get) => ({
     // Claim the case and clear before awaiting
     // This way a read never routes to the previous case
     set({ caseName, done: [] })
-    const done = await api.readCaseDoc<string[]>(caseName, "checklist.json")
+    const done = await api.readChecklist(caseName)
     if (get().caseName !== caseName) return
-    set({ done: done ?? [] })
+    set({ done })
   },
 
   toggle: (id) => {
@@ -26,6 +26,6 @@ export const useChecklist = create<ChecklistStore>((set, get) => ({
     const done = current.includes(id) ? current.filter((x) => x !== id) : [...current, id]
     set({ done })
     const { caseName } = get()
-    if (caseName) void api.writeCaseDoc(caseName, "checklist.json", done)
+    if (caseName) void api.writeChecklist(caseName, done)
   },
 }))

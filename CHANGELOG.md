@@ -25,12 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Credentials now stay exclusively inside the credentials vault.
 - A node's inspector can list the saved credentials that work on it, link to them from the vault or add them, and lets you pick the credential that the command generator inserts for username and password values.
 - The vault's "Works on" column, the report's credentials appendix and the exports section names hosts by hostname or label, and can now include domain accounts and hosts without an IP address.
+- The canvas now stays encrypted on your disk, since node details can hold secrets as well.
 
 ### Fixed
 - A node's hostname now shows on the canvas.
 - Report tables no longer break when a value contains a `|` or a line break.
 - A generated block used twice in one report section is now filled in both places.
 - A `$` in a value, such as a password, no longer garbles the credentials appendix.
+- A damaged case file is no longer replaced with an empty one. The case shows an error, leaves the file untouched, and doesn't save over that part until it is fixed.
+- The dashboards show "Loading…" instead of a generic text key while they load.
 
 ## [0.9.0] - 2026-11-24
 

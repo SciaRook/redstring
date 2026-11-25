@@ -7,7 +7,8 @@
     "clear": "Clear",
     "on": "On",
     "off": "Off",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "loading": "Loading…"
   },
   "cases": {
     "new": {
@@ -88,6 +89,7 @@
     "retry": "Retry"
   },
   "shell": {
+    "caseLoadFailed": "Part of this case couldn't be opened, so changes to it won't be saved. {{message}}",
     "noTab": "No tab open",
     "notBuilt": "This view isn't built yet",
     "workspace": "Workspace",

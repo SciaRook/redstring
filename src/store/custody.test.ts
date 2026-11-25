@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { custodyMarkdown, type Evidence } from "./custody";
+import { custodyMarkdown } from "./custody";
+import type { CustodyItem } from "../lib/api";
 
-const ev = (over: Partial<Evidence> = {}): Evidence => ({
+const ev = (over: Partial<CustodyItem> = {}): CustodyItem => ({
   id: "e1",
   exhibit: "EX-001",
   description: "Dell Latitude 5420",

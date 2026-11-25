@@ -116,7 +116,8 @@ export const useApp = create<AppStore>((set, get) => ({
 
   openCase: async (name) => {
     const data = await api.loadCase(name)
-    const session = (await api.readSession(name)) as Session | null
+    // A damaged session only lists the open tabs to ensure a case still opens on its first view
+    const session = (await api.readSession(name).catch(() => null)) as Session | null
     let tabs: Tab[] = session?.tabs ?? []
     const notePaths = new Set(data.notes.map((n) => n.path))
     tabs = tabs.filter((t) => {
