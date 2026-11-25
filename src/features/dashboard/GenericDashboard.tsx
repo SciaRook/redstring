@@ -23,14 +23,14 @@ export default function GenericDashboard() {
 
   useEffect(() => {
     if (!current) return
-    api.readCaseDoc<GenericObjectives | []>(current.meta.name, "objectives.json").then((d) => {
+    api.readCaseDoc<GenericObjectives | []>(current.meta.name, "host-progress.json").then((d) => {
       setObj(Array.isArray(d) ? DEFAULT : { hostsDone: d.hostsDone ?? {} })
     })
   }, [current?.meta.name])
 
   const save = (next: GenericObjectives) => {
     setObj(next)
-    if (current) void api.writeCaseDoc(current.meta.name, "objectives.json", next)
+    if (current) void api.writeCaseDoc(current.meta.name, "host-progress.json", next)
   }
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>

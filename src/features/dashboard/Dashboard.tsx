@@ -34,7 +34,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!current) return
     setLoaded(false)
-    api.readCaseDoc<Objectives | []>(current.meta.name, "objectives.json").then((d) => {
+    api.readCaseDoc<Objectives | []>(current.meta.name, "points.json").then((d) => {
       const data = Array.isArray(d) ? { ...DEFAULT, targetPoints: preset.targetPoints } : { ...DEFAULT, ...d }
       setObj(data)
       setLoaded(true)
@@ -43,7 +43,7 @@ export default function Dashboard() {
 
   const save = (next: Objectives) => {
     setObj(next)
-    if (current) void api.writeCaseDoc(current.meta.name, "objectives.json", next)
+    if (current) void api.writeCaseDoc(current.meta.name, "points.json", next)
   }
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>

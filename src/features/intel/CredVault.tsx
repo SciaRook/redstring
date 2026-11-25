@@ -234,7 +234,7 @@ export function CredVault() {
                     <div className="field cred-detail-notes">
                       <label>{t("intel.creds.notes")}</label>
                       <input
-                        value={String(c.notes ?? "")}
+                        value={c.notes}
                         onChange={(e) => up(c.id, { notes: e.target.value })}
                       />
                     </div>

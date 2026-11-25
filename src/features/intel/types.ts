@@ -56,7 +56,7 @@ export interface Credential {
   domain: string
   source: string
   worksOn: string[]
-  notes: String
+  notes: string
   hashFormat?: HashFormat
   crackedFrom?: string
   capturedVia?: string

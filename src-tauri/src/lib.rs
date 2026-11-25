@@ -200,7 +200,18 @@ fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), AppError
   cases::write_meta(&dir, &meta)
 }
 
-const CASE_DOCS: &[&str] = &["creds.json", "findings.json", "objectives.json", "activity.json", "report.json"];
+const CASE_DOCS: &[&str] = &[
+  "creds.json",
+  "findings.json",
+  "objectives.json",
+  "activity.json",
+  "report.json",
+  "timeline.json",
+  "custody.json",
+  "checklist.json",
+  "points.json",
+  "host-progress.json",
+];
 
 const SECRET_DOCS: &[&str] = &["creds.json"];
 
