@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { EDGE_PATH_TYPE, resolveRouting, dotsForSide, sideContiguous, nextDir, EdgeData } from "./types";
+import { EDGE_PATH_TYPE, resolveRouting, type EdgeData } from "./edges";
+import { dotsForSide, sideContiguous, nextDirection } from "./dots";
 
 describe("edge routing", () => {
   it("maps each routing to a react-flow path type", () => {
@@ -33,8 +34,8 @@ describe("edge routing", () => {
   })
 
   it("cycles a dot direction none, out, in, none", () => {
-    expect(nextDir(undefined)).toBe("out")
-    expect(nextDir("out")).toBe("in")
-    expect(nextDir("in")).toBe(undefined)
+    expect(nextDirection(undefined)).toBe("out")
+    expect(nextDirection("out")).toBe("in")
+    expect(nextDirection("in")).toBe(undefined)
   })
 })

@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new case now opens on its methodology's most useful view, for example a Forensics case will open on its evidence register, a Red Team case will open on its objectives menu, and Exam/Lab cases open on the dashboard.
 - Network, web app, red team, and forensics cases get a per-methodology checklist. This includes the standard coverage stages for those engagement types.
 
+### Changed
+- The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
+
 ## [0.9.0] - 2026-11-24
 
 ### Added

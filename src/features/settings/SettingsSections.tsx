@@ -8,7 +8,7 @@ import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { LOCALES, setLocale } from "../../lib/i18n"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
-import { EdgeRouting, EdgeKind } from "../canvas/types"
+import type { EdgeRouting, EdgeKind } from "../canvas/edges"
 
 type SectionProps = { draft: Settings; up: (patch: Partial<Settings>) => void }
 

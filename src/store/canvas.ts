@@ -1,31 +1,46 @@
 import { create } from "zustand"
 import { api, ScanHost } from "../lib/api"
-import { HostData, HostNode, RedEdge, HostType, Port } from "../features/canvas/types"
+import {
+  DEFAULT_STATUS,
+  isMachineNode,
+  type CanvasNode,
+  type CommonNodeData,
+  type HostStatus,
+  type MachineData,
+  type MachineNode,
+  type MachinePatch,
+  type Port,
+} from "../features/canvas/nodeData"
+import { parseOperatingSystem, type MachineType, type OperatingSystem } from "../features/canvas/nodeTypes"
+import type { CanvasEdge, EdgeData } from "../features/canvas/edges"
 import { splitNtlm, type Credential } from "../features/intel/types"
 import type { Context, NodeVars, Role, CredVars } from "../lib/template"
 
 interface Snapshot {
-  nodes: HostNode[]
-  edges: RedEdge[]
+  nodes: CanvasNode[]
+  edges: CanvasEdge[]
 }
 
 interface CanvasStore {
   caseName: string
-  nodes: HostNode[]
-  edges: RedEdge[]
+  nodes: CanvasNode[]
+  edges: CanvasEdge[]
   selected: string | null
   selectedEdge: string | null
   past: Snapshot[]
   future: Snapshot[]
 
   load: (caseName: string) => Promise<void>
-  setGraph: (nodes: HostNode[], edges: RedEdge[], record?: boolean) => void
+  setGraph: (nodes: CanvasNode[], edges: CanvasEdge[], record?: boolean) => void
   commit: () => void
-  updateNode: (id: string, data: Partial<HostData>) => void
-  updateEdge: (id: string, data: Record<string, unknown>) => void
-  addNode: (node: HostNode) => void
+  updateNode: (id: string, patch: Partial<CommonNodeData>) => void
+  updateMachine: (id: string, patch: MachinePatch) => void
+  updateText: (id: string, text: string) => void
+  updateEdge: (id: string, patch: Partial<EdgeData>) => void
+  addNode: (node: CanvasNode) => void
   deleteSelected: () => void
-  updateSelectedNodes: (data: Partial<HostData>) => void
+  updateSelectedNodes: (patch: Partial<CommonNodeData>) => void
+  setSelectedStatus: (status: HostStatus) => void
   deleteSelectedNodes: () => void
   select: (id: string | null) => void
   selectEdge: (id: string | null) => void
@@ -35,11 +50,54 @@ interface CanvasStore {
   persist: () => void
 }
 
-function hostTypeFor(os: string, ports: Port[]): HostType {
-  if (ports.some((p) => p.port === "88" || p.service.includes("kerberos")) && os === "windows") return "dc"
-  if (os === "windows") return "windows"
+const KERBEROS_PORT = "88"
+const SCAN_GRID = { columns: 4, originX: 120, originY: 120, stepX: 220, stepY: 150 }
+
+function machineTypeFor(os: OperatingSystem | undefined, ports: Port[]): MachineType {
+  const kerberos = ports.some((p) => p.port === KERBEROS_PORT || p.service.includes("kerberos"))
+  if (os === "windows") return kerberos ? "dc" : "windows"
   if (os === "linux") return "linux"
   return "generic"
+}
+
+function scannedPorts(host: ScanHost): Port[] {
+  return host.ports.map((p) => ({ port: p.port, service: p.version ? `${p.service} ${p.version}`.trim() : p.service }))
+}
+
+// Scan data fills gaps but never overwrites what the user already recorded
+function mergeScannedHost(existing: MachineData, host: ScanHost): MachineData {
+  const byPort = new Map<string, Port>()
+  for (const p of existing.ports ?? []) byPort.set(p.port, p)
+  for (const p of scannedPorts(host)) byPort.set(p.port, p)
+  return {
+    ...existing,
+    os: existing.os || parseOperatingSystem(host.os),
+    hostname: existing.hostname || host.hostname,
+    ports: [...byPort.values()].sort((a, b) => Number(a.port) - Number(b.port)),
+    status: existing.status === DEFAULT_STATUS ? "enumerated" : existing.status,
+  }
+}
+
+function scannedNode(host: ScanHost, index: number): MachineNode {
+  const ports = scannedPorts(host)
+  const os = parseOperatingSystem(host.os)
+  return {
+    id: `s${Date.now().toString(36)}${index}`,
+    type: "host",
+    position: {
+      x: SCAN_GRID.originX + (index % SCAN_GRID.columns) * SCAN_GRID.stepX,
+      y: SCAN_GRID.originY + Math.floor(index / SCAN_GRID.columns) * SCAN_GRID.stepY,
+    },
+    data: {
+      label: host.hostname || host.ip,
+      type: machineTypeFor(os, ports),
+      ip: host.ip,
+      hostname: host.hostname,
+      os,
+      ports,
+      status: "enumerated",
+    },
+  }
 }
 
 let saveTimer: number | undefined
@@ -54,10 +112,10 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
   future: [],
 
   load: async (caseName) => {
-    // Claim the new case and clear the graph before awaiting
-    // An edit during the read never persists to the previous case.
+    // Claim the new case and clear the graph before awaiting an edit during the read
+    // This way it never persists to the previous case
     set({ caseName, nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
-    const data = (await api.readCanvas(caseName)) as { nodes?: HostNode[]; edges?: RedEdge[] } | null
+    const data = (await api.readCanvas(caseName)) as { nodes?: CanvasNode[]; edges?: CanvasEdge[] } | null
     if (get().caseName !== caseName) return
     set({ nodes: data?.nodes ?? [], edges: data?.edges ?? [] })
   },
@@ -73,25 +131,43 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     set({ past: [...past.slice(-50), { nodes, edges }], future: [] })
   },
 
-  updateNode: (id, data) => {
+  updateNode: (id, patch) => {
     get().commit()
     set({
-      nodes: get().nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n)),
+      nodes: get().nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n)),
     })
     get().persist()
   },
 
-  updateEdge: (id, data) => {
+  updateMachine: (id, patch) => {
     get().commit()
     set({
-      edges: get().edges.map((e) => (e.id === id ? { ...e, data: { ...(e.data ?? {}), ...data } } : e)),
+      nodes: get().nodes.map((n) => (n.id === id && isMachineNode(n) ? { ...n, data: { ...n.data, ...patch } } : n)),
+    })
+    get().persist()
+  },
+
+  updateText: (id, text) => {
+    get().commit()
+    set({
+      nodes: get().nodes.map((n) =>
+        n.id === id && (n.data.type === "note" || n.data.type === "command") ? { ...n, data: { ...n.data, text } } : n
+      ),
+    })
+    get().persist()
+  },
+
+  updateEdge: (id, patch) => {
+    get().commit()
+    set({
+      edges: get().edges.map((e) => (e.id === id ? { ...e, data: { ...e.data, ...patch } } : e)),
     })
     get().persist()
   },
 
   addNode: (node) => {
     get().commit()
-    // Select the new node in React Flow too.
+    // Also auto-select the new node
     const others = get().nodes.map((n) => (n.selected ? { ...n, selected: false } : n))
     set({ nodes: [...others, { ...node, selected: true }], selected: node.id })
     get().persist()
@@ -112,9 +188,17 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     get().persist()
   },
 
-  updateSelectedNodes: (data) => {
+  updateSelectedNodes: (patch) => {
     get().commit()
-    set({ nodes: get().nodes.map((n) => (n.selected ? { ...n, data: { ...n.data, ...data } } : n)) })
+    set({ nodes: get().nodes.map((n) => (n.selected ? { ...n, data: { ...n.data, ...patch } } : n)) })
+    get().persist()
+  },
+
+  setSelectedStatus: (status) => {
+    get().commit()
+    set({
+      nodes: get().nodes.map((n) => (n.selected && isMachineNode(n) ? { ...n, data: { ...n.data, status } } : n)),
+    })
     get().persist()
   },
 
@@ -155,50 +239,20 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     const nodes = [...get().nodes]
     let added = 0
     let updated = 0
-    let col = 0
-    for (const h of hosts) {
-      const ports: Port[] = h.ports.map((p) => ({ port: p.port, service: p.version ? `${p.service} ${p.version}`.trim() : p.service }))
-      const idx = nodes.findIndex((n) => n.data.ip === h.ip)
-      const existingNode = idx >= 0 ? nodes[idx] : undefined
-      if (existingNode) {
-        const existing = existingNode.data
-        const byPort = new Map<string, Port>()
-        for (const p of existing.ports ?? []) byPort.set(p.port, p)
-        for (const p of ports) byPort.set(p.port, p)
-        nodes[idx] = {
-          ...existingNode,
-          data: {
-            ...existing,
-            os: existing.os || h.os,
-            hostname: existing.hostname || h.hostname,
-            ports: [...byPort.values()].sort((a, b) => Number(a.port) - Number(b.port)),
-            status: existing.status === "unscanned" || !existing.status ? "enumerated" : existing.status,
-          },
-        }
+    for (const host of hosts) {
+      const index = nodes.findIndex((n) => isMachineNode(n) && n.data.ip === host.ip)
+      const existing = nodes[index]
+      if (existing && isMachineNode(existing)) {
+        nodes[index] = { ...existing, data: mergeScannedHost(existing.data, host) }
         updated++
       } else {
-        const type = hostTypeFor(h.os, ports)
-        nodes.push({
-          id: `s${Date.now().toString(36)}${col}`,
-          type: "host",
-          position: { x: 120 + (col % 4) * 220, y: 120 + Math.floor(col / 4) * 150 },
-          data: {
-            label: h.hostname || h.ip,
-            type,
-            ip: h.ip,
-            hostname: h.hostname,
-            os: h.os,
-            ports,
-            status: "enumerated",
-          },
-        })
+        nodes.push(scannedNode(host, added))
         added++
-        col++
       }
     }
     set({ nodes })
     get().persist()
-    return { added, updated } 
+    return { added, updated }
   },
 
   persist: () => {
@@ -211,7 +265,7 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
   },
 }))
 
-export function nodeToVars(data: HostData): NodeVars {
+export function nodeToVars(data: MachineData): NodeVars {
   return {
     ip: data.ip,
     hostname: data.hostname,
@@ -220,13 +274,12 @@ export function nodeToVars(data: HostData): NodeVars {
     hash: data.hash,
     os: data.os,
     domain: data.domain,
-    lport: data.lport,
   }
 }
 
-export function buildRoleMap(nodes: HostNode[]): Partial<Record<Role, NodeVars>> {
+export function buildRoleMap(nodes: CanvasNode[]): Partial<Record<Role, NodeVars>> {
   const roles: Partial<Record<Role, NodeVars>> = {}
-  for (const n of nodes) {
+  for (const n of nodes.filter(isMachineNode)) {
     const role = n.data.role
     if (role) roles[role] = nodeToVars(n.data)
   }
@@ -259,7 +312,7 @@ export function buildCredMap(creds: Credential[]): Record<string, CredVars> {
 }
 
 export function contextFrom(
-  nodes: HostNode[],
+  nodes: CanvasNode[],
   inputs: Record<string, string>,
   vars: Record<string, string>,
   settings: { lhost? :string; lport?: string },

@@ -1,22 +1,23 @@
-// A populated example case so a first-run user can explore a real engagement
-// (canvas, findings, credentials, notes) instead of a blank workspace.
+// A populated example case so a first-time user can explore a real engagement
+// (canvas, findings, credentials, notes) instead of a blank workspace
 import { api } from "../../lib/api"
-import type { HostNode, RedEdge } from "../canvas/types"
+import type { CanvasNode } from "../canvas/nodeData"
+import type { CanvasEdge } from "../canvas/edges"
 import type { Credential, Finding } from "../intel/types"
 import { newId } from "../intel/types"
 
-const NAME = "Sample — Meridian"
+const NAME = "Sample: Meridian"
 const KIND = "htb"
 const DESCRIPTION = "Example engagement. Delete it any time."
 const TARGETS = ["web01", "DC01"]
 
-function nodes(): HostNode[] {
+function nodes(): CanvasNode[] {
   return [
     {
       id: "sample-attacker",
       type: "host",
       position: { x: 80, y: 200 },
-      data: { label: "kali", type: "attacker", role: "attacker", ip: "10.10.14.7", os: "linux" },
+      data: { label: "kali", type: "attacker", status: "unscanned", role: "attacker", ip: "10.10.14.7", os: "linux" },
     },
     {
       id: "sample-web01",
@@ -44,7 +45,7 @@ function nodes(): HostNode[] {
   ]
 }
 
-function edges(): RedEdge[] {
+function edges(): CanvasEdge[] {
   return [
     {
       id: "sample-e1", source: "sample-attacker", target: "sample-web01",

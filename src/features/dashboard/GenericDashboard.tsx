@@ -4,7 +4,7 @@ import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useIntel } from "../../store/intel"
 import { useTranslation } from "react-i18next"
-import { STATUS_COLOR, isHostNode } from "../canvas/types"
+import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Target } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
@@ -66,8 +66,8 @@ export default function GenericDashboard() {
             <tr key={n.id}>
               <td>{n.data.label} <span className="mono hint">{n.data.ip}</span></td>
               <td>
-                <span className="ring" style={{ background: STATUS_COLOR[n.data.status ?? "unscanned"], display: "inline-block" }} />{" "}
-                {n.data.status ?? "unscanned"}
+                <span className="ring" style={{ background: STATUS_COLOR[n.data.status], display: "inline-block" }} />{" "}
+                {t(`canvas.status.${n.data.status}`)}
               </td>
               <td>
                 <input type="checkbox" checked={!!obj.hostsDone[n.id]} onChange={(e) => setDone(n.id, e.target.checked)} />

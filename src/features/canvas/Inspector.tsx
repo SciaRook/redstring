@@ -3,16 +3,28 @@ import { useCanvas, nodeToVars } from "../../store/canvas"
 import { useApp } from "../../store/app"
 import { useActivity } from "../../store/activity"
 import { useTranslation } from "react-i18next"
-import { HostData, Status, Port, TYPE_LABEL, EdgeKind, EdgeStyle, EdgeRouting, isHostNode, HostNode } from "./types"
+import {
+  HOST_STATUSES,
+  isHostNode,
+  isMachineData,
+  type CanvasNode,
+  type HostStatus,
+  type MachineData,
+  type MachinePatch,
+  type NodeData,
+  type Port,
+} from "./nodeData"
+import { OPERATING_SYSTEMS, machineTypeDef, parseOperatingSystem, type MachineSection } from "./nodeTypes"
+import type { EdgeData, EdgeKind, EdgeRouting, EdgeStyle } from "./edges"
 import { ROLES, render, Context } from "../../lib/template"
 import { Trash2, Copy, Eye, EyeOff } from "lucide-react"
 
-const MILESTONE_STATUSES: Status[] = ["user", "root"]
+const MILESTONE_STATUSES: HostStatus[] = ["user", "root"]
 
-function NextSteps({ id, data }: { id: string; data: HostData }) {
+function NextSteps({ id, data }: { id: string; data: MachineData }) {
   const { t } = useTranslation()
   const { rules, serviceMap, settings } = useApp()
-  const { updateNode } = useCanvas()
+  const { updateMachine } = useCanvas()
   const ports = data.ports ?? []
   if (ports.length === 0) return null
 
@@ -40,7 +52,7 @@ function NextSteps({ id, data }: { id: string; data: HostData }) {
           <input
             type="checkbox"
             checked={!!checked[item]}
-            onChange={(e) => updateNode(id, { checklist: { ...checked, [item]: e.target.checked } })}
+            onChange={(e) => updateMachine(id, { checklist: { ...checked, [item]: e.target.checked } })}
           />
           <span style={{ textDecoration: checked[item] ? "line-through" : "none", color: checked[item] ? "var(--text-2)" : "var(--text)" }}>
             {item}
@@ -63,8 +75,6 @@ function NextSteps({ id, data }: { id: string; data: HostData }) {
   )
 }
 
-const STATUSES: Status[] = ["unscanned", "enumerated", "foothold", "user", "root"]
-
 function portsToText(ports: Port[]): string {
   return ports.map((p) => (p.service ? `${p.port}:${p.service}` : p.port)).join(", ")
 }
@@ -80,8 +90,6 @@ function parsePorts(s: string): Port[] {
     })
 }
 
-// Edit ports as free text and commit live, but never reformat the input while typing (so a comma isn't eaten).
-// The draft reseeds only when a different node is selected.
 function PortsField({ nodeId, value, onCommit }: { nodeId: string; value: Port[]; onCommit: (ports: Port[]) => void }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(() => portsToText(value))
@@ -124,7 +132,7 @@ function Text({
   )
 }
 
-// A password-style field masked by default, matching the credential vault.
+// Mask password-style fields by default
 function Secret({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
   const [reveal, setReveal] = useState(false)
@@ -152,95 +160,136 @@ function Secret({ label, value, onChange }: { label: string; value?: string; onC
   )
 }
 
-function NodeInspector({ id, data }: { id: string, data: HostData }) {
+function parseStatus(value: string): HostStatus | undefined {
+  return HOST_STATUSES.find((status) => status === value)
+}
+
+// Each kind shows only the sections that applies to it
+function MachineSections({ id, data }: { id: string; data: MachineData }) {
   const { t } = useTranslation()
-  const { updateNode, deleteSelected } = useCanvas()
+  const { updateMachine } = useCanvas()
   const addActivity = useActivity((s) => s.add)
-  const up = (patch: Partial<HostData>) => updateNode(id, patch)
-  const setStatus = (next: Status) => {
-    up({ status: next })
+  const update = (patch: MachinePatch) => updateMachine(id, patch)
+  const sections = machineTypeDef(data.type).sections
+  const has = (section: MachineSection) => sections.includes(section)
+  const setStatus = (next: HostStatus) => {
+    update({ status: next })
     if (next !== data.status && MILESTONE_STATUSES.includes(next)) {
       addActivity(t("intel.activity.auto.access", { host: data.label || data.ip || id, status: next }), "access")
     }
   }
-  const isHost = !["note", "command", "group", "image"].includes(data.type)
-  const canNote = isHost || data.type === "image"
-  // A domain user is an account, not a machine: no address, OS, ports or next-steps.
-  const isAccount = data.type === "user"
   return (
     <>
-      <div className="insp-head">
-        <strong>{TYPE_LABEL[data.type]}</strong>
-        <button className="icon-btn" onClick={deleteSelected}>
-          <Trash2 size={14} />
-        </button>
-      </div>
-      <Text label={t("inspector.label")} value={data.label} onChange={(v) => up({ label: v })} />
-      {(data.type === "note" || data.type === "command") && (
-        <div className="field">
-          <textarea rows={5} className="mono" value={data.text ?? ""} onChange={(e) => up({ text: e.target.value })} />
-        </div>
-      )}
-      {isHost && (
+      {has("address") && (
         <>
-          {!isAccount && (
-            <>
-              <Text label={t("inspector.ip")} value={data.ip} onChange={(v) => up({ ip: v })} mono />
-              <Text label={t("inspector.hostname")} value={data.hostname} onChange={(v) => up({ hostname: v })} mono />
-            </>
-          )}
-          <div className="row">
-            {!isAccount && (
-              <div className="field">
-                <label>{t("inspector.os")}</label>
-                <select value={data.os ?? ""} onChange={(e) => up({ os: e.target.value })}>
-                  <option value="">-</option>
-                  <option value="windows">windows</option>
-                  <option value="linux">linux</option>
-                </select>
-              </div>
-            )}
+          <Text label={t("inspector.ip")} value={data.ip} onChange={(ip) => update({ ip })} mono />
+          <Text label={t("inspector.hostname")} value={data.hostname} onChange={(hostname) => update({ hostname })} mono />
+        </>
+      )}
+      {(has("system") || has("progress")) && (
+        <div className="row">
+          {has("system") && (
             <div className="field">
-              <label>{t("inspector.status")}</label>
-              <select value={data.status ?? "unscanned"} onChange={(e) => setStatus(e.target.value as Status)}>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
+              <label>{t("inspector.os")}</label>
+              <select value={data.os ?? ""} onChange={(e) => update({ os: parseOperatingSystem(e.target.value) })}>
+                <option value="">-</option>
+                {OPERATING_SYSTEMS.map((os) => (
+                  <option key={os} value={os}>
+                    {os}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
-          <div className="field">
-            <label>{t("inspector.role")}</label>
-            <select value={data.role ?? ""} onChange={(e) => up({ role: e.target.value as HostData["role"] })}>
-              <option value="">{t("inspector.none")}</option>
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Text label={t("inspector.domain")} value={data.domain} onChange={(v) => up({ domain: v })} mono />
-          <Text label={t("inspector.user")} value={data.user} onChange={(v) => up({ user: v })} mono />
-          <Secret label={t("inspector.password")} value={data.pass} onChange={(v) => up({ pass: v })} />
-          <Text label={t("inspector.ntHash")} value={data.hash} onChange={(v) => up({ hash: v })} mono />
-          {!isAccount && (
-            <>
-              <PortsField nodeId={id} value={data.ports ?? []} onCommit={(ports) => up({ ports })} />
-              <NextSteps id={id} data={data} />
-            </>
           )}
+          {has("progress") && (
+            <div className="field">
+              <label>{t("inspector.status")}</label>
+              <StatusSelect value={data.status} onChange={setStatus} />
+            </div>
+          )}
+        </div>
+      )}
+      {has("role") && (
+        <div className="field">
+          <label>{t("inspector.role")}</label>
+          <select value={data.role ?? ""} onChange={(e) => update({ role: ROLES.find((role) => role === e.target.value) })}>
+            <option value="">{t("inspector.none")}</option>
+            {ROLES.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {has("domain") && <Text label={t("inspector.domain")} value={data.domain} onChange={(domain) => update({ domain })} mono />}
+      {has("credentials") && (
+        <>
+          <Text label={t("inspector.user")} value={data.user} onChange={(user) => update({ user })} mono />
+          <Secret label={t("inspector.password")} value={data.pass} onChange={(pass) => update({ pass })} />
+          <Text label={t("inspector.ntHash")} value={data.hash} onChange={(hash) => update({ hash })} mono />
         </>
       )}
-      <Text label={t("inspector.color")} value={data.color} onChange={(v) => up({ color: v })} />
+      {has("ports") && (
+        <>
+          <PortsField nodeId={id} value={data.ports ?? []} onCommit={(ports) => update({ ports })} />
+          <NextSteps id={id} data={data} />
+        </>
+      )}
+    </>
+  )
+}
+
+function StatusSelect({ value, onChange, placeholder }: { value: HostStatus | ""; onChange: (status: HostStatus) => void; placeholder?: string }) {
+  const { t } = useTranslation()
+  return (
+    <select
+      value={value}
+      onChange={(e) => {
+        const next = parseStatus(e.target.value)
+        if (next) onChange(next)
+      }}
+    >
+      {placeholder && <option value="">{placeholder}</option>}
+      {HOST_STATUSES.map((status) => (
+        <option key={status} value={status}>
+          {t(`canvas.status.${status}`)}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function NodeInspector({ id, data }: { id: string; data: NodeData }) {
+  const { t } = useTranslation()
+  const { updateNode, updateText, deleteSelected } = useCanvas()
+  const canNote = isMachineData(data) || data.type === "image"
+  return (
+    <>
+      <div className="insp-head">
+        <strong>{t(`canvas.nodeTypes.${data.type}`)}</strong>
+        <button className="icon-btn" onClick={deleteSelected}>
+          <Trash2 size={14} />
+        </button>
+      </div>
+      <Text label={t("inspector.label")} value={data.label} onChange={(label) => updateNode(id, { label })} />
+      {(data.type === "note" || data.type === "command") && (
+        <div className="field">
+          <textarea rows={5} className="mono" value={data.text} onChange={(e) => updateText(id, e.target.value)} />
+        </div>
+      )}
+      {isMachineData(data) && <MachineSections id={id} data={data} />}
+      <Text label={t("inspector.color")} value={data.color} onChange={(color) => updateNode(id, { color })} />
       {canNote && (
         <div className="field">
           <label>{t("inspector.note")}</label>
-          <textarea rows={4} value={data.note ?? ""} onChange={(e) => up({ note: e.target.value })} />
+          <textarea rows={4} value={data.note ?? ""} onChange={(e) => updateNode(id, { note: e.target.value })} />
           <label className="field field-inline">
-            <input type="checkbox" checked={!!data.noteShown} onChange={(e) => up({ noteShown: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={!!data.noteShown}
+              onChange={(e) => updateNode(id, { noteShown: e.target.checked })}
+            />
             <span>{t("inspector.showNote")}</span>
           </label>
         </div>
@@ -255,7 +304,7 @@ function EdgeInspector({ id }: { id: string }) {
   const edge = edges.find((e) => e.id === id)
   if (!edge) return null
   const d = edge.data ?? {}
-  const up = (patch: Record<string, unknown>) => updateEdge(id, patch)
+  const up = (patch: Partial<EdgeData>) => updateEdge(id, patch)
   const isTunnel = d.kind === "tunnel"
   return (
     <>
@@ -331,13 +380,13 @@ function EdgeInspector({ id }: { id: string }) {
   )
 }
 
-function BulkInspector({ nodes }: { nodes: HostNode[] }) {
+function BulkInspector({ nodes }: { nodes: CanvasNode[] }) {
   const { t } = useTranslation()
-  const { updateSelectedNodes, deleteSelectedNodes } = useCanvas()
+  const { updateSelectedNodes, setSelectedStatus, deleteSelectedNodes } = useCanvas()
   const addActivity = useActivity((s) => s.add)
   const hostCount = nodes.filter(isHostNode).length
 
-  const setStatus = (next: Status) => {
+  const setStatus = (next: HostStatus) => {
     if (MILESTONE_STATUSES.includes(next)) {
       for (const n of nodes) {
         if (isHostNode(n) && n.data.status !== next) {
@@ -345,7 +394,7 @@ function BulkInspector({ nodes }: { nodes: HostNode[] }) {
         }
       }
     }
-    updateSelectedNodes({ status: next })
+    setSelectedStatus(next)
   }
 
   return (
@@ -358,14 +407,7 @@ function BulkInspector({ nodes }: { nodes: HostNode[] }) {
       </div>
       <div className="field">
         <label>{t("inspector.bulk.setStatus")}</label>
-        <select value="" onChange={(e) => e.target.value && setStatus(e.target.value as Status)}>
-          <option value="">{t("inspector.bulk.choose")}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+        <StatusSelect value="" onChange={setStatus} placeholder={t("inspector.bulk.choose")} />
       </div>
       <div className="field">
         <label>{t("inspector.bulk.setColor")}</label>

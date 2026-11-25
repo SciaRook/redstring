@@ -4,7 +4,7 @@ import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { useTranslation } from "react-i18next"
-import { STATUS_COLOR, isHostNode } from "../canvas/types"
+import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Flag, Camera, ShieldCheck } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
@@ -105,8 +105,8 @@ export default function Dashboard() {
               <tr key={n.id}>
                 <td>{n.data.label} <span className="mono hint">{n.data.ip}</span></td>
                 <td>
-                  <span className="ring" style={{ background: STATUS_COLOR[n.data.status ?? "unscanned"], display: "inline-block" }} />{" "}
-                  {n.data.status ?? "unscanned"}
+                  <span className="ring" style={{ background: STATUS_COLOR[n.data.status], display: "inline-block" }} />{" "}
+                  {t(`canvas.status.${n.data.status}`)}
                 </td>
                 <td>
                   <input type="number" style={{ width: "4.286rem" }} value={mm.points} onChange={(e) => setM(n.id, { points: Number(e.target.value) || 0 })} />

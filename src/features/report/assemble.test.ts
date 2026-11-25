@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest"
 import { hostTable, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
-import { HostNode } from "../canvas/types"
+import type { CanvasNode } from "../canvas/nodeData"
 import { Finding, Credential } from "../intel/types"
 
-const nodes: HostNode[] = [
+const nodes: CanvasNode[] = [
   {
     id: "1",
     position: { x: 0, y: 0 },
     data: { label: "WEB01", type: "windows", ip: "10.0.0.5", os: "windows", status: "root", ports: [{ port: "80", service: "http" }, { port: "445", service: "smb" }] },
   },
-  { id: "2", position: { x: 0, y: 0 }, data: { label: "Kali", type: "attacker", ip: "10.0.0.1" } },
+  { id: "2", position: { x: 0, y: 0 }, data: { label: "Kali", type: "attacker", status: "unscanned", ip: "10.0.0.1" } },
 ]
 
 describe("report assemble", () => {

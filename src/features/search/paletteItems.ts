@@ -1,12 +1,9 @@
 import { RAIL_VIEWS } from "../../lib/views"
 import type { TabKind } from "../../lib/viewKinds"
 import type { CaseMeta } from "../../lib/api"
-import type { HostNode } from "../canvas/types"
-import { isHostNode } from "../canvas/types"
+import { hostDisplayName, isHostNode, type CanvasNode } from "../canvas/nodeData"
 import type { Finding, Credential } from "../intel/types"
 
-// A go-anywhere entry in the command palette: a view, case, host, finding,
-// credential or action, each carrying how to run it.
 export type PaletteItem = {
   id: string
   label: string
@@ -19,7 +16,7 @@ export type PaletteDeps = {
   t: (key: string) => string
   cases: CaseMeta[]
   currentCase: string | null
-  nodes: HostNode[]
+  nodes: CanvasNode[]
   findings: Finding[]
   creds: Credential[]
   openView: (kind: TabKind) => void
@@ -47,7 +44,7 @@ export function buildPaletteItems(d: PaletteDeps): PaletteItem[] {
 
   for (const n of d.nodes) {
     if (!isHostNode(n)) continue
-    const label = n.data.hostname || n.data.ip || n.data.label
+    const label = hostDisplayName(n.data)
     if (!label) continue
     const sub = n.data.hostname && n.data.ip ? n.data.ip : undefined
     items.push({ id: `host:${n.id}`, label, sub, group: "hosts", run: () => d.selectHost(n.id) })

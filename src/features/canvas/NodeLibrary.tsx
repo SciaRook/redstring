@@ -1,31 +1,26 @@
-import { useMemo, useState, type DragEvent } from "react"
+import { useState, type DragEvent } from "react"
+import { useTranslation } from "react-i18next"
 import { Search } from "lucide-react"
-import { NODE_TYPES, NodeCategory, HostType } from "./types"
-import { nodeIcon } from "./nodes"
-
-const CATEGORY_LABEL: Record<NodeCategory, string> = {
-  endpoint: "Endpoints",
-  infrastructure: "Infrastructure",
-  service: "Services",
-  identity: "Identity",
-  structure: "Structure",
-}
-const CATEGORY_ORDER: NodeCategory[] = ["endpoint", "infrastructure", "service", "identity", "structure"]
+import { NODE_CATEGORIES, NODE_TYPES, nodeCategory, nodeIcon, type NodeType } from "./nodeTypes"
 
 export const NODE_DND_MIME = "application/redstring-node"
 
-export function NodeLibrary({ onPick, onClose }: { onPick: (t: HostType) => void; onClose: () => void }) {
-  const [q, setQ] = useState("")
-  const groups = useMemo(() => {
-    const query = q.trim().toLowerCase()
-    const match = (d: (typeof NODE_TYPES)[number]) =>
-      !query || d.label.toLowerCase().includes(query) || d.type.includes(query) || d.category.includes(query)
-    return CATEGORY_ORDER.map((cat) => ({ cat, items: NODE_TYPES.filter((d) => d.category === cat && match(d)) })).filter(
-      (g) => g.items.length > 0
-    )
-  }, [q])
+export function NodeLibrary({ onPick, onClose }: { onPick: (type: NodeType) => void; onClose: () => void }) {
+  const { t } = useTranslation()
+  const [query, setQuery] = useState("")
 
-  const onDragStart = (e: DragEvent, type: HostType) => {
+  const needle = query.trim().toLowerCase()
+  const matches = (type: NodeType) =>
+    !needle ||
+    t(`canvas.nodeTypes.${type}`).toLowerCase().includes(needle) ||
+    type.includes(needle) ||
+    t(`canvas.categories.${nodeCategory(type)}`).toLowerCase().includes(needle)
+  const groups = NODE_CATEGORIES.map((category) => ({
+    category,
+    types: NODE_TYPES.filter((type) => nodeCategory(type) === category && matches(type)),
+  })).filter((group) => group.types.length > 0)
+
+  const onDragStart = (e: DragEvent, type: NodeType) => {
     e.dataTransfer.setData(NODE_DND_MIME, type)
     e.dataTransfer.effectAllowed = "move"
   }
@@ -36,36 +31,36 @@ export function NodeLibrary({ onPick, onClose }: { onPick: (t: HostType) => void
         <Search size={13} />
         <input
           autoFocus
-          placeholder="Search nodes"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
+          placeholder={t("canvas.searchNodes")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") onClose()
           }}
         />
       </div>
       <div className="node-library-list">
-        {groups.map((g) => (
-          <div key={g.cat} className="node-library-group">
-            <div className="node-library-cat">{CATEGORY_LABEL[g.cat]}</div>
-            {g.items.map((d) => {
-              const Icon = nodeIcon(d.type)
+        {groups.map((group) => (
+          <div key={group.category} className="node-library-group">
+            <div className="node-library-cat">{t(`canvas.categories.${group.category}`)}</div>
+            {group.types.map((type) => {
+              const Icon = nodeIcon(type)
               return (
                 <button
-                  key={d.type}
+                  key={type}
                   className="node-library-item"
                   draggable
-                  onDragStart={(e) => onDragStart(e, d.type)}
-                  onClick={() => onPick(d.type)}
+                  onDragStart={(e) => onDragStart(e, type)}
+                  onClick={() => onPick(type)}
                 >
                   <Icon size={14} />
-                  <span>{d.label}</span>
+                  <span>{t(`canvas.nodeTypes.${type}`)}</span>
                 </button>
               )
             })}
           </div>
         ))}
-        {groups.length === 0 && <div className="node-library-empty">No matches</div>}
+        {groups.length === 0 && <div className="node-library-empty">{t("palette.noMatches")}</div>}
       </div>
     </div>
   )

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest"
 import { buildPaletteItems, filterItems, PaletteDeps } from "./paletteItems"
-import type { HostNode } from "../canvas/types"
+import type { CanvasNode } from "../canvas/nodeData"
 import type { Finding, Credential } from "../intel/types"
 
-function node(id: string, data: Partial<HostNode["data"]>): HostNode {
-  return { id, position: { x: 0, y: 0 }, data: { label: id, type: "windows", ...data } }
+function machine(id: string, fields: { hostname?: string; ip?: string }): CanvasNode {
+  return { id, position: { x: 0, y: 0 }, data: { label: id, type: "windows", status: "unscanned", ...fields } }
 }
 
 function deps(over: Partial<PaletteDeps>): PaletteDeps {
@@ -27,9 +27,9 @@ function deps(over: Partial<PaletteDeps>): PaletteDeps {
 
 describe("buildPaletteItems", () => {
   it("includes host nodes but not image nodes", () => {
-    const nodes = [
-      node("h1", { hostname: "dc01", ip: "10.0.0.1" }),
-      node("img", { type: "image", image: "shot.png" }),
+    const nodes: CanvasNode[] = [
+      machine("h1", { hostname: "dc01", ip: "10.0.0.1" }),
+      { id: "img", position: { x: 0, y: 0 }, data: { label: "img", type: "image", image: "shot.png" } },
     ]
     const hosts = buildPaletteItems(deps({ nodes })).filter((i) => i.group === "hosts")
     expect(hosts).toHaveLength(1)
@@ -64,7 +64,7 @@ describe("buildPaletteItems", () => {
 })
 
 describe("filterItems", () => {
-  const items = buildPaletteItems(deps({ nodes: [node("h1", { hostname: "dc01", ip: "10.0.0.1" })] }))
+  const items = buildPaletteItems(deps({ nodes: [machine("h1", { hostname: "dc01", ip: "10.0.0.1" })] }))
 
   it("returns all when the query is blank", () => {
     expect(filterItems(items, "  ")).toHaveLength(items.length)

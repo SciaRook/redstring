@@ -383,7 +383,49 @@
     "undo": "Undo",
     "redo": "Redo",
     "addNode": "Add node",
-    "find": "Find host"
+    "find": "Find host",
+    "searchNodes": "Search nodes",
+    "nodeTypes": {
+      "attacker": "Attacker",
+      "windows": "Windows",
+      "linux": "Linux",
+      "dc": "Domain Controller",
+      "web": "Web App",
+      "db": "Database",
+      "firewall": "Firewall",
+      "router": "Router",
+      "generic": "Host",
+      "switch": "Switch",
+      "vpn": "VPN",
+      "proxy": "Proxy / Jump",
+      "cloud": "Cloud Resource",
+      "wifi": "Wireless AP",
+      "fileshare": "File Share",
+      "mail": "Mail Server",
+      "adcs": "AD Certificate Services",
+      "user": "Domain User",
+      "container": "Container",
+      "k8s": "Kubernetes",
+      "esxi": "ESXi Host",
+      "group": "Subnet",
+      "note": "Note",
+      "command": "Command",
+      "image": "Image"
+    },
+    "categories": {
+      "endpoint": "Endpoints",
+      "infrastructure": "Infrastructure",
+      "service": "Services",
+      "identity": "Identity",
+      "structure": "Structure"
+    },
+    "status": {
+      "unscanned": "Unscanned",
+      "enumerated": "Enumerated",
+      "foothold": "Foothold",
+      "user": "User",
+      "root": "Root"
+    }
   },
   "inspector": {
     "empty": "Select a node or connection to edit it.",

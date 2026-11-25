@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { EdgeRouting, EdgeKind } from "../features/canvas/types"
+import type { EdgeRouting, EdgeKind } from "../features/canvas/edges"
 
 const GLOBAL_KEY = "rs.edgeRouting"
 const KIND_KEY = "rs.edgeRoutingByKind"

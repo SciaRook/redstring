@@ -1,66 +1,14 @@
 import { memo, useEffect, useMemo, useState } from "react"
-import { Handle, Position, NodeProps, NodeResizer, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
+import { Handle, Position, NodeProps, NodeResizer, type Node, useNodeConnections, useNodeId, useUpdateNodeInternals } from "@xyflow/react"
 import { convertFileSrc } from "@tauri-apps/api/core"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Server,
-  Monitor,
-  Terminal,
-  Crown,
-  Globe,
-  Database,
-  Shield,
-  Network,
-  Box,
-  StickyNote,
-  SquareTerminal,
-  Waypoints,
-  Lock,
-  Milestone,
-  Cloud,
-  Wifi,
-  FolderTree,
-  Mail,
-  FileKey,
-  Users,
-  Container,
-  ShipWheel,
-  Layers,
-  Image as ImageIcon,
-} from "lucide-react"
-import { HostData, HostNode, HostType, STATUS_COLOR, DotMeta, dotsForSide, nextDir, NodeIcon, nodeTypeDef } from "./types"
+import { ArrowLeft, ArrowRight, SquareTerminal, Image as ImageIcon } from "lucide-react"
+import { STATUS_COLOR, type GroupData, type ImageData, type MachineNode, type TextData } from "./nodeData"
+import { dotsForSide, nextDirection, type DotDirection, type DotMeta, type DotSide } from "./dots"
+import { nodeIcon } from "./nodeTypes"
 import { useCanvas } from "../../store/canvas"
 import { useApp, resolveImage, storageBase } from "../../store/app"
 
-const ICONS: Record<NodeIcon, typeof Server> = {
-  terminal: Terminal,
-  monitor: Monitor,
-  server: Server,
-  crown: Crown,
-  globe: Globe,
-  database: Database,
-  shield: Shield,
-  network: Network,
-  box: Box,
-  "sticky-note": StickyNote,
-  "square-terminal": SquareTerminal,
-  waypoints: Waypoints,
-  lock: Lock,
-  milestone: Milestone,
-  cloud: Cloud,
-  wifi: Wifi,
-  "folder-tree": FolderTree,
-  mail: Mail,
-  "file-key": FileKey,
-  users: Users,
-  container: Container,
-  "ship-wheel": ShipWheel,
-  layers: Layers,
-  image: ImageIcon,
-}
-
-function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
+function SideDots({ dots = {}, plain }: { dots?: Record<string, DotMeta>; plain?: boolean }) {
   const id = useNodeId()
   const updateNodeInternals = useUpdateNodeInternals()
   const { updateNode } = useCanvas()
@@ -71,7 +19,6 @@ function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
     if (c.source === id && c.sourceHandle) used.add(c.sourceHandle)
     if (c.target === id && c.targetHandle) used.add(c.targetHandle)
   }
-  const dots = data.dots ?? {}
   const hasMeta = (h: string) => !!(dots[h]?.iface || dots[h]?.dir)
   // A dot stays while it has a connection OR its own metadata
   const occupied = new Set(used)
@@ -86,13 +33,13 @@ function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
     if (id) updateNode(id, { dots: { ...dots, [h]: { ...dots[h], ...patch } } })
   }
   // Arrow direction depends on side
-  const glyph = (dir: "in" | "out" | undefined, side: "l" | "r") => {
+  const glyph = (dir: DotDirection | undefined, side: DotSide) => {
     if (!dir) return <span className="dot-dir-none" />
     const pointsRight = (dir === "out" && side === "r") || (dir === "in" && side === "l")
     return pointsRight ? <ArrowRight size={9} /> : <ArrowLeft size={9} />
   }
 
-  const renderDots = (ids: string[], side: "l" | "r") =>
+  const renderDots = (ids: string[], side: DotSide) =>
     ids.map((h, i) => {
       const top = `${((i + 1) / (ids.length + 1)) * 100}%`
       const meta = dots[h]
@@ -102,7 +49,7 @@ function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
           <Handle id={h} type="source" position={side === "l" ? Position.Left : Position.Right} style={{ top }} />
           {!plain && show && (
             <div className={`dot-chip ${side}`} style={{ top }} onClick={(e) => e.stopPropagation()}>
-              <button className="dot-dir nodrag nopan" title="ingress / egress" onClick={() => setMeta(h, { dir: nextDir(meta?.dir) })}>
+              <button className="dot-dir nodrag nopan" title="ingress / egress" onClick={() => setMeta(h, { dir: nextDirection(meta?.dir) })}>
                 {glyph(meta?.dir, side)}
               </button>
               {editing === h ? (
@@ -138,13 +85,13 @@ function SideDots({ data, plain }: { data: HostData; plain?: boolean }) {
   )
 }
 
-function HostNodeView({ data, selected }: NodeProps<HostNode>) {
+function HostNodeView({ data, selected }: NodeProps<MachineNode>) {
   const d = data
   const Icon = nodeIcon(d.type)
-  const ring = STATUS_COLOR[d.status ?? "unscanned"]
+  const ring = STATUS_COLOR[d.status]
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
-      <SideDots data={d} />
+      <SideDots dots={d.dots} />
       <div className="n-head">
         <span className="ring" style={{ background: ring }} />
         <Icon size={14} />
@@ -165,7 +112,7 @@ function HostNodeView({ data, selected }: NodeProps<HostNode>) {
   )
 }
 
-function GroupNodeView({ data, selected }: NodeProps<HostNode>) {
+function GroupNodeView({ data, selected }: NodeProps<Node<GroupData>>) {
   const d = data
   return (
     <div
@@ -190,20 +137,20 @@ function GroupNodeView({ data, selected }: NodeProps<HostNode>) {
           borderBottom: `1px dashed ${d.color || "var(--node-group-border)"}`,
         }}
       >
-        {d.label} {d.ip && <span className="mono">{d.ip}</span>}
+        {d.label}
       </div>
     </div>
   )
 }
 
-function NoteNodeView({ data, selected }: NodeProps<HostNode>) {
+function NoteNodeView({ data, selected }: NodeProps<Node<TextData>>) {
   const d = data
   return (
     <div
       className={`rf-node ${selected ? "sel" : ""}`}
       style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
-      <SideDots data={d} plain />
+      <SideDots dots={d.dots} plain />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
         {d.text || d.label || "note"}
       </div>
@@ -211,11 +158,11 @@ function NoteNodeView({ data, selected }: NodeProps<HostNode>) {
   )
 }
 
-function CommandNodeView({ data, selected }: NodeProps<HostNode>) {
+function CommandNodeView({ data, selected }: NodeProps<Node<TextData>>) {
   const d = data
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
-      <SideDots data={d} plain />
+      <SideDots dots={d.dots} plain />
       <div className="n-head">
         <SquareTerminal size={14} />
         <span>{d.label || "command"}</span>
@@ -227,7 +174,7 @@ function CommandNodeView({ data, selected }: NodeProps<HostNode>) {
   )
 }
 
-function ImageNodeView({ data, selected }: NodeProps<HostNode>) {
+function ImageNodeView({ data, selected }: NodeProps<Node<ImageData>>) {
   const d = data
   const { nameIndex, current, settings } = useApp()
   const src = useMemo(() => {
@@ -238,7 +185,7 @@ function ImageNodeView({ data, selected }: NodeProps<HostNode>) {
   return (
     <div className={`rf-node img-node ${selected ? "sel" : ""}`} style={d.color ? { borderColor: d.color } : undefined}>
       <NodeResizer minWidth={80} minHeight={60} isVisible={selected} keepAspectRatio />
-      <SideDots data={d} plain />
+      <SideDots dots={d.dots} plain />
       {src ? (
         <img src={src} alt={d.label || "image"} draggable={false} />
       ) : (
@@ -252,14 +199,10 @@ function ImageNodeView({ data, selected }: NodeProps<HostNode>) {
   )
 }
 
-export const nodeTypes = {
+export const nodeViews = {
   host: memo(HostNodeView),
   group: memo(GroupNodeView),
   note: memo(NoteNodeView),
   command: memo(CommandNodeView),
   image: memo(ImageNodeView),
-}
-
-export function nodeIcon(type: HostType): typeof Server {
-  return ICONS[nodeTypeDef(type).icon] ?? Box
 }

@@ -4,7 +4,7 @@ import { api, FindingTemplate } from "../../lib/api"
 import { fileToDataUrl } from "../../lib/file"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
-import { isHostNode } from "../canvas/types"
+import { hostDisplayName, isAddressedHost, isMachineNode } from "../canvas/nodeData"
 import {
   Finding,
   EvidenceItem,
@@ -72,8 +72,8 @@ export function FindingsTable() {
     up(f.id, { evidence: [...(f.evidence ?? []), item] })
   }
   const hostNodes = nodes
-    .filter((n) => isHostNode(n) && (n.data.ip || n.data.hostname))
-    .map((n) => ({ id: n.id, label: n.data.hostname || n.data.ip || n.data.label }))
+    .filter(isAddressedHost)
+    .map((n) => ({ id: n.id, label: hostDisplayName(n.data) }))
   const up = (id: string, patch: Partial<Finding>) =>
     setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
   const addFinding = () =>
@@ -173,7 +173,7 @@ export function FindingsTable() {
               <div className="asset-chips">
                 {(f.assets ?? []).map((id) => {
                   const node = nodes.find((n) => n.id === id)
-                  const label = node ? node.data.hostname || node.data.ip || node.data.label : id
+                  const label = node && isMachineNode(node) ? hostDisplayName(node.data) : id
                   return (
                     <span key={id} className="chip on" onClick={() => up(f.id, { assets: (f.assets ?? []).filter((x) => x !== id) })}>
                       {label} <X size={11} />

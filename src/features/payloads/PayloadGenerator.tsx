@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
+import { isMachineNode } from "../canvas/nodeData"
 import { useActivity } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
 import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
@@ -30,7 +31,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const { settings, activeTab, tabs } = useApp()
   const { nodes } = useCanvas()
-  const attacker = nodes.find((n) => n.data.role === "attacker" && n.data.ip)
+  const attacker = nodes.filter(isMachineNode).find((n) => n.data.role === "attacker" && n.data.ip)
   const [lhost, setLhost] = useState(attacker?.data.ip || settings?.lhost || "")
   const [lport, setLport] = useState(settings?.lport || "4444")
   const [group, setGroup] = usePersistentState<Group | "all">("rs.payloads.group", "reverse")

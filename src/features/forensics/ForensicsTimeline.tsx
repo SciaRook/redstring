@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { History, Trash2 } from "lucide-react"
 import { useTimeline, TIMELINE_PHASES, type TimelinePhase, phaseLabel } from "../../store/timeline"
 import { useCanvas } from "../../store/canvas"
-import { isHostNode } from "../canvas/types"
+import { hostDisplayName, isHostNode } from "../canvas/nodeData"
 import { EmptyState } from "../../lib/EmptyState"
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -26,7 +26,7 @@ export default function ForensicsTimeline() {
   const [filter, setFilter] = useState<TimelinePhase | "all">("all")
 
   const systems = useMemo(() => {
-    const names = nodes.filter(isHostNode).map((n) => n.data.hostname || n.data.ip || "").filter((s) => s !== "")
+    const names = nodes.filter(isHostNode).map((n) => hostDisplayName(n.data))
     return [...new Set(names)]
   }, [nodes])
 

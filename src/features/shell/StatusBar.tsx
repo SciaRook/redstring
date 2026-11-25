@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event"
 import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
-import { isHostNode } from "../canvas/types";
+import { isHostNode } from "../canvas/nodeData";
 import { useIntel } from "../../store/intel";
 import { FileText, Server, AlertTriangle, KeyRound, RefreshCw } from "lucide-react";
 

@@ -1,21 +1,20 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types"
-import { HostNode, isHostNode } from "../canvas/types"
+import { isAddressedHost, type CanvasNode } from "../canvas/nodeData"
 import { assetNames, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
 
-const REAL_HOST = (n: HostNode) => isHostNode(n) && (n.data.ip || n.data.hostname)
 
 function sortedFindings(findings: Finding[]): Finding[] {
   return [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 }
 
-export function reportData(nodes: HostNode[], findings: Finding[], creds: Credential[], redact = false) {
+export function reportData(nodes: CanvasNode[], findings: Finding[], creds: Credential[], redact = false) {
   return {
-    hosts: nodes.filter(REAL_HOST).map((n) => ({
+    hosts: nodes.filter(isAddressedHost).map((n) => ({
       label: n.data.hostname || n.data.label,
       ip: n.data.ip ?? "",
       os: n.data.os ?? "",
-      status: n.data.status ?? "unscanned",
+      status: n.data.status,
       ports: (n.data.ports ?? []).map((p) => ({ port: p.port, service: p.service })),
     })),
     findings: sortedFindings(findings).map((f) => ({
@@ -42,7 +41,7 @@ export function reportData(nodes: HostNode[], findings: Finding[], creds: Creden
   }
 }
 
-export function reportJson(nodes: HostNode[], findings: Finding[], creds: Credential[], redact = false): string {
+export function reportJson(nodes: CanvasNode[], findings: Finding[], creds: Credential[], redact = false): string {
   return JSON.stringify(reportData(nodes, findings, creds, redact), null, 2)
 }
 
@@ -54,18 +53,18 @@ function csv(header: string[], rows: string[][]): string {
   return [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")
 }
 
-export function hostsCsv(nodes: HostNode[]): string {
-  const rows = nodes.filter(REAL_HOST).map((n) => [
+export function hostsCsv(nodes: CanvasNode[]): string {
+  const rows = nodes.filter(isAddressedHost).map((n) => [
     n.data.hostname || n.data.label,
     n.data.ip ?? "",
     n.data.os ?? "",
-    n.data.status ?? "unscanned",
+    n.data.status,
     (n.data.ports ?? []).map((p) => p.port).join(" "),
   ])
   return csv(["label", "ip", "os", "status", "ports"], rows)
 }
 
-export function findingsCsv(findings: Finding[], nodes: HostNode[]): string {
+export function findingsCsv(findings: Finding[], nodes: CanvasNode[]): string {
   const rows = sortedFindings(findings).map((f) => [
     f.title,
     f.severity,

@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas, contextFrom } from "../../store/canvas";
+import { isMachineNode } from "../canvas/nodeData";
 import { useActivity } from "../../store/activity";
 import { Rule } from "../../lib/api";
 import { render, evalWhen, Context } from "../../lib/template";
@@ -82,7 +83,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
 
   const drawTunnel = (rule: Rule, ctx: Context) => {
     if (!rule.tunnel) return
-    const roleNode = (role: string) => nodes.find((n) => n.data.role === role)
+    const roleNode = (role: string) => nodes.filter(isMachineNode).find((n) => n.data.role === role)
     const from = roleNode(rule.tunnel.from)
     const to = roleNode(rule.tunnel.to)
     const listen = render(rule.tunnel.listen, ctx).text

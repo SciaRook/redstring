@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest"
 import { nodeMatches } from "./filter"
-import { HostData, HostNode } from "./types"
+import type { CanvasNode, NodeData } from "./nodeData"
 
-const node = (data: HostData): HostNode => ({ id: "n", position: { x: 0, y: 0 }, data })
+const node = (data: NodeData): CanvasNode => ({ id: "n", position: { x: 0, y: 0 }, data })
 
 describe("nodeMatches", () => {
-  const web = node({ label: "web01", type: "generic", ip: "10.0.0.5", hostname: "web01.corp" })
+  const web = node({ label: "web01", type: "generic", status: "unscanned", ip: "10.0.0.5", hostname: "web01.corp" })
 
   it("matches on label, ip or hostname, case-insensitively", () => {
     expect(nodeMatches(web, "WEB")).toBe(true)
@@ -18,6 +18,6 @@ describe("nodeMatches", () => {
   })
 
   it("an empty query matches everything", () => {
-    expect(nodeMatches(node({ label: "", type: "note" }), "  ")).toBe(true)
+    expect(nodeMatches(node({ label: "", type: "note", text: "" }), "  ")).toBe(true)
   })
 })

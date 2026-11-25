@@ -1,40 +1,37 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types";
-import { HostNode, isHostNode } from "../canvas/types";
+import { hostDisplayName, isAddressedHost, isMachineNode, type CanvasNode } from "../canvas/nodeData";
 import { baseScore, parseVector } from "../../lib/cvss";
 
 export const REDACTED = "[redacted]"
 
-function hostLabel(n: HostNode): string {
-  return n.data.hostname || n.data.ip || n.data.label
-}
-
-export function assetNames(f: Finding, nodes: HostNode[]): string {
-  const labels = (f.assets ?? [])
-    .map((id) => nodes.find((n) => n.id === id))
-    .filter((n): n is HostNode => !!n)
-    .map(hostLabel)
+export function assetNames(f: Finding, nodes: CanvasNode[]): string {
+  const machines = new Map(nodes.filter(isMachineNode).map((n) => [n.id, n.data]))
+  const labels = (f.assets ?? []).flatMap((id) => {
+    const machine = machines.get(id)
+    return machine ? [hostDisplayName(machine)] : []
+  })
   return labels.length ? labels.join(", ") : f.host ?? ""
 }
 
-export function hostTable(nodes: HostNode[]): string {
-  const hosts = nodes.filter((n) => isHostNode(n) && (n.data.ip || n.data.hostname))
+export function hostTable(nodes: CanvasNode[]): string {
+  const hosts = nodes.filter(isAddressedHost)
   if (hosts.length === 0) return "_No hosts recorded._"
   const rows = hosts.map((n) => {
     const d = n.data
     const ports = (d.ports ?? []).map((p) => p.port).join(", ")
-    return `| ${d.hostname || d.label} | ${d.ip ?? ""} | ${d.os ?? ""} | ${d.status ?? "unscanned"} | ${ports} |`
+    return `| ${d.hostname || d.label} | ${d.ip ?? ""} | ${d.os ?? ""} | ${d.status} | ${ports} |`
   })
   return ["| Host | IP | OS | Status | Open ports |", "|---|---|---|---|---|", ...rows].join("\n")
 }
 
-export function findingsTable(findings: Finding[], nodes: HostNode[]): string {
+export function findingsTable(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
   const rows = sorted.map((f) => `| ${f.title || "(untitled)"} | ${f.severity} | ${assetNames(f, nodes)} | ${f.status} |`)
   return ["| Finding | Severity | Host | Status |", "|---|---|---|---|", ...rows].join("\n")
 }
 
-export function findingsDetail(findings: Finding[], nodes: HostNode[]): string {
+export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
   return sorted

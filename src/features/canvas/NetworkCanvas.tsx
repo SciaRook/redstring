@@ -23,7 +23,7 @@ import {
 import { toPng, toJpeg } from "html-to-image"
 import { NodeLibrary, NODE_DND_MIME } from "./NodeLibrary"
 import { loadViewport, saveViewport } from "./viewport"
-import { nodeTypes } from "./nodes"
+import { nodeViews } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
 import { useIntel } from "../../store/intel"
@@ -31,7 +31,11 @@ import { useActivity } from "../../store/activity"
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
-import { HostNode, HostData, RedEdge, HostType, nodeTypeDef, EDGE_PATH_TYPE, resolveRouting, sideContiguous, reparent, STATUS_COLOR } from "./types"
+import { HOST_STATUSES, STATUS_COLOR, isGroupNode, newNodeData, type CanvasNode, type NodeData } from "./nodeData"
+import { isNodeType, nodeView, type NodeType } from "./nodeTypes"
+import { EDGE_PATH_TYPE, resolveRouting, type CanvasEdge } from "./edges"
+import { handleSide, sideContiguous, type DotDirection } from "./dots"
+import { reparent } from "./layout"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
 import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search, Palette } from "lucide-react"
@@ -44,7 +48,8 @@ function newId() {
   return `n${(idSeq++).toString(36)}`
 }
 
-// Browser file picker for images; the tauri dialog returns a path, we need the bytes.
+// Browser file picker for images
+// The tauri dialog returns a path, grab the bytes from it
 function pickImageFile(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input")
@@ -55,13 +60,16 @@ function pickImageFile(): Promise<File | null> {
   })
 }
 
+const GROUP_SIZE = { width: 260, height: 180 }
+
 function CanvasLegend() {
+  const { t } = useTranslation()
   return (
     <div className="canvas-legend">
-      {Object.entries(STATUS_COLOR).map(([status, color]) => (
+      {HOST_STATUSES.map((status) => (
         <span key={status} className="legend-row">
-          <span className="ring" style={{ background: color }} />
-          {status}
+          <span className="ring" style={{ background: STATUS_COLOR[status] }} />
+          {t(`canvas.status.${status}`)}
         </span>
       ))}
     </div>
@@ -117,7 +125,7 @@ function Flow() {
     if (!path) return
     const el = document.querySelector<HTMLElement>(".react-flow__viewport")
     if (!el) return
-    // Fit the whole graph at 1:1 regardless of current pan/zoom.
+    // Fit the whole graph at 1:1 regardless of current pan/zoom
     const bounds = getNodesBounds(nodes)
     const pad = 40
     const width = Math.ceil(bounds.width + pad * 2)
@@ -143,7 +151,7 @@ function Flow() {
     setTimeout(() => setNote(""), 4000)
   }, [nodes, caseName, t])
 
-  const styledEdges = useMemo<RedEdge[]>(
+  const styledEdges = useMemo<CanvasEdge[]>(
     () => {
       const tunnelC = cssColor("--warn", "#d29922")
       const pivotC = cssColor("--accent", "#e23b3b")
@@ -174,7 +182,7 @@ function Flow() {
   )
 
   const sortedNodes = useMemo(
-    () => [...nodes].sort((a, b) => (a.type === "group" ? 0 : 1) - (b.type === "group" ? 0 : 1)),
+    () => [...nodes].sort((a, b) => (isGroupNode(a) ? 0 : 1) - (isGroupNode(b) ? 0 : 1)),
     [nodes]
   )
 
@@ -186,26 +194,26 @@ function Flow() {
   }, [sortedNodes, filter])
 
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) => {
+    (changes: NodeChange<CanvasNode>[]) => {
       if (changes.some((c) => c.type === "position" && c.dragging) && !dragStart) {
         commit()
         setDragStart(true)
       }
       if (changes.every((c) => c.type !== "position" || !c.dragging)) setDragStart(false)
-      setGraph(applyNodeChanges(changes, nodes) as HostNode[], edges)
+      setGraph(applyNodeChanges(changes, nodes), edges)
     },
     [nodes, edges, setGraph, commit, dragStart]
   )
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => setGraph(nodes, applyEdgeChanges(changes, edges) as RedEdge[]),
+    (changes: EdgeChange<CanvasEdge>[]) => setGraph(nodes, applyEdgeChanges(changes, edges)),
     [nodes, edges, setGraph]
   )
 
   const onConnect = useCallback(
     (c: Connection) => {
       // First time a dot is used, mark ingress/egress
-      const mark = (data: HostData, handle: string | null, dir: "in" | "out"): HostData => {
+      const mark = (data: NodeData, handle: string | null, dir: DotDirection): NodeData => {
         if (!handle) return data
         const dots = data.dots ?? {}
         if (dots[handle]?.dir) return data
@@ -219,7 +227,7 @@ function Flow() {
       })
       setGraph(
         withDir,
-        addEdge({ ...c, id: newId(), data: { kind: "network", style: "solid" } }, edges) as RedEdge[],
+        addEdge<CanvasEdge>({ ...c, id: newId(), data: { kind: "network", style: "solid" } }, edges),
         true
       )
     },
@@ -227,31 +235,31 @@ function Flow() {
   )
 
   const onReconnect = useCallback(
-    (oldEdge: RedEdge, newConn: Connection) => {
-      const next = reconnectEdge(oldEdge, newConn, edges) as RedEdge[]
+    (oldEdge: CanvasEdge, newConn: Connection) => {
+      const next = reconnectEdge(oldEdge, newConn, edges)
       const movedSource = newConn.source !== oldEdge.source || newConn.sourceHandle !== oldEdge.sourceHandle
       const vacNode = movedSource ? oldEdge.source : oldEdge.target
       const vacHandle = movedSource ? oldEdge.sourceHandle : oldEdge.targetHandle
-      if (vacHandle && !sideContiguous(next, vacNode, vacHandle[0] as "l" | "r")) return
+      const vacSide = vacHandle ? handleSide(vacHandle) : undefined
+      if (vacSide && !sideContiguous(next, vacNode, vacSide)) return
       setGraph(nodes, next, true)
     },
     [nodes, edges, setGraph]
   )
 
   const create = useCallback(
-    (type: HostType, pos?: { x: number; y: number }) => {
-      const def = nodeTypeDef(type)
+    (type: Exclude<NodeType, "image">, pos?: { x: number; y: number }) => {
       const at = pos ?? rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
       const position = pos ? at : { x: at.x + Math.random() * 60, y: at.y + Math.random() * 60 }
       addNode({
         id: newId(),
-        type: def.view,
+        type: nodeView(type),
         position,
-        data: { label: def.label, type, os: def.os ?? "", status: "unscanned" },
-        ...(def.view === "group" ? { style: { width: 260, height: 180 } } : {}),
+        data: newNodeData(type, t(`canvas.nodeTypes.${type}`)),
+        ...(type === "group" ? { style: GROUP_SIZE } : {}),
       })
     },
-    [rf, addNode]
+    [rf, addNode, t]
   )
 
   const addImage = useCallback(
@@ -278,7 +286,7 @@ function Flow() {
   )
 
   const pick = useCallback(
-    (type: HostType) => {
+    (type: NodeType) => {
       if (type === "image") void addImage()
       else create(type)
       setLibOpen(false)
@@ -295,8 +303,8 @@ function Flow() {
         for (const f of images) void addImage(pos, f)
         return
       }
-      const type = e.dataTransfer.getData(NODE_DND_MIME) as HostType
-      if (!type) return
+      const type = e.dataTransfer.getData(NODE_DND_MIME)
+      if (!isNodeType(type)) return
       if (type === "image") void addImage(pos)
       else create(type, pos)
       setLibOpen(false)
@@ -304,7 +312,7 @@ function Flow() {
     [rf, create, addImage]
   )
 
-  // Paste an image to drop it on the canvas, unless an input/textarea has focus.
+  // Paste an image to drop it on the canvas, unless an input/textarea has focus
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const el = e.target as HTMLElement | null
@@ -328,7 +336,7 @@ function Flow() {
   }, [])
 
   const onDragStop = useCallback(
-    (node: HostNode) => {
+    (node: CanvasNode) => {
       const cur = useCanvas.getState().nodes
       const next = reparent(cur, node.id)
       if (next !== cur) setGraph(next, useCanvas.getState().edges, true)
@@ -379,7 +387,7 @@ function Flow() {
             key={caseName}
             nodes={displayNodes}
             edges={styledEdges}
-            nodeTypes={nodeTypes}
+            nodeTypes={nodeViews}
             edgeTypes={edgeTypes}
             elevateNodesOnSelect={false}
             onNodesChange={onNodesChange}
@@ -400,7 +408,7 @@ function Flow() {
             deleteKeyCode={["Delete", "Backspace"]}
             multiSelectionKeyCode={["Shift", "Control", "Meta"]}
             onNodesDelete={() => commit()}
-            onNodeDragStop={(_, node) => onDragStop(node as HostNode)}
+            onNodeDragStop={(_, node) => onDragStop(node)}
             minZoom={0.2}
             snapToGrid
             snapGrid={[15, 15]}
@@ -408,12 +416,12 @@ function Flow() {
           >
             <Background gap={16} color={cssColor("--surface-2", "#1b222c")} />
             <Controls />
-            <MiniMap
+            <MiniMap<CanvasNode>
               pannable
               zoomable
               style={{ background: "var(--surface-1)" }}
-              nodeColor={(n) => (n.type === "group" ? "transparent" : cssColor("--line", "#2b3542"))}
-              nodeStrokeColor={(n) => (n.type === "group" ? cssColor("--node-group-border", "#5a7bb0") : "transparent")}
+              nodeColor={(n) => (isGroupNode(n) ? "transparent" : cssColor("--line", "#2b3542"))}
+              nodeStrokeColor={(n) => (isGroupNode(n) ? cssColor("--node-group-border", "#5a7bb0") : "transparent")}
               nodeStrokeWidth={2}
               maskColor="rgba(0,0,0,0.5)"
             />

@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { reparent } from "./types";
-import { HostNode } from "./types";
+import { reparent } from "./layout";
+import type { CanvasNode } from "./nodeData";
 
-const group = (id: string, x: number, y: number, w: number, h: number): HostNode => ({
+const group = (id: string, x: number, y: number, w: number, h: number): CanvasNode => ({
   id, position: { x, y }, data: { label: id, type: "group" }, measured: { width: w, height: h },
 })
-const host = (id: string, x: number, y: number, parentId?: string): HostNode => ({
-  id, position: { x , y }, parentId, data: { label: id, type: "linux" }, measured: { width: 40, height: 20 },
+const host = (id: string, x: number, y: number, parentId?: string): CanvasNode => ({
+  id, position: { x , y }, parentId, data: { label: id, type: "linux", status: "unscanned" }, measured: { width: 40, height: 20 },
 })
 
 describe("reparent", () => {
