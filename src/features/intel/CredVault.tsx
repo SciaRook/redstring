@@ -1,10 +1,11 @@
-import { Fragment, useMemo, useState } from "react"
+import { Fragment, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIntel } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
-import { isMachineNode } from "../canvas/nodeData"
+import { hostDisplayName, isMachineNode } from "../canvas/nodeData"
+import { machineTypeDef } from "../canvas/nodeTypes"
 import { useActivity } from "../../store/activity"
-import { Credential, SECRET_TYPES, HASH_FORMATS, newId } from "./types"
+import { Credential, SECRET_TYPES, HASH_FORMATS, accountLabel, newCredential } from "./types"
 import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
@@ -14,72 +15,33 @@ const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
 
 export function CredVault() {
   const { t } = useTranslation()
-  const { creds, setCreds } = useIntel()
+  const { creds, setCreds, addCredential, setWorksOn } = useIntel()
   const { nodes } = useCanvas()
   const addActivity = useActivity((s) => s.add)
-  const machines = nodes.filter(isMachineNode)
-  const hosts = machines.flatMap((n) =>
-    n.data.ip ? [{ ip: n.data.ip, label: n.data.label, hostname: n.data.hostname }] : []
-  )
+  const credentialNodes = nodes.filter(isMachineNode).filter((n) => machineTypeDef(n.data.type).sections.includes("credentials"))
   const [open, setOpen] = useState<string | null>(null)
   const [reveal, setReveal] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const hashCreds = creds.filter((c) => c.type === "hash")
-  const credLabel = (c: Credential) => `${c.domain ? `${c.domain}\\` : ""}${c.username || t("intel.creds.noUser")}`
 
   const addCracked = (hash: Credential) => {
-    const id = newId("c")
-    setCreds([
-      {
-        id,
-        username: hash.username,
-        secret: "",
-        type: "password",
-        domain: hash.domain,
-        source: hash.source,
-        worksOn: hash.worksOn,
-        notes: "",
-        crackedFrom: hash.id,
-        capturedVia: "cracked",
-      },
-      ...creds,
-    ])
-    setOpen(id)
+    const cracked = newCredential({
+      username: hash.username,
+      domain: hash.domain,
+      source: hash.source,
+      worksOn: hash.worksOn,
+      crackedFrom: hash.id,
+      capturedVia: "cracked",
+    })
+    addCredential(cracked)
+    setOpen(cracked.id)
     addActivity(t("intel.activity.auto.cracked", { user: hash.username || t("intel.creds.noUser") }), "cred")
   }
-
-  const harvested = useMemo(() => {
-    const out: Credential[] = []
-    for (const n of machines) {
-      const d = n.data
-      if (!d.user && !d.pass && !d.hash) continue
-      out.push({
-        id: `node-${n.id}`,
-        username: d.user ?? "",
-        secret: d.pass || d.hash || "",
-        type: d.hash && !d.pass ? "hash" : "password",
-        domain: d.domain ?? "",
-        source: d.label,
-        worksOn: d.ip ? [d.ip] : [],
-        notes: "from canvas node",
-      })
-    }
-    return out.filter((h) => !creds.some((c) => c.username === h.username && c.secret === h.secret))
-  }, [nodes, creds])
 
   const up = (id: string, patch: Partial<Credential>) =>
     setCreds(creds.map((c) => (c.id === id ? { ...c, ...patch } : c)))
 
-  const addCred = () =>
-    setCreds([
-      { id: newId("c"), username: "", secret: "", type: "password", domain: "", source: "", worksOn: [], notes: "" },
-      ...creds,
-    ])
-
-  const toggleHost = (c: Credential, ip: string) => {
-    const worksOn = c.worksOn.includes(ip) ? c.worksOn.filter((h) => h !== ip) : [...c.worksOn, ip]
-    up(c.id, { worksOn })
-  }
+  const addCred = () => addCredential(newCredential())
 
   return (
     <div className="panel u-flex-1">
@@ -153,16 +115,19 @@ export function CredVault() {
               </td>
               <td>
                 <div className="cred-hosts">
-                  {hosts.map((h) => (
-                    <span
-                      key={h.ip}
-                      className={`chip ${c.worksOn.includes(h.ip) ? "on" : ""}`}
-                      title={h.label}
-                      onClick={() => toggleHost(c, h.ip)}
-                    >
-                      {h.hostname ? `${h.ip} · ${h.hostname}` : h.ip}
-                    </span>
-                  ))}
+                  {credentialNodes.map((n) => {
+                    const works = c.worksOn.includes(n.id)
+                    return (
+                      <span
+                        key={n.id}
+                        className={`chip ${works ? "on" : ""}`}
+                        title={n.data.label}
+                        onClick={() => setWorksOn(c.id, n.id, !works)}
+                      >
+                        {hostDisplayName(n.data)}
+                      </span>
+                    )
+                  })}
                 </div>
               </td>
               <td className="cred-actions-cell">
@@ -207,7 +172,7 @@ export function CredVault() {
                           {hashCreds
                             .filter((h) => h.id !== c.id)
                             .map((h) => (
-                              <option key={h.id} value={h.id}>{credLabel(h)}</option>
+                              <option key={h.id} value={h.id}>{accountLabel(h, t("intel.creds.noUser"))}</option>
                             ))}
                         </select>
                       </div>
@@ -248,23 +213,6 @@ export function CredVault() {
           ))}
         </tbody>
       </table>
-      )}
-
-      {harvested.length > 0 && (
-        <>
-          <div className="section-label">{t("intel.creds.fromCanvas")}</div>
-          {harvested.map((h) => (
-            <div key={h.id} className="harvest-row">
-              <span className="mono u-flex-1">
-                {h.domain ? `${h.domain}\\` : ""}
-                {h.username || t("intel.creds.noUser")} : {reveal ? h.secret : "••••••••"} <span className="tag">{h.source}</span>
-              </span>
-              <button className="icon-btn" onClick={() => setCreds([{ ...h, id: newId("c") }, ...creds])}>
-                <Download size={13} /> {t("intel.creds.addToVault")}
-              </button>
-            </div>
-          ))}
-        </>
       )}
     </div>
   )

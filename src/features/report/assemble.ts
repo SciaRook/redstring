@@ -7,12 +7,17 @@ import { markdownTable } from "../../lib/markdownTable";
 
 export const REDACTED = "[redacted]"
 
-export function assetNames(f: Finding, nodes: CanvasNode[]): string {
+// IDs of deleted nodes are skipped
+export function machineNames(ids: string[], nodes: CanvasNode[]): string[] {
   const machines = new Map(nodes.filter(isMachineNode).map((n) => [n.id, n.data]))
-  const labels = (f.assets ?? []).flatMap((id) => {
+  return ids.flatMap((id) => {
     const machine = machines.get(id)
     return machine ? [hostDisplayName(machine)] : []
   })
+}
+
+export function assetNames(f: Finding, nodes: CanvasNode[]): string {
+  const labels = machineNames(f.assets ?? [], nodes)
   return labels.length ? labels.join(", ") : f.host ?? ""
 }
 
@@ -96,13 +101,13 @@ export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string
     .join("\n\n")
 }
 
-export function credsAppendix(creds: Credential[], redact = false): string {
+export function credsAppendix(creds: Credential[], nodes: CanvasNode[], redact = false): string {
   if (creds.length === 0) return "_No credentials recorded._"
   const rows = creds.map((c) => [
     `${c.domain ? c.domain + "\\\\" : ""}${c.username}`,
     redact ? REDACTED : c.secret,
     c.type,
-    c.worksOn.join(", "),
+    machineNames(c.worksOn, nodes).join(", "),
   ])
   return markdownTable(["Account", "Secret", "Type", "Works on"], rows)
 }

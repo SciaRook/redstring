@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import { evalWhen, render } from "./template"
 import { contextFrom, nodeToVars } from "./templateContext"
 import type { MachineData } from "../features/canvas/nodeData"
+import { newCredential } from "../features/intel/types"
 
 const dc: MachineData = {
   label: "DC01",
@@ -28,6 +29,26 @@ describe("nodeToVars", () => {
 
   it("joins a list with commas and leaves empty values out", () => {
     expect(nodeToVars(user)).toEqual({ groups: "Domain Users,SQL Admins" })
+  })
+
+  it("takes the user and password from the credential", () => {
+    const credential = newCredential({ username: "svc_sql", secret: "Summer2024!" })
+    expect(nodeToVars(user, credential)).toMatchObject({ user: "svc_sql", pass: "Summer2024!" })
+    expect(nodeToVars(user, credential)).not.toHaveProperty("hash")
+  })
+
+  it("puts a hash credential in hash, not pass", () => {
+    const credential = newCredential({ username: "svc_sql", secret: "8846f7ea", type: "hash" })
+    expect(nodeToVars(user, credential)).toMatchObject({ user: "svc_sql", hash: "8846f7ea" })
+    expect(nodeToVars(user, credential)).not.toHaveProperty("pass")
+  })
+})
+
+describe("credentials as command tokens", () => {
+  it("fills {{target.user}} and {{target.pass}} from the vault", () => {
+    const credential = newCredential({ username: "svc_sql", secret: "Summer2024!", worksOn: ["user"] })
+    const context = contextFrom([{ id: "user", position: { x: 0, y: 0 }, data: user }], {}, {}, {}, [credential])
+    expect(render("-u {{target.user}} -p {{target.pass}}", context).text).toBe("-u svc_sql -p Summer2024!")
   })
 })
 

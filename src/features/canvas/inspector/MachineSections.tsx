@@ -12,9 +12,10 @@ import {
   type MachinePatch,
 } from "../nodeData"
 import { OPERATING_SYSTEMS, machineTypeDef, type MachineSection } from "../nodeTypes"
-import { SecretInput, TextInput } from "./inputs"
+import { TextInput } from "./inputs"
 import TypeFields from "./TypeFields"
 import PortsSection from "./PortsSection"
+import CredentialsSection from "./CredentialsSection"
 
 const NO_OPERATING_SYSTEM = "-"
 
@@ -55,13 +56,7 @@ export default function MachineSections({ id, data }: SectionProps) {
         <TextInput label={t("inspector.domain")} value={data.domain ?? ""} onChange={(domain) => update({ domain })} mono />
       )}
       <TypeFields id={id} data={data} />
-      {has("credentials") && (
-        <>
-          <TextInput label={t("inspector.user")} value={data.user ?? ""} onChange={(user) => update({ user })} mono />
-          <SecretInput label={t("inspector.password")} value={data.pass ?? ""} onChange={(pass) => update({ pass })} />
-          <TextInput label={t("inspector.ntHash")} value={data.hash ?? ""} onChange={(hash) => update({ hash })} mono />
-        </>
-      )}
+      {has("credentials") && <CredentialsSection id={id} data={data} />}
       {has("ports") && <PortsSection id={id} data={data} />}
     </>
   )

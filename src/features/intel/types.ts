@@ -94,3 +94,21 @@ export const SEVERITY_COLOR: Record<Severity, string> = {
 export function newId(prefix: string): string {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
 }
+
+export function newCredential(details: Partial<Omit<Credential, "id">> = {}): Credential {
+  return { id: newId("c"), username: "", secret: "", type: "password", domain: "", source: "", worksOn: [], notes: "", ...details }
+}
+
+export function accountLabel(credential: Credential, noUserText: string): string {
+  const domain = credential.domain ? `${credential.domain}\\` : ""
+  return `${domain}${credential.username || noUserText}`
+}
+
+export function linkedCredentials(nodeId: string, creds: Credential[]): Credential[] {
+  return creds.filter((credential) => credential.worksOn.includes(nodeId))
+}
+
+export function primaryCredential(nodeId: string, chosenId: string | undefined, creds: Credential[]): Credential | undefined {
+  const linked = linkedCredentials(nodeId, creds)
+  return linked.find((credential) => credential.id === chosenId) ?? (linked.length === 1 ? linked[0] : undefined)
+}

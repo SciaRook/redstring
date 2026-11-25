@@ -1,6 +1,6 @@
 import { Credential, Finding, SEVERITIES } from "../intel/types"
 import { isAddressedHost, type CanvasNode } from "../canvas/nodeData"
-import { assetNames, nodeDetails, REDACTED } from "./assemble"
+import { assetNames, machineNames, nodeDetails, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
 
 
@@ -41,7 +41,7 @@ export function reportData(nodes: CanvasNode[], findings: Finding[], creds: Cred
       type: c.type,
       domain: c.domain,
       source: c.source,
-      worksOn: c.worksOn,
+      worksOn: machineNames(c.worksOn, nodes),
     })),
   }
 }
@@ -88,7 +88,14 @@ export function findingsCsv(findings: Finding[], nodes: CanvasNode[]): string {
   )
 }
 
-export function credsCsv(creds: Credential[], redact = false): string {
-  const rows = creds.map((c) => [c.username, redact ? REDACTED : c.secret, c.type, c.domain, c.source, c.worksOn.join(" ")])
+export function credsCsv(creds: Credential[], nodes: CanvasNode[], redact = false): string {
+  const rows = creds.map((c) => [
+    c.username,
+    redact ? REDACTED : c.secret,
+    c.type,
+    c.domain,
+    c.source,
+    machineNames(c.worksOn, nodes).join(" "),
+  ])
   return csv(["username", "secret", "type", "domain", "source", "worksOn"], rows)
 }

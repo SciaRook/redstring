@@ -1483,13 +1483,6 @@ h4 {
   border-color: var(--accent);
 }
 
-.harvest-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-1);
-}
-
 .finding-title {
   flex: 1;
   border: none;
@@ -1882,6 +1875,38 @@ h4 {
   font-size: var(--fz-sm);
   font-weight: var(--fw-semibold);
   color: var(--text-dim);
+}
+
+.insp-cred {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.insp-cred-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  cursor: pointer;
+}
+
+.insp-cred-pick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-cred-secret {
+  color: var(--text-dim);
+}
+
+.insp-cred-new {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--sp-1);
 }
 
 .check-item {

@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next"
 import { Copy } from "lucide-react"
 import { useCanvas } from "../../../store/canvas"
 import { useApp } from "../../../store/app"
+import { useIntel } from "../../../store/intel"
 import { render, type Context } from "../../../lib/template"
 import { nodeToVars } from "../../../lib/templateContext"
+import { primaryCredential } from "../../intel/types"
 import type { MachineData, Port } from "../nodeData"
 
 function portsToText(ports: Port[]): string {
@@ -59,6 +61,7 @@ function NextSteps({ id, data }: { id: string; data: MachineData }) {
   const { t } = useTranslation()
   const { rules, serviceMap, settings } = useApp()
   const { updateMachine } = useCanvas()
+  const creds = useIntel((s) => s.creds)
   const ports = data.ports ?? []
   const entries = serviceMap.filter((entry) =>
     ports.some((port) => port.port === entry.port || (entry.service && port.service.toLowerCase().includes(entry.service)))
@@ -67,7 +70,7 @@ function NextSteps({ id, data }: { id: string; data: MachineData }) {
 
   const context: Context = {
     inputs: {},
-    roles: { target: nodeToVars(data) },
+    roles: { target: nodeToVars(data, primaryCredential(id, data.primaryCredentialId, creds)) },
     vars: {},
     settings: { lhost: settings?.lhost, lport: settings?.lport },
   }

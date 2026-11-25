@@ -114,8 +114,16 @@ describe("report assemble", () => {
 
   it("creds appendix redacts the secret when asked", () => {
     const creds: Credential[] = [{ id: "c", username: "admin", secret: "hunter2", type: "password", domain: "", source: "", worksOn: [], notes: "" }]
-    expect(credsAppendix(creds, true)).toContain("[redacted]")
-    expect(credsAppendix(creds, true)).not.toContain("hunter2")
-    expect(credsAppendix(creds)).toContain("hunter2")
+    expect(credsAppendix(creds, nodes, true)).toContain("[redacted]")
+    expect(credsAppendix(creds, nodes, true)).not.toContain("hunter2")
+    expect(credsAppendix(creds, nodes)).toContain("hunter2")
+  })
+
+  it("creds appendix names the hosts a credential works on and skips deleted ones", () => {
+    const creds: Credential[] = [
+      { id: "c", username: "admin", secret: "x", type: "password", domain: "", source: "", worksOn: ["1", "gone"], notes: "" },
+    ]
+    expect(credsAppendix(creds, nodes)).toContain("| 10.0.0.5 |")
+    expect(credsAppendix(creds, nodes)).not.toContain("gone")
   })
 })

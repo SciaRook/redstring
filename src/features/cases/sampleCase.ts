@@ -6,7 +6,7 @@ import type { CanvasEdge } from "../canvas/edges"
 import type { Credential, Finding } from "../intel/types"
 import { newId } from "../intel/types"
 
-const NAME = "Sample: Meridian"
+const NAME = "Sample Case Meridian"
 const KIND = "htb"
 const DESCRIPTION = "Example engagement. Delete it any time."
 const TARGETS = ["web01", "DC01"]
@@ -25,7 +25,7 @@ function nodes(): CanvasNode[] {
       position: { x: 440, y: 80 },
       data: {
         label: "web01", type: "linux", role: "target", ip: "10.10.11.5", hostname: "web01", os: "linux",
-        status: "foothold", user: "www-data",
+        status: "foothold",
         ports: [{ port: "22", service: "OpenSSH 8.9" }, { port: "80", service: "nginx 1.18" }],
       },
     },
@@ -85,7 +85,7 @@ function creds(): Credential[] {
   return [
     {
       id: newId("c"), username: "svc_web", secret: "Summer2024!", type: "password", domain: "MERIDIAN",
-      source: "config.php on web01", worksOn: ["web01"], notes: "Recovered from a world-readable config file.",
+      source: "config.php on web01", worksOn: ["sample-dc01"], notes: "Recovered from a world-readable config file.",
     },
   ]
 }

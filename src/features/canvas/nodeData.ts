@@ -44,9 +44,7 @@ export type MachineData = CommonNodeData & {
   hostname?: string
   os?: OperatingSystem
   domain?: string
-  user?: string
-  pass?: string
-  hash?: string
+  primaryCredentialId?: string
   ports?: Port[]
   checklist?: Record<string, boolean>
   fields?: FieldValues

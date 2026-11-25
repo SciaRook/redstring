@@ -9,6 +9,8 @@ interface IntelStore {
   findings: Finding[]
   load: (caseName: string) => Promise<void>
   setCreds: (creds: Credential[]) => void
+  addCredential: (credential: Credential) => void
+  setWorksOn: (credentialId: string, nodeId: string, works: boolean) => void
   setFindings: (findings: Finding[]) =>  void
   mergeFindings: (imported: ImportedFinding[]) => number
   mergeCreds: (parsed: Omit<Credential, "id">[]) => number
@@ -40,6 +42,13 @@ export const useIntel = create<IntelStore>((set, get) => ({
     if (!caseName) return
     if (credTimer) window.clearTimeout(credTimer)
     credTimer = window.setTimeout(() => void api.writeCaseDoc(caseName, "creds.json", creds), 500)
+  },
+
+  addCredential: (credential) => get().setCreds([credential, ...get().creds]),
+
+  setWorksOn: (credentialId, nodeId, works) => {
+    const update = (worksOn: string[]) => (works ? [...new Set([...worksOn, nodeId])] : worksOn.filter((id) => id !== nodeId))
+    get().setCreds(get().creds.map((c) => (c.id === credentialId ? { ...c, worksOn: update(c.worksOn) } : c)))
   },
 
   setFindings: (findings) => {

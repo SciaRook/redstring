@@ -41,7 +41,7 @@ describe("report data export", () => {
     const creds: Credential[] = [
       { id: "c", username: 'a,b', secret: 'has "quote"', type: "password", domain: "", source: "", worksOn: [], notes: "" },
     ]
-    const rows = credsCsv(creds).split("\r\n")
+    const rows = credsCsv(creds, nodes).split("\r\n")
     expect(rows[1]).toContain('"a,b"')
     expect(rows[1]).toContain('"has ""quote"""')
   })
@@ -50,9 +50,17 @@ describe("report data export", () => {
     const creds: Credential[] = [
       { id: "c", username: "admin", secret: "hunter2", type: "password", domain: "", source: "", worksOn: [], notes: "" },
     ]
-    expect(credsCsv(creds, true)).toContain("[redacted]")
-    expect(credsCsv(creds, true)).not.toContain("hunter2")
+    expect(credsCsv(creds, nodes, true)).toContain("[redacted]")
+    expect(credsCsv(creds, nodes, true)).not.toContain("hunter2")
     expect(reportJson([], [], creds, true)).not.toContain("hunter2")
-    expect(credsCsv(creds)).toContain("hunter2")
+    expect(credsCsv(creds, nodes)).toContain("hunter2")
+  })
+
+  it("lists hosts by name rather than node id", () => {
+    const creds: Credential[] = [
+      { id: "c", username: "admin", secret: "", type: "password", domain: "", source: "", worksOn: ["1", "gone"], notes: "" },
+    ]
+    expect(reportData(nodes, [], creds).credentials[0]?.worksOn).toEqual(["10.0.0.5"])
+    expect(credsCsv(creds, nodes).split("\r\n")[1]).toMatch(/,10\.0\.0\.5$/)
   })
 })

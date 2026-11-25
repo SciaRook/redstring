@@ -151,7 +151,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
     "host-details": () => hostDetails(nodeDetails(nodes, redact), t),
     findings: () => findingsTable(findings, nodes),
     "findings-detail": () => findingsDetail(findings, nodes),
-    creds: () => credsAppendix(creds, redact),
+    creds: () => credsAppendix(creds, nodes, redact),
     activity: () => activityMarkdown(entries),
     timeline: () => timelineMarkdown(events),
     objectives: () => objectivesMarkdown(objectives),
@@ -254,7 +254,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes))
       await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes))
-      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, redact))
+      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, nodes, redact))
       onToast(t("report.dataWritten", { path: outDir }))
       void openPath(outDir)
     })

@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
+- Credentials now stay exclusively inside the credentials vault.
+- A node's inspector can list the saved credentials that work on it, link to them from the vault or add them, and lets you pick the credential that the command generator inserts for username and password values.
+- The vault's "Works on" column, the report's credentials appendix and the exports section names hosts by hostname or label, and can now include domain accounts and hosts without an IP address.
 
 ### Fixed
 - A node's hostname now shows on the canvas.
