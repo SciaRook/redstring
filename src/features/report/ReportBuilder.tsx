@@ -1,26 +1,28 @@
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import { fileToDataUrl } from "../../lib/file"
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { reportJson, findingsCsv, hostsCsv, credsCsv } from "./data";
-import { api } from "../../lib/api";
+import { api, type CaseData, type Cover, type ReportState, type Settings } from "../../lib/api";
+import { caseKey } from "../../lib/caseData/client";
+import { changeCaseDoc, useCaseDoc } from "../../lib/caseData/caseDoc";
+import { ACTIVITY, CREDENTIALS, CUSTODY, FINDINGS, OBJECTIVES, REPORT_STATE, TIMELINE } from "../../lib/caseData/docs";
+import { LoadState } from "../../lib/LoadState";
 import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
-import { useIntel } from "../../store/intel";
-import { useActivity, activityMarkdown } from "../../store/activity";
-import { useTimeline, timelineMarkdown } from "../../store/timeline";
-import { useObjectives, objectivesMarkdown } from "../../store/objectives";
-import { useCustody, custodyMarkdown } from "../../store/custody";
+import { activityMarkdown } from "../../store/activity";
+import { timelineMarkdown } from "../../store/timeline";
+import { objectivesMarkdown } from "../../store/objectives";
+import { custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
-import { getReportPack, Section, ReportContext } from "./packs";
+import { getReportPack, Section, ReportContext, ReportPack } from "./packs";
 import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
-import { DEFAULT_COVER } from "./reportState";
-import type { Cover, ReportState } from "../../lib/api";
 import { CoverForm } from "./CoverForm";
 import { ReportToolbar, ExportFormat } from "./ReportToolbar";
 import { ToastFn } from "../shell/Toast";
@@ -28,61 +30,73 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 
 const REPORT_TOKEN = /\{\{([a-z-]+)\}\}/g
 
+function reportContext(current: CaseData, settings: Settings): ReportContext {
+  const eng = current.meta.engagement
+  const id = getMethodology(current.meta.kind).id === "oscp"
+    ? (eng?.profileId || settings.oscpId)
+    : (eng?.client || current.meta.name)
+  return { author: settings.author || settings.oscpId, id, date: formatDate(new Date()) }
+}
+
+// Drops edits to sections the case no longer has, such as a deleted target note
+function withoutStaleSections(state: ReportState, ids: Set<string>): ReportState {
+  const keep = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => ids.has(k)))
+  return { ...state, overrides: keep(state.overrides), on: keep(state.on), order: state.order.filter((id) => ids.has(id)) }
+}
+
 export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
-  const { current, settings, nameIndex, env } = useApp()
-  const { nodes } = useCanvas()
-  const { creds, findings } = useIntel()
-  const { entries } = useActivity()
-  const { events } = useTimeline()
-  const { objectives } = useObjectives()
-  const { items: evidence } = useCustody()
-  const [defaults, setDefaults] = useState<Section[]>([])
-  const [overrides, setOverrides] = useState<Record<string, string>>({})
-  const [onState, setOnState] = useState<Record<string, boolean>>({})
-  const [order, setOrder] = useState<string[]>([])
-  const [cover, setCover] = useState<Cover>(DEFAULT_COVER)
-  const [redact, setRedact] = useState(false)
-  const [active, setActive] = useState("")
-  const [outDir, setOutDir] = useState("")
-  const [busy, setBusy] = useState(false)
-  const pack = useMemo(() => (current ? getReportPack(current.meta.kind) : null), [current?.meta.kind])
-  const ctx = useMemo<ReportContext | null>(() => {
-    if (!current || !settings) return null
-    const eng = current.meta.engagement
-    const id = getMethodology(current.meta.kind).id === "oscp"
-      ? (eng?.profileId || settings.oscpId)
-      : (eng?.client || current.meta.name)
-    return { author: settings.author || settings.oscpId, id, date: formatDate(new Date()) }
-  }, [current?.meta.name, current?.meta.kind, current?.meta.engagement?.profileId, current?.meta.engagement?.client, settings?.oscpId, settings?.author])
+  const { current, settings } = useApp()
+  const report = useCaseDoc(REPORT_STATE)
+  const ctx = current && settings ? reportContext(current, settings) : null
+  // Target sections come from notes, which can change between visits
+  const defaults = useQuery({
+    queryKey: [...caseKey(current?.meta.name ?? ""), "reportSections", ctx],
+    queryFn: current && ctx ? () => buildDefaultSections(current, ctx) : skipToken,
+    staleTime: 0,
+  })
 
-  useEffect(() => {
-    if (!current || !settings || !pack || !ctx) return
-    let cancelled = false
-    setOutDir(`${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`)
-    const caseName = current.meta.name
-    ;(async () => {
-      const built = await buildDefaultSections(current, ctx)
-      let state: ReportState
-      try {
-        state = await api.readReportState(caseName)
-      } catch (error) {
-        onToast(errorMessage(error), "error")
-        return
-      }
-      if (cancelled) return
-      setDefaults(built)
-      setOverrides(state.overrides)
-      setOnState(state.on)
-      setOrder(state.order)
-      setCover(state.cover)
-      setRedact(state.redact)
-      setActive((prev) => (built.some((s) => s.id === prev) ? prev : built[0]?.id ?? ""))
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [current?.meta.name, pack, ctx])
+  if (!current || !settings || !ctx) return <div className="panel">{t("report.openCase")}</div>
+  if (report.status !== "success") return <LoadState error={report.error} />
+  if (defaults.status !== "success") return <LoadState error={defaults.error} />
+  return (
+    <ReportEditor
+      current={current}
+      settings={settings}
+      pack={getReportPack(current.meta.kind)}
+      ctx={ctx}
+      report={report.data}
+      defaults={defaults.data}
+      onToast={onToast}
+    />
+  )
+}
+
+interface ReportEditorProps {
+  current: CaseData
+  settings: Settings
+  pack: ReportPack
+  ctx: ReportContext
+  report: ReportState
+  defaults: Section[]
+  onToast: ToastFn
+}
+
+function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast }: ReportEditorProps) {
+  const { t } = useTranslation()
+  const { nameIndex, env } = useApp()
+  const { nodes } = useCanvas()
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
+  const findings = useCaseDoc(FINDINGS).data ?? []
+  const entries = useCaseDoc(ACTIVITY).data ?? []
+  const events = useCaseDoc(TIMELINE).data ?? []
+  const objectives = useCaseDoc(OBJECTIVES).data ?? []
+  const evidence = useCaseDoc(CUSTODY).data ?? []
+  const [chosenSection, setActive] = useState("")
+  const [chosenOutDir, setOutDir] = useState("")
+  const [busy, setBusy] = useState(false)
+  const { overrides, on: onState, order, cover, redact } = report
+  const outDir = chosenOutDir || `${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`
 
   const sections = useMemo<Section[]>(() => {
     const resolved = defaults.map((d) => ({
@@ -100,26 +114,17 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
       .sort((a, b) => rank(a.s.id) - rank(b.s.id) || a.i - b.i)
       .map((x) => x.s)
   }, [defaults, overrides, onState, order])
+  const active = sections.some((s) => s.id === chosenSection) ? chosenSection : sections[0]?.id ?? ""
 
-  const persist = (ov: Record<string, string>, on: Record<string, boolean>, ord: string[], cv: Cover = cover, rd: boolean = redact) => {
-    if (!current) return
+  const changeReport = (change: (state: ReportState) => ReportState) => {
     const ids = new Set(defaults.map((d) => d.id))
-    const keep = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => ids.has(k)))
-    const doc: ReportState = { overrides: keep(ov), on: keep(on), order: ord.filter((id) => ids.has(id)), cover: cv, redact: rd }
-    void api.writeReportState(current.meta.name, doc)
+    changeCaseDoc(REPORT_STATE, (state) => withoutStaleSections(change(state), ids))
   }
 
-  const editBody = (id: string, body: string) => {
-    const next = { ...overrides, [id]: body }
-    setOverrides(next)
-    persist(next, onState, order)
-  }
+  const editBody = (id: string, body: string) =>
+    changeReport((state) => ({ ...state, overrides: { ...state.overrides, [id]: body } }))
 
-  const toggle = (id: string, on: boolean) => {
-    const next = { ...onState, [id]: on }
-    setOnState(next)
-    persist(overrides, next, order)
-  }
+  const toggle = (id: string, on: boolean) => changeReport((state) => ({ ...state, on: { ...state.on, [id]: on } }))
 
   const move = (i: number, dir: number) => {
     const j = i + dir
@@ -130,26 +135,21 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
     if (a === undefined || b === undefined) return
     ids[i] = b
     ids[j] = a
-    setOrder(ids)
-    persist(overrides, onState, ids)
+    changeReport((state) => ({ ...state, order: ids }))
   }
 
-  const setCov = (patch: Partial<Cover>) => {
-    const next = { ...cover, ...patch }
-    setCover(next)
-    persist(overrides, onState, order, next)
-  }
+  const setCov = (patch: Partial<Cover>) => changeReport((state) => ({ ...state, cover: { ...state.cover, ...patch } }))
 
-  const setRd = (on: boolean) => {
-    setRedact(on)
-    persist(overrides, onState, order, cover, on)
-  }
+  const setRd = (on: boolean) => changeReport((state) => ({ ...state, redact: on }))
 
   const pickLogo = async (file: File) => {
-    if (!current) return
     const dataUrl = await fileToDataUrl(file)
-    const name = await api.saveImage(current.meta.name, dataUrl)
-    setCov({ logo: name })
+    const saved = await api.saveImage(current.meta.name, dataUrl)
+    if (saved.status === "error") {
+      onToast(errorMessage(saved.error), "error")
+      return
+    }
+    setCov({ logo: saved.data })
   }
 
   const generatedBlocks: Record<string, () => string> = {
@@ -176,7 +176,6 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   )
 
   const markdown = useMemo(() => {
-    if (!current || !settings || !pack || !ctx) return ""
     const fm = frontMatter(pack.title(ctx), ctx.author, ctx.date, cover.on)
     const body = cover.on
       ? coverBlock({
@@ -192,7 +191,7 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   }, [secBody, current, settings, pack, ctx, cover])
 
   const coverHtml = useMemo(() => {
-    if (!cover.on || !current || !settings || !pack || !ctx) return ""
+    if (!cover.on) return ""
     const esc = (x: string) => x.replace(/[&<>]/g, (ch) => (ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : "&gt;"))
     const logoSrc = cover.logo
       ? convertFileSrc(resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), cover.logo) ?? "")
@@ -210,7 +209,6 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   }, [cover, current, settings, pack, ctx, nameIndex])
 
   const preview = useMemo(() => {
-    if (!settings || !current) return ""
     return (
       coverHtml +
       renderMarkdown(numberFigures(secBody), {
@@ -233,11 +231,10 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   }
 
   const exportReport = (format: ExportFormat) => {
-    if (!current || !pack || !ctx) return
     void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
       const formats = format === "md" ? [] : [format]
-      const res = await api.exportReport(current.meta.name, markdown, outDir, formats, base)
+      const res = unwrap(await api.exportReport(current.meta.name, markdown, outDir, formats, base))
       const path = format === "md" ? res.markdown : res[format]
       onToast(t("report.written", { path }))
       void openPath(outDir)
@@ -245,28 +242,24 @@ export default function ReportBuilder({ onToast }: { onToast: ToastFn }) {
   }
 
   const exportJson = () => {
-    if (!current || !pack || !ctx) return
     void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      const path = await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds, redact))
+      const path = unwrap(await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds, redact)))
       onToast(t("report.written", { path }))
       void openPath(outDir)
     })
   }
 
   const exportCsv = () => {
-    if (!current || !pack || !ctx) return
     void runExport(async () => {
       const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes))
-      await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes))
-      await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, nodes, redact))
+      unwrap(await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes)))
+      unwrap(await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes)))
+      unwrap(await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, nodes, redact)))
       onToast(t("report.dataWritten", { path: outDir }))
       void openPath(outDir)
     })
   }
-
-  if (!current) return <div className="panel">{t("report.openCase")}</div>
 
   const activeSection = sections.find((s) => s.id === active)
 

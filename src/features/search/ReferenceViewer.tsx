@@ -1,6 +1,6 @@
-import { errorMessage } from "../../lib/errors"
-import { useEffect, useState } from "react";
+import { unwrap } from "../../lib/errors"
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
 import { renderMarkdown } from "../../lib/markdown";
@@ -8,19 +8,9 @@ import { renderMarkdown } from "../../lib/markdown";
 export default function ReferenceViewer({ path }: { path: string }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const [content, setContent] = useState("")
-  const [err, setErr] = useState("")
-
-  useEffect(() => {
-    let active = true
-    api
-      .readReference(path)
-      .then((c) => active && setContent(c))
-      .catch((e) => active && setErr(errorMessage(e)))
-    return () => {
-      active = false;
-    }
-  }, [path])
+  const reference = useQuery({ queryKey: ["reference", path], queryFn: async () => unwrap(await api.readReference(path)) })
+  const content = reference.data ?? ""
+  const err = reference.error?.message ?? ""
 
   const source = path.replace(/^@ref\//, "").split("/")[0]
   const html = renderMarkdown(content, {

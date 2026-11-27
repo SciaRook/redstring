@@ -1,50 +1,28 @@
-import { useEffect, useState } from "react"
-import { api, type HostProgress } from "../../lib/api"
-import { errorMessage } from "../../lib/errors"
+import { changeCaseDoc, useCaseDoc } from "../../lib/caseData/caseDoc"
+import { FINDINGS, HOST_PROGRESS } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
-import { useIntel } from "../../store/intel"
 import { useTranslation } from "react-i18next"
 import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Target } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
 
-const EMPTY_PROGRESS: HostProgress = { hostsDone: {} }
-
 export default function GenericDashboard() {
   const { t } = useTranslation()
   const { current } = useApp()
   const { nodes } = useCanvas()
-  const { findings } = useIntel()
-  const [obj, setObj] = useState<HostProgress>(EMPTY_PROGRESS)
-  const [loaded, setLoaded] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!current) return
-    setLoaded(false)
-    setLoadError(null)
-    api
-      .readHostProgress(current.meta.name)
-      .then((progress) => {
-        setObj(progress)
-        setLoaded(true)
-      })
-      .catch((error: unknown) => setLoadError(errorMessage(error)))
-  }, [current?.meta.name])
-
-  // Saving before the read succeeds would replace what's on disk
-  const save = (next: HostProgress) => {
-    if (!current || !loaded) return
-    setObj(next)
-    void api.writeHostProgress(current.meta.name, next)
-  }
+  const findings = useCaseDoc(FINDINGS).data ?? []
+  const query = useCaseDoc(HOST_PROGRESS)
 
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
+  if (query.status !== "success") return <LoadState error={query.error} />
 
+  const { hostsDone } = query.data
   const hosts = nodes.filter(isHostNode)
-  const doneCount = hosts.filter((n) => obj.hostsDone[n.id]).length
-  const setDone = (id: string, v: boolean) => save({ hostsDone: { ...obj.hostsDone, [id]: v } })
+  const doneCount = hosts.filter((n) => hostsDone[n.id]).length
+  const setDone = (id: string, done: boolean) =>
+    changeCaseDoc(HOST_PROGRESS, (p) => ({ hostsDone: { ...p.hostsDone, [id]: done } }))
 
   return (
     <div className="panel scroll u-flex-1">
@@ -57,8 +35,6 @@ export default function GenericDashboard() {
         complete={hosts.length > 0 && doneCount === hosts.length}
         pill={<span className="pill"><Target size={11} /> {t("dashboard.hosts.findings", { n: findings.length })}</span>}
       />
-
-      {!loaded && <div className="hint">{loadError ?? t("common.loading")}</div>}
 
       <div className="section-label">{t("dashboard.hosts.title")}</div>
       {hosts.length === 0 && <div className="hint">{t("dashboard.hostsEmpty")}</div>}
@@ -79,7 +55,7 @@ export default function GenericDashboard() {
                 {t(`canvas.status.${n.data.status}`)}
               </td>
               <td>
-                <input type="checkbox" checked={!!obj.hostsDone[n.id]} onChange={(e) => setDone(n.id, e.target.checked)} />
+                <input type="checkbox" checked={!!hostsDone[n.id]} onChange={(e) => setDone(n.id, e.target.checked)} />
               </td>
             </tr>
           ))}

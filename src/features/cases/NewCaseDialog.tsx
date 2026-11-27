@@ -1,4 +1,4 @@
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { useApp } from "../../store/app";
@@ -28,7 +28,7 @@ export default function NewCaseDialog({ onClose }: { onClose: () => void }) {
         .split(/[\n,]/)
         .map((t) => t.trim())
         .filter(Boolean)
-      await api.createCase(name.trim(), kind, description, list)
+      unwrap(await api.createCase(name.trim(), kind, description, list))
       await refreshCases()
       await openCase(name.trim())
       onClose()

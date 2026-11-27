@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { api, Hit } from "../../lib/api";
+import { unwrap } from "../../lib/errors";
 import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
-import { useIntel } from "../../store/intel";
+import { useCaseDoc } from "../../lib/caseData/caseDoc";
+import { CREDENTIALS, FINDINGS } from "../../lib/caseData/docs";
 import { RAIL_VIEWS } from "../../lib/views";
 import type { TabKind } from "../../lib/viewKinds";
 import { buildPaletteItems, filterItems, PaletteItem } from "./paletteItems";
 
 const FILTERS = ["all", "note", "case", "code", "reference"] as const
+// Wait for a pause in typing for this long before searching
+const SEARCH_DELAY_MS = 140
 
 type Entry = { kind: "item"; item: PaletteItem } | { kind: "hit"; hit: Hit }
 
@@ -22,13 +27,13 @@ export default function CommandPalette() {
   const { t } = useTranslation()
   const { paletteOpen, setPalette, openTab, settings, cases, current } = useApp()
   const { nodes } = useCanvas()
-  const { findings, creds } = useIntel()
+  const findings = useCaseDoc(FINDINGS).data ?? []
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const [query, setQuery] = useState("")
+  const [searchTerm, setSearchTerm] = useState("")
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all")
-  const [hits, setHits] = useState<Hit[]>([])
   const [sel, setSel] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const debounce = useRef<number | undefined>(undefined)
   const prevFocus = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -37,7 +42,6 @@ export default function CommandPalette() {
       setTimeout(() => inputRef.current?.focus(), 10)
     } else {
       setQuery("")
-      setHits([])
       setSel(0)
       prevFocus.current?.focus?.()
       prevFocus.current = null
@@ -45,19 +49,21 @@ export default function CommandPalette() {
   }, [paletteOpen])
 
   useEffect(() => {
-    if (!paletteOpen) return
-    if (debounce.current) window.clearTimeout(debounce.current)
-    if (!query.trim()) {
-      setHits([])
-      return
-    }
-    debounce.current = window.setTimeout(() => {
-      api.search(query, filter).then((h) => {
-        setHits(h)
-        setSel(0)
-      })
-    }, 140)
-  }, [query, filter, paletteOpen])
+    const timer = window.setTimeout(() => {
+      setSearchTerm(query.trim())
+      setSel(0)
+    }, SEARCH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [query])
+
+  // Notes change while the app runs, a repeated search needs to ask the index again
+  const search = useQuery({
+    queryKey: ["search", searchTerm, filter],
+    queryFn: async () => unwrap(await api.search(searchTerm, filter)),
+    enabled: paletteOpen && searchTerm !== "",
+    staleTime: 0,
+  })
+  const hits: Hit[] = query.trim() && searchTerm ? (search.data ?? []) : []
 
   const openView = useCallback(
     (kind: TabKind) => {

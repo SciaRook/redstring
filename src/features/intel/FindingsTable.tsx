@@ -1,8 +1,13 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { api, FindingTemplate } from "../../lib/api"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { FINDINGS } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
+import { errorMessage } from "../../lib/errors"
+import type { ToastFn } from "../shell/Toast"
 import { fileToDataUrl } from "../../lib/file"
-import { useIntel } from "../../store/intel"
+import { addFinding, addFindingEvidence, removeFinding, updateFinding } from "../../store/intel"
 import { useCanvas } from "../../store/canvas"
 import { hostDisplayName, isAddressedHost, isMachineNode } from "../canvas/nodeData"
 import {
@@ -55,9 +60,10 @@ function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: stri
   )
 }
 
-export function FindingsTable() {
+export function FindingsTable({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
-  const { findings, setFindings } = useIntel()
+  const query = useCaseDoc(FINDINGS)
+  const library = useQuery({ queryKey: ["finding-library"], queryFn: () => api.loadFindingLibrary() }).data?.templates ?? []
   const { nodes } = useCanvas()
   const { current, settings, nameIndex } = useApp()
   const imgUrl = (name: string) => {
@@ -68,25 +74,24 @@ export function FindingsTable() {
   const addShot = async (f: Finding, file: File) => {
     if (!current) return
     const dataUrl = await fileToDataUrl(file)
-    const name = await api.saveImage(current.meta.name, dataUrl)
-    const item: EvidenceItem = { id: newId("e"), image: name, caption: "" }
-    up(f.id, { evidence: [...(f.evidence ?? []), item] })
+    const saved = await api.saveImage(current.meta.name, dataUrl)
+    if (saved.status === "error") {
+      onToast(errorMessage(saved.error), "error")
+      return
+    }
+    const item: EvidenceItem = { id: newId("e"), image: saved.data, caption: "" }
+    addFindingEvidence(f.id, item)
   }
   const hostNodes = nodes
     .filter(isAddressedHost)
     .map((n) => ({ id: n.id, label: hostDisplayName(n.data) }))
-  const up = (id: string, patch: Partial<Finding>) =>
-    setFindings(findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
-  const addFinding = () =>
-    setFindings([{ id: newId("f"), title: "", severity: "medium", status: "open", description: "" }, ...findings])
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const findings = query.data
+  const addBlank = () => addFinding({ id: newId("f"), title: "", severity: "medium", status: "open", description: "" })
   const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 
-  const [library, setLibrary] = useState<FindingTemplate[]>([])
-  useEffect(() => {
-    void api.loadFindingLibrary().then((lib) => setLibrary(lib.templates))
-  }, [])
   const insertTemplate = (tpl: FindingTemplate) => {
-    setFindings([
+    addFinding(
       {
         id: newId("f"),
         title: tpl.title,
@@ -99,8 +104,7 @@ export function FindingsTable() {
         references: tpl.references.length ? tpl.references : undefined,
         cvss: tpl.cvss || undefined,
       },
-      ...findings,
-    ])
+    )
   }
 
   return (
@@ -109,7 +113,7 @@ export function FindingsTable() {
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />
         <FindingLibraryPicker library={library} onPick={insertTemplate} />
-        <button className="primary" onClick={addFinding}>
+        <button className="primary" onClick={addBlank}>
           <Plus size={13} /> {t("intel.findings.add")}
         </button>
       </div>
@@ -119,7 +123,7 @@ export function FindingsTable() {
           title={t("intel.findings.empty")}
           body={t("intel.findings.emptyBody")}
           action={
-            <button className="primary" onClick={addFinding}>
+            <button className="primary" onClick={addBlank}>
               <Plus size={13} /> {t("intel.findings.add")}
             </button>
           }
@@ -133,11 +137,11 @@ export function FindingsTable() {
               className="finding-title"
               placeholder={t("intel.findings.titlePlaceholder")}
               value={f.title}
-              onChange={(e) => up(f.id, { title: e.target.value })}
+              onChange={(e) => updateFinding(f.id, { title: e.target.value })}
             />
-            <Select value={f.severity} options={SEVERITIES} onChange={(severity) => up(f.id, { severity })} />
-            <Select value={f.status} options={FINDING_STATUSES} onChange={(status) => up(f.id, { status })} />
-            <button className="icon-btn" onClick={() => setFindings(findings.filter((x) => x.id !== f.id))}>
+            <Select value={f.severity} options={SEVERITIES} onChange={(severity) => updateFinding(f.id, { severity })} />
+            <Select value={f.status} options={FINDING_STATUSES} onChange={(status) => updateFinding(f.id, { status })} />
+            <button className="icon-btn" onClick={() => removeFinding(f.id)}>
               <Trash2 size={13} />
             </button>
           </div>
@@ -146,7 +150,7 @@ export function FindingsTable() {
               rows={3}
               placeholder={t("intel.findings.descPlaceholder")}
               value={f.description}
-              onChange={(e) => up(f.id, { description: e.target.value })}
+              onChange={(e) => updateFinding(f.id, { description: e.target.value })}
               onPaste={(e) => {
                 const items = Array.from(e.clipboardData.items).filter((i) => i.type.startsWith("image/"))
                 if (items.length === 0) return
@@ -164,14 +168,14 @@ export function FindingsTable() {
                   const node = nodes.find((n) => n.id === id)
                   const label = node && isMachineNode(node) ? hostDisplayName(node.data) : id
                   return (
-                    <span key={id} className="chip on" onClick={() => up(f.id, { assets: (f.assets ?? []).filter((x) => x !== id) })}>
+                    <span key={id} className="chip on" onClick={() => updateFinding(f.id, { assets: (f.assets ?? []).filter((x) => x !== id) })}>
                       {label} <X size={11} />
                     </span>
                   )
                 })}
                 <select
                   value=""
-                  onChange={(e) => e.target.value && up(f.id, { assets: [...(f.assets ?? []), e.target.value] })}
+                  onChange={(e) => e.target.value && updateFinding(f.id, { assets: [...(f.assets ?? []), e.target.value] })}
                 >
                   <option value="">{t("intel.findings.addAsset")}</option>
                   {hostNodes
@@ -184,9 +188,9 @@ export function FindingsTable() {
             </div>
             <div className="input-grid">
               <label>{t("intel.findings.cwe")}</label>
-              <input value={f.cwe ?? ""} placeholder="CWE-89" onChange={(e) => up(f.id, { cwe: e.target.value })} />
+              <input value={f.cwe ?? ""} placeholder="CWE-89" onChange={(e) => updateFinding(f.id, { cwe: e.target.value })} />
               <label>{t("intel.findings.cve")}</label>
-              <input value={f.cve ?? ""} placeholder="CVE-2021-1234" onChange={(e) => up(f.id, { cve: e.target.value })} />
+              <input value={f.cve ?? ""} placeholder="CVE-2021-1234" onChange={(e) => updateFinding(f.id, { cve: e.target.value })} />
             </div>
             <div className="field">
               <label>{t("intel.findings.remediation")}</label>
@@ -194,7 +198,7 @@ export function FindingsTable() {
                 rows={2}
                 placeholder={t("intel.findings.remediationPlaceholder")}
                 value={f.remediation ?? ""}
-                onChange={(e) => up(f.id, { remediation: e.target.value })}
+                onChange={(e) => updateFinding(f.id, { remediation: e.target.value })}
               />
             </div>
             <div className="field">
@@ -203,7 +207,7 @@ export function FindingsTable() {
                 rows={2}
                 placeholder={t("intel.findings.referencesPlaceholder")}
                 value={(f.references ?? []).join("\n")}
-                onChange={(e) => up(f.id, { references: e.target.value.split("\n") })}
+                onChange={(e) => updateFinding(f.id, { references: e.target.value.split("\n") })}
               />
             </div>
             <div className="field">
@@ -226,14 +230,14 @@ export function FindingsTable() {
                       placeholder={t("intel.findings.captionPlaceholder")}
                       value={ev.caption ?? ""}
                       onChange={(e) =>
-                        up(f.id, {
+                        updateFinding(f.id, {
                           evidence: (f.evidence ?? []).map((x) => (x.id === ev.id ? { ...x, caption: e.target.value } : x)),
                         })
                       }
                     />
                     <button
                       className="icon-btn evidence-del"
-                      onClick={() => up(f.id, { evidence: (f.evidence ?? []).filter((x) => x.id !== ev.id) })}
+                      onClick={() => updateFinding(f.id, { evidence: (f.evidence ?? []).filter((x) => x.id !== ev.id) })}
                     >
                       <X size={12} />
                     </button>
@@ -253,7 +257,7 @@ export function FindingsTable() {
                 </label>
               </div>
             </div>
-            <CvssEditor value={f.cvss} onChange={(cvss) => up(f.id, { cvss })} />
+            <CvssEditor value={f.cvss} onChange={(cvss) => updateFinding(f.id, { cvss })} />
           </div>
         </div>
       ))}

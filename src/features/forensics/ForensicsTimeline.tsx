@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { History, Trash2 } from "lucide-react"
-import { useTimeline, TIMELINE_PHASES, phaseLabel } from "../../store/timeline"
+import { addTimelineEvent, inTimeOrder, removeTimelineEvent, TIMELINE_PHASES, phaseLabel } from "../../store/timeline"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { TIMELINE } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import type { TimelinePhase } from "../../lib/api"
 import { useCanvas } from "../../store/canvas"
 import { hostDisplayName, isHostNode } from "../canvas/nodeData"
@@ -18,7 +21,7 @@ const toIso = (v: string) => `${v.length === 16 ? `${v}:00` : v}Z`
 
 export default function ForensicsTimeline() {
   const { t } = useTranslation()
-  const { events, add, remove } = useTimeline()
+  const query = useCaseDoc(TIMELINE)
   const { nodes } = useCanvas()
   const [when, setWhen] = useState(nowInput())
   const [system, setSystem] = useState("")
@@ -34,11 +37,13 @@ export default function ForensicsTimeline() {
 
   const submit = () => {
     if (!when || !event.trim()) return
-    add({ when: toIso(when), system: system.trim(), event: event.trim(), source: source.trim(), phase })
+    addTimelineEvent({ when: toIso(when), system: system.trim(), event: event.trim(), source: source.trim(), phase })
     setEvent("")
     setSource("")
   }
 
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const events = inTimeOrder(query.data)
   const shown = filter ? events.filter((e) => e.phase === filter) : events
 
   return (
@@ -87,7 +92,7 @@ export default function ForensicsTimeline() {
           {e.system && <span className="timeline-system">{e.system}</span>}
           <span className="u-flex-1">{e.event}</span>
           {e.source && <span className="mono hint timeline-source">{e.source}</span>}
-          <button className="icon-btn" onClick={() => remove(e.id)}>
+          <button className="icon-btn" onClick={() => removeTimelineEvent(e.id)}>
             <Trash2 size={12} />
           </button>
         </div>

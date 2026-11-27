@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 import { Copy } from "lucide-react"
 import { useCanvas } from "../../../store/canvas"
 import { useApp } from "../../../store/app"
-import { useIntel } from "../../../store/intel"
+import { useCaseDoc } from "../../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../../lib/caseData/docs"
 import { render, type Context } from "../../../lib/template"
 import { nodeToVars } from "../../../lib/templateContext"
 import { primaryCredential } from "../../intel/types"
@@ -61,7 +62,7 @@ function NextSteps({ id, data }: { id: string; data: MachineData }) {
   const { t } = useTranslation()
   const { rules, serviceMap, settings } = useApp()
   const { updateMachine } = useCanvas()
-  const creds = useIntel((s) => s.creds)
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const ports = data.ports ?? []
   const entries = serviceMap.filter((entry) =>
     ports.some((port) => port.port === entry.port || (entry.service && port.service.toLowerCase().includes(entry.service)))

@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useActivity } from "../../store/activity"
+import { logActivity, removeActivity } from "../../store/activity"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { ACTIVITY } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import { Trash2, ScrollText, Calendar, Clock } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
@@ -20,7 +23,7 @@ const nowTime = () => {
 
 export function ActivityLog() {
   const { t } = useTranslation()
-  const { entries, add, remove } = useActivity()
+  const query = useCaseDoc(ACTIVITY)
   const [text, setText] = useState("")
   const [kind, setKind] = useState<ActivityKind>("note")
   const [dateVal, setDateVal] = useState("")
@@ -36,9 +39,12 @@ export function ActivityLog() {
       const [hh, mm] = timeVal.split(":").map(Number)
       d.setHours(hh ?? 0, mm ?? 0, 0, 0)
     }
-    add(text, kind, dateVal || timeVal ? d.toISOString() : undefined)
+    logActivity(text, kind, dateVal || timeVal ? d.toISOString() : undefined)
     setText("")
   }
+
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const entries = query.data
 
   return (
     <div className="panel u-flex-1">
@@ -86,7 +92,7 @@ export function ActivityLog() {
           <span className="mono hint activity-time">{e.ts.replace("T", " ").slice(5, 19)}</span>
           <span className="tag">{e.kind}</span>
           <span className="u-flex-1">{e.text}</span>
-          <button className="icon-btn" onClick={() => remove(e.id)}>
+          <button className="icon-btn" onClick={() => removeActivity(e.id)}>
             <Trash2 size={12} />
           </button>
         </div>

@@ -1,5 +1,7 @@
 import { create } from "zustand"
 import { api, ScanHost } from "../lib/api"
+import { errorMessage } from "../lib/errors"
+import { clearSaveFailure, recordSaveFailure } from "../lib/caseData/saveFailures"
 import {
   DEFAULT_STATUS,
   isMachineNode,
@@ -28,7 +30,7 @@ interface CanvasStore {
   past: Snapshot[]
   future: Snapshot[]
 
-  load: (caseName: string) => Promise<void>
+  load: (caseName: string) => Promise<string | null>
   setGraph: (nodes: CanvasNode[], edges: CanvasEdge[], record?: boolean) => void
   commit: () => void
   updateNode: (id: string, patch: Partial<CommonNodeData>) => void
@@ -113,9 +115,16 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     // Claim the new case and clear the graph before awaiting an edit during the read
     // This way it never persists to the previous case
     set({ caseName, nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
-    const data = (await api.readCanvas(caseName)) as { nodes?: CanvasNode[]; edges?: CanvasEdge[] } | null
-    if (get().caseName !== caseName) return
+    const result = await api.readCanvas(caseName)
+    if (get().caseName !== caseName) return null
+    if (result.status === "error") {
+      // Make sure no autosave replaces the file that failed to load by releasing the case
+      set({ caseName: "" })
+      return errorMessage(result.error)
+    }
+    const data = result.data as { nodes?: CanvasNode[]; edges?: CanvasEdge[] } | null
     set({ nodes: data?.nodes ?? [], edges: data?.edges ?? [] })
+    return null
   },
 
   setGraph: (nodes, edges, record = false) => {
@@ -258,7 +267,10 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
     if (!caseName) return
     if (saveTimer) window.clearTimeout(saveTimer)
     saveTimer = window.setTimeout(() => {
-      void api.writeCanvas(caseName, { nodes, edges })
+      void api.writeCanvas(caseName, { nodes, edges }).then((result) => {
+        if (result.status === "ok") clearSaveFailure(caseName, "canvas")
+        else recordSaveFailure({ caseName, part: "canvas", message: errorMessage(result.error) })
+      })
     }, 700)
   },
 }))

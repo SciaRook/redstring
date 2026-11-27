@@ -1,6 +1,7 @@
 // A populated example case so a first-time user can explore a real engagement
 // (canvas, findings, credentials, notes) instead of a blank workspace
 import { api } from "../../lib/api"
+import { unwrap } from "../../lib/errors"
 import type { CanvasNode } from "../canvas/nodeData"
 import type { CanvasEdge } from "../canvas/edges"
 import type { Credential, Finding } from "../intel/types"
@@ -104,11 +105,11 @@ const NOTE_BODY = `# Recon
 `
 
 export async function createSampleCase(): Promise<string> {
-  await api.createCase(NAME, KIND, DESCRIPTION, TARGETS)
-  await api.writeCanvas(NAME, { nodes: nodes(), edges: edges() })
-  await api.writeFindings(NAME, findings())
-  await api.writeCreds(NAME, creds())
-  const path = await api.addNote(NAME, NOTE_TITLE, false)
-  await api.writeNote(path, NOTE_BODY)
+  unwrap(await api.createCase(NAME, KIND, DESCRIPTION, TARGETS))
+  unwrap(await api.writeCanvas(NAME, { nodes: nodes(), edges: edges() }))
+  unwrap(await api.writeFindings(NAME, findings()))
+  unwrap(await api.writeCreds(NAME, creds()))
+  const path = unwrap(await api.addNote(NAME, NOTE_TITLE, false))
+  unwrap(await api.writeNote(path, NOTE_BODY))
   return NAME
 }

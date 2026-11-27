@@ -1,39 +1,38 @@
-import { errorMessage } from "../../lib/errors"
-import { useEffect, useState } from "react"
+import { errorMessage, unwrap } from "../../lib/errors"
+import { useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { api, Snapshot } from "../../lib/api"
+import { api } from "../../lib/api"
+import { caseKey } from "../../lib/caseData/client"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
-import { useIntel } from "../../store/intel"
-import { useActivity } from "../../store/activity"
 import { useDialog } from "../../lib/useDialog"
+import { snapshotsQuery } from "./snapshots"
 
 export function RestoreDialog({ caseName, onClose }: { caseName: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const [snaps, setSnaps] = useState<Snapshot[]>([])
+  const queryClient = useQueryClient()
+  const snapshots = useQuery(snapshotsQuery(caseName))
+  const snaps = snapshots.data ?? []
   const [selected, setSelected] = useState("")
   const [newName, setNewName] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const dialogRef = useDialog<HTMLDivElement>(onClose)
 
-  useEffect(() => {
-    void api.listSnapshots(caseName).then(setSnaps).catch(() => setSnaps([]))
-  }, [caseName])
-
   const restore = async (toNew: boolean) => {
     if (!selected || (toNew && !newName.trim())) return
     setBusy(true)
     setError("")
     try {
-      const result = await api.restoreSnapshot(caseName, selected, toNew ? newName.trim() : null)
+      const restored = unwrap(await api.restoreSnapshot(caseName, selected, toNew ? newName.trim() : null))
       const app = useApp.getState()
       await app.refreshCases()
-      await app.openCase(result)
-      // Reload the per-view stores from the restored files (same-name restore won't retrigger the effect).
-      await useCanvas.getState().load(result)
-      await useIntel.getState().load(result)
-      await useActivity.getState().load(result)
+      await app.openCase(restored)
+      await queryClient.invalidateQueries({ queryKey: caseKey(restored) })
+      await queryClient.invalidateQueries({ queryKey: ["note"] })
+      const canvasError = await useCanvas.getState().load(restored)
+      if (canvasError) throw new Error(canvasError)
       onClose()
     } catch (e) {
       setError(errorMessage(e))
@@ -52,7 +51,9 @@ export function RestoreDialog({ caseName, onClose }: { caseName: string; onClose
         onClick={(e) => e.stopPropagation()}
       >
         <strong id="restore-title">{t("snapshots.restoreTitle")}</strong>
-        {snaps.length === 0 ? (
+        {snapshots.isError ? (
+          <div className="pill warn">{snapshots.error.message}</div>
+        ) : snaps.length === 0 ? (
           <div className="hint">{t("snapshots.none")}</div>
         ) : (
           <div className="snap-list">

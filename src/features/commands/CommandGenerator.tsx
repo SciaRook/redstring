@@ -4,12 +4,13 @@ import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
 import { contextFrom } from "../../lib/templateContext";
 import { isMachineNode } from "../canvas/nodeData";
-import { useActivity } from "../../store/activity";
+import { logRepeatableUse } from "../../store/activity";
 import { Rule } from "../../lib/api";
 import { render, evalWhen, Context } from "../../lib/template";
 import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
-import { useIntel } from "../../store/intel";
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../lib/caseData/docs"
 import { ToastFn } from "../shell/Toast";
 import { usePersistentState } from "../../lib/usePersistentState";
 
@@ -25,7 +26,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
   const { rules, settings, current, openTab, activeTab, tabs } = useApp()
   const activeIsNote = tabs.find((t) => t.id === activeTab)?.kind === "note"
   const { nodes, addNode, setGraph, edges } = useCanvas()
-  const { creds } = useIntel()
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const [cat, setCat] = useState("all")
   const [query, setQuery] = usePersistentState("rs.commands.filter", "")
   const [overrides, setOverrides] = useState<Record<string, Record<string, string>>>({})
@@ -58,10 +59,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
   }
 
   const logUse = (rule: Rule) => {
-    const text = t("intel.activity.ranCommand", { title: rule.title })
-    const { entries, add } = useActivity.getState()
-    if (entries[0]?.kind === "command" && entries[0]?.text === text) return
-    add(text, "command")
+    logRepeatableUse(t("intel.activity.ranCommand", { title: rule.title }), "command")
   }
 
   const credHandles = useMemo(() => {

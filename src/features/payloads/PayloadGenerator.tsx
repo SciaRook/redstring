@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
 import { isMachineNode } from "../canvas/nodeData"
-import { useActivity } from "../../store/activity"
+import { logRepeatableUse } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
 import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
@@ -79,10 +79,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
   }
 
   const logUse = (label: string) => {
-    const text = t("intel.activity.usedPayload", { title: label })
-    const { entries, add } = useActivity.getState()
-    if (entries[0]?.kind === "payload" && entries[0]?.text === text) return
-    add(text, "payload")
+    logRepeatableUse(t("intel.activity.usedPayload", { title: label }), "payload")
   }
 
   return (

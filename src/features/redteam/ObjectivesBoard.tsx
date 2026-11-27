@@ -1,20 +1,26 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Target, Star, Trash2 } from "lucide-react"
-import { useObjectives, OBJECTIVE_STATUSES, statusLabel } from "../../store/objectives"
+import { addObjective, removeObjective, updateObjective, OBJECTIVE_STATUSES, statusLabel } from "../../store/objectives"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { OBJECTIVES } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import type { Objective } from "../../lib/api"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
 
 export default function ObjectivesBoard() {
   const { t } = useTranslation()
-  const { objectives, add } = useObjectives()
+  const query = useCaseDoc(OBJECTIVES)
   const [title, setTitle] = useState("")
 
   const submit = () => {
-    add(title)
+    addObjective(title)
     setTitle("")
   }
+
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const objectives = query.data
 
   return (
     <div className="panel u-flex-1">
@@ -57,7 +63,6 @@ export default function ObjectivesBoard() {
 
 function ObjectiveCard({ objective }: { objective: Objective }) {
   const { t } = useTranslation()
-  const { update, remove } = useObjectives()
   const [notes, setNotes] = useState(objective.notes)
 
   return (
@@ -67,12 +72,12 @@ function ObjectiveCard({ objective }: { objective: Objective }) {
           className="icon-btn obj-star"
           title={t("objectives.primary")}
           aria-pressed={objective.primary}
-          onClick={() => update(objective.id, { primary: !objective.primary })}
+          onClick={() => updateObjective(objective.id, { primary: !objective.primary })}
         >
           <Star size={13} fill={objective.primary ? "currentColor" : "none"} />
         </button>
         <span className="u-flex-1">{objective.title}</span>
-        <button className="icon-btn" onClick={() => remove(objective.id)}>
+        <button className="icon-btn" onClick={() => removeObjective(objective.id)}>
           <Trash2 size={12} />
         </button>
       </div>
@@ -80,14 +85,14 @@ function ObjectiveCard({ objective }: { objective: Objective }) {
         value={objective.status}
         options={OBJECTIVE_STATUSES}
         optionLabel={statusLabel}
-        onChange={(status) => update(objective.id, { status })}
+        onChange={(status) => updateObjective(objective.id, { status })}
       />
       <input
         className="obj-notes"
         placeholder={t("objectives.notes")}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        onBlur={() => notes !== objective.notes && update(objective.id, { notes })}
+        onBlur={() => notes !== objective.notes && updateObjective(objective.id, { notes })}
       />
     </div>
   )

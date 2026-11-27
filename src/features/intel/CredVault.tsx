@@ -1,10 +1,13 @@
 import { Fragment, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIntel } from "../../store/intel"
+import { addCredential, removeCredential, setWorksOn, updateCredential } from "../../store/intel"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import { useCanvas } from "../../store/canvas"
 import { hostDisplayName, isMachineNode } from "../canvas/nodeData"
 import { machineTypeDef } from "../canvas/nodeTypes"
-import { useActivity } from "../../store/activity"
+import { logActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, accountLabel, newCredential } from "./types"
 import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
@@ -15,13 +18,14 @@ const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
 
 export function CredVault() {
   const { t } = useTranslation()
-  const { creds, setCreds, addCredential, setWorksOn } = useIntel()
+  const credentials = useCaseDoc(CREDENTIALS)
   const { nodes } = useCanvas()
-  const addActivity = useActivity((s) => s.add)
   const credentialNodes = nodes.filter(isMachineNode).filter((n) => machineTypeDef(n.data.type).sections.includes("credentials"))
   const [open, setOpen] = useState<string | null>(null)
   const [reveal, setReveal] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  if (credentials.status !== "success") return <LoadState error={credentials.error} />
+  const creds = credentials.data
   const hashCreds = creds.filter((c) => c.type === "hash")
 
   const addCracked = (hash: Credential) => {
@@ -35,11 +39,8 @@ export function CredVault() {
     })
     addCredential(cracked)
     setOpen(cracked.id)
-    addActivity(t("intel.activity.auto.cracked", { user: hash.username || t("intel.creds.noUser") }), "cred")
+    logActivity(t("intel.activity.auto.cracked", { user: hash.username || t("intel.creds.noUser") }), "cred")
   }
-
-  const up = (id: string, patch: Partial<Credential>) =>
-    setCreds(creds.map((c) => (c.id === id ? { ...c, ...patch } : c)))
 
   const addCred = () => addCredential(newCredential())
 
@@ -94,24 +95,24 @@ export function CredVault() {
             <Fragment key={c.id}>
             <tr>
               <td>
-                <input className="mono" value={c.username} onChange={(e) => up(c.id, { username: e.target.value })} />
+                <input className="mono" value={c.username} onChange={(e) => updateCredential(c.id, { username: e.target.value })} />
               </td>
               <td>
                 <input
                   className="mono cred-secret"
                   type={reveal ? "text" : "password"}
                   value={c.secret}
-                  onChange={(e) => up(c.id, { secret: e.target.value })} />
+                  onChange={(e) => updateCredential(c.id, { secret: e.target.value })} />
               </td>
               <td>
-                <Select value={c.type} options={SECRET_TYPES} onChange={(type) => up(c.id, { type })} />
+                <Select value={c.type} options={SECRET_TYPES} onChange={(type) => updateCredential(c.id, { type })} />
                 {c.crackedFrom && <span className="tag cracked-tag" title={t("intel.creds.crackedFromTip")}>{t("intel.creds.crackedTag")}</span>}
               </td>
               <td>
-                <input className="mono" value={c.domain} onChange={(e) => up(c.id, { domain: e.target.value })} />
+                <input className="mono" value={c.domain} onChange={(e) => updateCredential(c.id, { domain: e.target.value })} />
               </td>
               <td>
-                <input value={c.source} onChange={(e) => up(c.id, { source: e.target.value })} />
+                <input value={c.source} onChange={(e) => updateCredential(c.id, { source: e.target.value })} />
               </td>
               <td>
                 <div className="cred-hosts">
@@ -138,7 +139,7 @@ export function CredVault() {
                 >
                   <ChevronDown size={13} />
                 </button>
-                <button className="icon-btn" onClick={() => setCreds(creds.filter((x) => x.id !== c.id))}>
+                <button className="icon-btn" onClick={() => removeCredential(c.id)}>
                   <Trash2 size={13} />
                 </button>
               </td>
@@ -152,7 +153,7 @@ export function CredVault() {
                         <label>{t("intel.creds.hashFormat")}</label>
                         <select
                           value={c.hashFormat ?? ""}
-                          onChange={(e) => up(c.id, { hashFormat: (e.target.value || undefined) as Credential["hashFormat"] })}
+                          onChange={(e) => updateCredential(c.id, { hashFormat: (e.target.value || undefined) as Credential["hashFormat"] })}
                         >
                           <option value="">{t("intel.creds.hashFormatNone")}</option>
                           {HASH_FORMATS.map((h) => (
@@ -166,7 +167,7 @@ export function CredVault() {
                         <label>{t("intel.creds.crackedFrom")}</label>
                         <select
                           value={c.crackedFrom ?? ""}
-                          onChange={(e) => up(c.id, { crackedFrom: e.target.value || undefined })}
+                          onChange={(e) => updateCredential(c.id, { crackedFrom: e.target.value || undefined })}
                         >
                           <option value="">{t("intel.creds.crackedFromNone")}</option>
                           {hashCreds
@@ -182,7 +183,7 @@ export function CredVault() {
                       <input
                         value={c.capturedVia ?? ""}
                         placeholder={t("intel.creds.capturedViaPlaceholder")}
-                        onChange={(e) => up(c.id, { capturedVia: e.target.value || undefined })}
+                        onChange={(e) => updateCredential(c.id, { capturedVia: e.target.value || undefined })}
                       />
                     </div>
                     <div className="field">
@@ -190,14 +191,14 @@ export function CredVault() {
                       <input
                         type="date"
                         value={c.capturedAt ?? ""}
-                        onChange={(e) => up(c.id, { capturedAt: e.target.value || undefined })}
+                        onChange={(e) => updateCredential(c.id, { capturedAt: e.target.value || undefined })}
                       />
                     </div>
                     <div className="field cred-detail-notes">
                       <label>{t("intel.creds.notes")}</label>
                       <input
                         value={c.notes}
-                        onChange={(e) => up(c.id, { notes: e.target.value })}
+                        onChange={(e) => updateCredential(c.id, { notes: e.target.value })}
                       />
                     </div>
                     {c.type === "hash" && (

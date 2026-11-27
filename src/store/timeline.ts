@@ -1,5 +1,6 @@
-import { create } from "zustand"
-import { api, type TimelineEvent, type TimelinePhase } from "../lib/api"
+import type { TimelineEvent, TimelinePhase } from "../lib/api"
+import { changeCaseDoc } from "../lib/caseData/caseDoc"
+import { TIMELINE } from "../lib/caseData/docs"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
@@ -9,43 +10,17 @@ export const TIMELINE_PHASES: readonly TimelinePhase[] = [
   "collection", "command-and-control", "exfiltration", "impact",
 ]
 
-interface TimelineStore {
-  caseName: string
-  events: TimelineEvent[]
-  load: (caseName: string) => Promise<void>
-  add: (event: Omit<TimelineEvent, "id">) => void
-  remove: (id: string) => void
+export function inTimeOrder(events: TimelineEvent[]): TimelineEvent[] {
+  return [...events].sort((a, b) => a.when.localeCompare(b.when))
 }
 
-const byWhen = (a: TimelineEvent, b: TimelineEvent) => a.when.localeCompare(b.when)
+export function addTimelineEvent(event: Omit<TimelineEvent, "id">) {
+  changeCaseDoc(TIMELINE, (events) => inTimeOrder([...events, { ...event, id: newId("tl") }]))
+}
 
-export const useTimeline = create<TimelineStore>((set, get) => ({
-  caseName: "",
-  events: [],
-
-  load: async (caseName) => {
-    // Claim the new case and clear before awaiting
-    // This way a read never routes to the previous case
-    set({ caseName, events: [] })
-    const events = await api.readTimeline(caseName)
-    if (get().caseName !== caseName) return
-    set({ events: events.sort(byWhen) })
-  },
-
-  add: (event) => {
-    const events = [...get().events, { ...event, id: newId("tl") }].sort(byWhen)
-    set({ events })
-    const { caseName } = get()
-    if (caseName) void api.writeTimeline(caseName, events)
-  },
-
-  remove: (id) => {
-    const events = get().events.filter((e) => e.id !== id)
-    set({ events })
-    const { caseName } = get()
-    if (caseName) void api.writeTimeline(caseName, events)
-  },
-}))
+export function removeTimelineEvent(id: string) {
+  changeCaseDoc(TIMELINE, (events) => events.filter((e) => e.id !== id))
+}
 
 export function phaseLabel(phase: TimelinePhase): string {
   const words = phase.replace(/-/g, " ")
@@ -54,6 +29,6 @@ export function phaseLabel(phase: TimelinePhase): string {
 
 export function timelineMarkdown(events: TimelineEvent[]): string {
   if (events.length === 0) return "_No timeline reconstructed._"
-  const rows = events.map((e) => [e.when.replace("T", " ").replace("Z", ""), phaseLabel(e.phase), e.system, e.event, e.source])
+  const rows = inTimeOrder(events).map((e) => [e.when.replace("T", " ").replace("Z", ""), phaseLabel(e.phase), e.system, e.event, e.source])
   return markdownTable(["Time (UTC)", "Phase", "System", "Event", "Source"], rows)
 }

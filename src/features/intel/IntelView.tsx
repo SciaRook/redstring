@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next"
 import { CredVault } from "./CredVault"
 import { FindingsTable } from "./FindingsTable"
 import { ActivityLog } from "./ActivityLog"
+import type { ToastFn } from "../shell/Toast"
 
 const TABS = ["creds", "findings", "activity"] as const
 
-export default function IntelView() {
+export default function IntelView({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<"creds" | "findings" | "activity">("creds")
   return (
@@ -18,7 +19,7 @@ export default function IntelView() {
           </div>
         ))}
       </div>
-      {tab === "creds" ? <CredVault /> : tab === "findings" ? <FindingsTable /> : <ActivityLog />}
+      {tab === "creds" ? <CredVault /> : tab === "findings" ? <FindingsTable onToast={onToast} /> : <ActivityLog />}
     </div>
   )
 }

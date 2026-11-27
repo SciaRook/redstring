@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { useCanvas } from "../../../store/canvas"
-import { useActivity } from "../../../store/activity"
+import { logActivity } from "../../../store/activity"
 import { ROLES } from "../../../lib/template"
 import { Select } from "../../../lib/Select"
 import {
@@ -65,12 +65,11 @@ export default function MachineSections({ id, data }: SectionProps) {
 function SystemAndProgress({ id, data, showSystem, showProgress }: SectionProps & { showSystem: boolean; showProgress: boolean }) {
   const { t } = useTranslation()
   const { updateMachine } = useCanvas()
-  const addActivity = useActivity((s) => s.add)
 
   const setStatus = (status: HostStatus) => {
     updateMachine(id, { status })
     if (status !== data.status && isAccessMilestone(status)) {
-      addActivity(t("intel.activity.auto.access", { host: hostDisplayName(data), status }), "access")
+      logActivity(t("intel.activity.auto.access", { host: hostDisplayName(data), status }), "access")
     }
   }
 

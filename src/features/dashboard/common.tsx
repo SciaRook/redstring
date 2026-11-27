@@ -1,10 +1,13 @@
 import { errorMessage } from "../../lib/errors"
-import { ReactNode, useEffect, useState } from "react"
+import { ReactNode, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { open } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { useApp } from "../../store/app"
-import { useIntel } from "../../store/intel"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { FINDINGS } from "../../lib/caseData/docs"
+import { snapshotsQuery } from "./snapshots"
 import { SEVERITIES, SEVERITY_COLOR } from "../intel/types"
 import { severityCounts } from "./risk"
 import { RestoreDialog } from "./RestoreDialog"
@@ -13,13 +16,11 @@ import { Archive, FolderOutput, History } from "lucide-react"
 export function DashHead({ right }: { right?: ReactNode }) {
   const { t } = useTranslation()
   const { current } = useApp()
-  const [snapCount, setSnapCount] = useState(0)
+  const queryClient = useQueryClient()
+  const snapshots = useQuery({ ...snapshotsQuery(current?.meta.name ?? ""), enabled: !!current })
+  const snapCount = snapshots.data?.length ?? 0
   const [msg, setMsg] = useState("")
   const [showRestore, setShowRestore] = useState(false)
-
-  useEffect(() => {
-    if (current) api.listSnapshots(current.meta.name).then((s) => setSnapCount(s.length))
-  }, [current?.meta.name])
 
   const flash = (m: string) => {
     setMsg(m)
@@ -28,25 +29,21 @@ export function DashHead({ right }: { right?: ReactNode }) {
 
   const doSnapshot = async () => {
     if (!current) return
-    try {
-      const s = await api.snapshotCase(current.meta.name)
-      setSnapCount((c) => c + 1)
-      flash(t("dashboard.snapshotSaved", { name: s.name }))
-    } catch (e) {
-      flash(errorMessage(e))
+    const result = await api.snapshotCase(current.meta.name)
+    if (result.status === "error") {
+      flash(errorMessage(result.error))
+      return
     }
+    void queryClient.invalidateQueries({ queryKey: snapshotsQuery(current.meta.name).queryKey })
+    flash(t("dashboard.snapshotSaved", { name: result.data.name }))
   }
 
   const doExport = async () => {
     if (!current) return
     const dest = await open({ directory: true })
     if (typeof dest !== "string") return
-    try {
-      const path = await api.exportCase(current.meta.name, dest)
-      flash(t("dashboard.exported", { path }))
-    } catch (e) {
-      flash(errorMessage(e))
-    }
+    const result = await api.exportCase(current.meta.name, dest)
+    flash(result.status === "ok" ? t("dashboard.exported", { path: result.data }) : errorMessage(result.error))
   }
 
   if (!current) return null
@@ -99,7 +96,7 @@ export function ScoreCard({ value, max, unitKey, complete, pill }: {
 
 export function FindingsList() {
   const { t } = useTranslation()
-  const { findings } = useIntel()
+  const findings = useCaseDoc(FINDINGS).data ?? []
   const counts = severityCounts(findings)
   return (
     <>

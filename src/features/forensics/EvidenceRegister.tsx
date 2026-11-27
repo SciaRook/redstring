@@ -1,19 +1,24 @@
 import { useState, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Package, Plus, Trash2 } from "lucide-react"
-import { useCustody } from "../../store/custody"
+import { addExhibit, removeExhibit, updateExhibit } from "../../store/custody"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CUSTODY } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import type { CustodyItem } from "../../lib/api"
 import { EmptyState } from "../../lib/EmptyState"
 
 export default function EvidenceRegister() {
   const { t } = useTranslation()
-  const { items, add } = useCustody()
+  const query = useCaseDoc(CUSTODY)
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const items = query.data
 
   return (
     <div className="panel u-flex-1">
       <div className="evidence-head">
         <strong>{t("custody.title")}</strong>
-        <button className="primary" onClick={add}>
+        <button className="primary" onClick={addExhibit}>
           <Plus size={13} /> {t("custody.add")}
         </button>
       </div>
@@ -29,7 +34,6 @@ export default function EvidenceRegister() {
 
 function EvidenceCard({ item }: { item: CustodyItem }) {
   const { t } = useTranslation()
-  const { update, remove } = useCustody()
   const [draft, setDraft] = useState(item)
 
   // Edit shared props for each text field locally. Persist changed card on blur
@@ -37,7 +41,7 @@ function EvidenceCard({ item }: { item: CustodyItem }) {
     value: draft[key],
     onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft({ ...draft, [key]: e.target.value }),
     onBlur: () => {
-      if (draft[key] !== item[key]) update(item.id, draft)
+      if (draft[key] !== item[key]) updateExhibit(item.id, draft)
     },
   })
 
@@ -77,7 +81,7 @@ function EvidenceCard({ item }: { item: CustodyItem }) {
           <input {...field("notes")} />
         </label>
       </div>
-      <button className="icon-btn evidence-del" onClick={() => remove(item.id)}>
+      <button className="icon-btn evidence-del" onClick={() => removeExhibit(item.id)}>
         <Trash2 size={12} />
       </button>
     </div>

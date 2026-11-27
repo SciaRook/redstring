@@ -1,48 +1,32 @@
-import { create } from "zustand"
-import { api, type ActivityEntry, type ActivityKind } from "../lib/api"
+import type { ActivityEntry, ActivityKind } from "../lib/api"
+import { changeCaseDoc } from "../lib/caseData/caseDoc"
+import { ACTIVITY } from "../lib/caseData/docs"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
 
-interface ActivityStore {
-  caseName: string
-  entries: ActivityEntry[]
-  load: (caseName: string) => Promise<void>
-  add: (text: string, kind?: ActivityKind, ts?: string) => void
-  remove: (id: string) => void
+function withEntry(entries: ActivityEntry[], text: string, kind: ActivityKind, ts: string): ActivityEntry[] {
+  // Newest first, even when an entry is back-dated to a chosen time
+  return [{ id: newId("a"), ts, kind, text }, ...entries].sort((a, b) => b.ts.localeCompare(a.ts))
 }
 
-export const useActivity = create<ActivityStore>((set, get) => ({
-  caseName: "",
-  entries: [],
+export function logActivity(text: string, kind: ActivityKind = "note", ts?: string) {
+  const trimmed = text.trim()
+  if (!trimmed) return
+  changeCaseDoc(ACTIVITY, (entries) => withEntry(entries, trimmed, kind, ts || new Date().toISOString()))
+}
 
-  load: async (caseName) => {
-    // Claim the new case and clear entries before awaiting
-    // A logged step during the read never routes to the previous case
-    set({ caseName, entries: [] })
-    const entries = await api.readActivity(caseName)
-    if (get().caseName !== caseName) return
-    set({ entries })
-  },
+// Copying the same command or payload twice in a row is one use
+export function logRepeatableUse(text: string, kind: ActivityKind) {
+  changeCaseDoc(ACTIVITY, (entries) => {
+    const latest = entries[0]
+    if (latest?.kind === kind && latest.text === text) return entries
+    return withEntry(entries, text, kind, new Date().toISOString())
+  })
+}
 
-  add: (text, kind = "note", ts) => {
-    const t = text.trim()
-    if (!t) return
-    // Keep newest first even when an entry is back-dated to a chosen time
-    const entries = [{ id: newId("a"), ts: ts || new Date().toISOString(), kind, text: t }, ...get().entries].sort((a, b) =>
-      b.ts.localeCompare(a.ts)
-    )
-    set({ entries })
-    const { caseName } = get()
-    if (caseName) void api.writeActivity(caseName, entries)
-  },
-
-  remove: (id) => {
-    const entries = get().entries.filter((e) => e.id !== id)
-    set({ entries })
-    const { caseName } = get()
-    if (caseName) void api.writeActivity(caseName, entries)
-  },
-}))
+export function removeActivity(id: string) {
+  changeCaseDoc(ACTIVITY, (entries) => entries.filter((e) => e.id !== id))
+}
 
 export function activityMarkdown(entries: ActivityEntry[]): string {
   if (entries.length === 0) return "_No activity recorded._"

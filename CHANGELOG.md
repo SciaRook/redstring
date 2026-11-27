@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A `$` in a value, such as a password, no longer garbles the credentials appendix.
 - A damaged case file is no longer replaced with an empty one. The case shows an error, leaves the file untouched, and doesn't save over that part until it is fixed.
 - The dashboards show "Loading…" instead of a generic text key while they load.
+- A failed save is no longer silent. A message names what couldn't be saved, and the status bar lists it until a later save works.
+- An edit made while a case is still opening can no longer replace a file that hasn't finished loading.
+- Restoring a snapshot over the open case now refreshes every view, including open notes, instead of only the canvas, credentials, findings and activity log.
+- Pasting an image into a note, adding a screenshot to a finding or picking a report logo now says so when the image can't be saved.
 
 ## [0.9.0] - 2026-11-24
 

@@ -2,7 +2,9 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Plus, X } from "lucide-react"
 import { useCanvas } from "../../../store/canvas"
-import { useIntel } from "../../../store/intel"
+import { addCredential, setWorksOn } from "../../../store/intel"
+import { useCaseDoc } from "../../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../../lib/caseData/docs"
 import { Select } from "../../../lib/Select"
 import {
   SECRET_TYPES,
@@ -21,7 +23,7 @@ const MASKED_SECRET = "••••••••"
 // Since the vault keeps all credentials now, nodes can only link to them and pick the one its commands use
 export default function CredentialsSection({ id, data }: { id: string; data: MachineData }) {
   const { t } = useTranslation()
-  const { creds, setWorksOn } = useIntel()
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const { updateMachine } = useCanvas()
   const linked = linkedCredentials(id, creds)
   const unlinked = creds.filter((credential) => !credential.worksOn.includes(id))
@@ -73,7 +75,6 @@ export default function CredentialsSection({ id, data }: { id: string; data: Mac
 
 function NewCredential({ nodeId, domain }: { nodeId: string; domain: string }) {
   const { t } = useTranslation()
-  const addCredential = useIntel((s) => s.addCredential)
   const [open, setOpen] = useState(false)
   const [username, setUsername] = useState("")
   const [secret, setSecret] = useState("")

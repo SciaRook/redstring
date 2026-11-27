@@ -1,16 +1,8 @@
-import { create } from "zustand"
-import { api, type CustodyItem } from "../lib/api"
+import type { CustodyItem } from "../lib/api"
+import { changeCaseDoc } from "../lib/caseData/caseDoc"
+import { CUSTODY } from "../lib/caseData/docs"
 import { markdownTable } from "../lib/markdownTable"
 import { newId } from "../features/intel/types"
-
-interface CustodyStore {
-  caseName: string
-  items: CustodyItem[]
-  load: (caseName: string) => Promise<void>
-  add: () => void
-  update: (id: string, patch: Partial<CustodyItem>) => void
-  remove: (id: string) => void
-}
 
 const blank = (): CustodyItem => ({
   id: newId("ev"),
@@ -24,31 +16,17 @@ const blank = (): CustodyItem => ({
   notes: "",
 })
 
-export const useCustody = create<CustodyStore>((set, get) => {
-  const commit = (items: CustodyItem[]) => {
-    set({ items })
-    const { caseName } = get()
-    if (caseName) void api.writeCustody(caseName, items)
-  }
+export function addExhibit() {
+  changeCaseDoc(CUSTODY, (items) => [...items, blank()])
+}
 
-  return {
-    caseName: "",
-    items: [],
+export function updateExhibit(id: string, patch: Partial<CustodyItem>) {
+  changeCaseDoc(CUSTODY, (items) => items.map((e) => (e.id === id ? { ...e, ...patch } : e)))
+}
 
-    load: async (caseName) => {
-      // Claim the case and clear before awaiting
-      // This way a read never routes to the previous case
-      set({ caseName, items: [] })
-      const items = await api.readCustody(caseName)
-      if (get().caseName !== caseName) return
-      set({ items })
-    },
-
-    add: () => commit([...get().items, blank()]),
-    update: (id, patch) => commit(get().items.map((e) => (e.id === id ? { ...e, ...patch } : e))),
-    remove: (id) => commit(get().items.filter((e) => e.id !== id)),
-  }
-})
+export function removeExhibit(id: string) {
+  changeCaseDoc(CUSTODY, (items) => items.filter((e) => e.id !== id))
+}
 
 export function custodyMarkdown(items: CustodyItem[]): string {
   if (items.length === 0) return "_No evidence recorded._"

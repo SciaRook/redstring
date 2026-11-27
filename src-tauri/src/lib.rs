@@ -516,7 +516,10 @@ fn startup_index(app: tauri::AppHandle) {
 }
 
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
-  tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
+  tauri_specta::Builder::<tauri::Wry>::new()
+  // Every failure arrives as a typed result, which means the frontend has to handle it
+  .error_handling(tauri_specta::ErrorHandlingMode::Result)
+  .commands(tauri_specta::collect_commands![
     get_settings, save_settings, list_cases, create_case, load_case, delete_case, delete_all_cases, add_note,
     delete_note, rename_note, read_note, write_note, save_image, read_canvas, write_canvas, read_session,
     write_session, save_case_meta, read_creds, write_creds, read_findings, write_findings, read_objectives,

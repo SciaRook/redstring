@@ -1,4 +1,5 @@
 import { api, CaseData } from "../../lib/api"
+import { unwrap } from "../../lib/errors"
 import { getReportPack, Section, ReportContext } from "./packs"
 
 const AUTO_SECTIONS: Section[] = [
@@ -23,7 +24,7 @@ async function targetSections(current: CaseData): Promise<Section[]> {
   const targets = current.notes.filter((n) => n.name !== "scratch")
   return Promise.all(
     targets.map(async (n) => {
-      const body = await api.readNote(n.path)
+      const body = unwrap(await api.readNote(n.path))
       const stripped = body.replace(/^#\s+.*\n/, "")
       return { id: `t-${n.name}`, title: `Target: ${n.name}`, body: stripped, on: true } as Section
     })

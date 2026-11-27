@@ -1,14 +1,17 @@
 import { useTranslation } from "react-i18next"
 import { ListChecks } from "lucide-react"
 import { useApp } from "../../store/app"
-import { useChecklist } from "../../store/checklist"
+import { toggleChecklistItem } from "../../store/checklist"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CHECKLIST } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import { checklistFor } from "../../lib/checklists"
 import { EmptyState } from "../../lib/EmptyState"
 
 export default function ChecklistView() {
   const { t } = useTranslation()
   const { current } = useApp()
-  const { done, toggle } = useChecklist()
+  const query = useCaseDoc(CHECKLIST)
   const groups = checklistFor(current?.meta.kind ?? "generic")
 
   if (groups.length === 0) {
@@ -19,6 +22,8 @@ export default function ChecklistView() {
     )
   }
 
+  if (query.status !== "success") return <LoadState error={query.error} />
+  const done = query.data
   const all = groups.flatMap((g) => g.items)
   const doneCount = all.filter((i) => done.includes(i.id)).length
 
@@ -35,7 +40,7 @@ export default function ChecklistView() {
           <div className="checklist-group-head">{g.title}</div>
           {g.items.map((item) => (
             <label key={item.id} className="checklist-item">
-              <input type="checkbox" checked={done.includes(item.id)} onChange={() => toggle(item.id)} />
+              <input type="checkbox" checked={done.includes(item.id)} onChange={() => toggleChecklistItem(item.id)} />
               <span className={done.includes(item.id) ? "checklist-done" : ""}>{item.label}</span>
             </label>
           ))}

@@ -1,11 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react"
 import { useTranslation } from "react-i18next"
+import { useQuery } from "@tanstack/react-query"
 import { fileToDataUrl } from "../../lib/file"
 import CodeMirror, { ReactCodeMirrorRef } from "@uiw/react-codemirror"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { languages } from "@codemirror/language-data"
 import { EditorView } from "@codemirror/view"
 import { api } from "../../lib/api"
+import { errorMessage, unwrap } from "../../lib/errors"
+import { noteKey } from "../../lib/caseData/client"
+import { LoadState } from "../../lib/LoadState"
+import type { ToastFn } from "../shell/Toast"
 import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app"
 import { renderMarkdown } from "../../lib/markdown"
 import { Eye, Columns, Save } from "lucide-react"
@@ -22,20 +27,26 @@ const theme = EditorView.theme(
   { dark: true }
 )
 
-export default function NoteEditor({ path }: { path: string }) {
+export default function NoteEditor({ path, onToast }: { path: string; onToast: ToastFn }) {
   const { t } = useTranslation()
   const { current, nameIndex, settings, markDirty, setCursor, cursors } = useApp()
+  const note = useQuery({ queryKey: noteKey(path), queryFn: async () => unwrap(await api.readNote(path)), gcTime: 0 })
   const [value, setValue] = useState("")
+  const [loadedAt, setLoadedAt] = useState(0)
   const [mode, setMode] = useState<"split" | "preview">("split")
   const [saved, setSaved] = useState(true)
-  const [ready, setReady] = useState(false)
   const ref = useRef<ReactCodeMirrorRef>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const saveTimer = useRef<number | undefined>(undefined)
-  const loadedPath = useRef("")
+  const ready = loadedAt !== 0
 
-  // Keep the preview aligned to where the editor is scrolled, so typing or
-  // scrolling the editor no longer jumps the preview back to the top.
+  if (note.status === "success" && note.dataUpdatedAt !== loadedAt) {
+    setLoadedAt(note.dataUpdatedAt)
+    setValue(note.data)
+    setSaved(true)
+  }
+
+  // Keep the preview aligned to where the editor is scrolled
   const syncPreview = useCallback(() => {
     const scroller = ref.current?.view?.scrollDOM
     const pv = previewRef.current
@@ -45,42 +56,30 @@ export default function NoteEditor({ path }: { path: string }) {
     pv.scrollTop = ratio * (pv.scrollHeight - pv.clientHeight)
   }, [])
 
-  useEffect(() => {
-    let active = true
-    setReady(false)
-    api.readNote(path).then((text) => {
-      if (active) {
-        setValue(text)
-        setSaved(true)
-        loadedPath.current = path
-        setReady(true)
-      }
-    })
-    return () => {
-      active = false;
-    }
-  }, [path])
-
   const doSave = useCallback(
     (text: string) => {
-      void api.writeNote(path, text).then(() => {
+      void api.writeNote(path, text).then((result) => {
+        if (result.status === "error") {
+          onToast(errorMessage(result.error), "error")
+          return
+        }
         setSaved(true)
         markDirty(path, false)
       })
     },
-  [path, markDirty]
+  [path, markDirty, onToast]
   )
 
   const onChange = useCallback(
     (text: string) => {
-      if (loadedPath.current !== path) return
+      if (!ready) return
       setValue(text)
       setSaved(false)
       markDirty(path, true)
       if (saveTimer.current) window.clearTimeout(saveTimer.current)
       saveTimer.current = window.setTimeout(() => doSave(text), 900)
     },
-    [path, doSave, markDirty]
+    [path, ready, doSave, markDirty]
   )
 
   useEffect(() => {
@@ -93,14 +92,14 @@ export default function NoteEditor({ path }: { path: string }) {
     const onInsert = (e: Event) => {
       const text = (e as CustomEvent<string>).detail
       const view = ref.current?.view
-      if (!view || loadedPath.current !== path) return
+      if (!view || !ready) return
       const pos = view.state.selection.main.head
       view.dispatch({ changes: { from: pos, insert: text }, selection: { anchor: pos + text.length } })
       view.focus()
     }
     window.addEventListener("redstring:insert", onInsert)
     return () => window.removeEventListener("redstring:insert", onInsert)
-  }, [path, onChange])
+  }, [ready, onChange])
 
   const onPaste = useCallback(
     async (e: React.ClipboardEvent) => {
@@ -111,16 +110,20 @@ export default function NoteEditor({ path }: { path: string }) {
       const file = item.getAsFile()
       if (!file) return
       const dataUrl = await fileToDataUrl(file)
-      const name = await api.saveImage(current.meta.name, dataUrl)
+      const saved = await api.saveImage(current.meta.name, dataUrl)
+      if (saved.status === "error") {
+        onToast(errorMessage(saved.error), "error")
+        return
+      }
       const view = ref.current?.view
       if (view) {
         const pos = view.state.selection.main.head
-        const insert = `![[${name}]]`
+        const insert = `![[${saved.data}]]`
         view.dispatch({ changes: { from: pos, insert }, selection: { anchor: pos + insert.length } })
         onChange(view.state.doc.toString())
       }
     },
-    [current, onChange]
+    [current, onChange, onToast]
   )
 
   const preview = settings
@@ -138,6 +141,7 @@ export default function NoteEditor({ path }: { path: string }) {
   }, [preview, mode, syncPreview])
 
   const startLine = cursors[path]
+  if (note.status === "error") return <LoadState error={note.error} />
 
   return (
     <div className="main u-flex-1">

@@ -8,7 +8,8 @@
     "on": "On",
     "off": "Off",
     "dismiss": "Dismiss",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "loadFailed": "This couldn't be opened, and nothing will be saved over it until it's fixed. {{message}}"
   },
   "cases": {
     "new": {
@@ -89,7 +90,8 @@
     "retry": "Retry"
   },
   "shell": {
-    "caseLoadFailed": "Part of this case couldn't be opened, so changes to it won't be saved. {{message}}",
+    "canvasLoadFailed": "The canvas couldn't be opened, so changes to it won't be saved. {{message}}",
+    "saveFailed": "Couldn't save the {{part}}. {{message}}",
     "noTab": "No tab open",
     "notBuilt": "This view isn't built yet",
     "workspace": "Workspace",
@@ -176,7 +178,22 @@
     "creds": "Credentials",
     "indexing": "Indexing...",
     "indexed": "Indexed {{n}} files",
-    "unsaved": "{{n}} unsaved"
+    "unsaved": "{{n}} unsaved",
+    "notSaved": "Not saved: {{parts}}"
+  },
+  "caseParts": {
+    "credentials": "credentials",
+    "findings": "findings",
+    "objectives": "objectives",
+    "activity": "activity log",
+    "reportState": "report",
+    "timeline": "timeline",
+    "custody": "evidence register",
+    "checklist": "checklist",
+    "examProgress": "exam progress",
+    "hostProgress": "host progress",
+    "canvas": "canvas",
+    "session": "open tabs"
   },
   "snapshots": {
     "restoreTitle": "Restore a snapshot",

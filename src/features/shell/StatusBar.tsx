@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
 import { isHostNode } from "../canvas/nodeData";
-import { useIntel } from "../../store/intel";
-import { FileText, Server, AlertTriangle, KeyRound, RefreshCw } from "lucide-react";
+import { useCaseDoc } from "../../lib/caseData/caseDoc";
+import { CREDENTIALS, FINDINGS } from "../../lib/caseData/docs";
+import { useSaveFailures } from "../../lib/caseData/saveFailures";
+import { FileText, Server, AlertTriangle, KeyRound, RefreshCw, CircleAlert } from "lucide-react";
 
 interface SyncStats {
   indexed: number
@@ -17,8 +19,9 @@ export default function StatusBar() {
   const current = useApp((s) => s.current)
   const dirty = useApp((s) => s.dirty)
   const nodes = useCanvas((s) => s.nodes)
-  const findings = useIntel((s) => s.findings)
-  const creds = useIntel((s) => s.creds)
+  const findings = useCaseDoc(FINDINGS).data ?? []
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
+  const failures = useSaveFailures((s) => s.failures).filter((f) => f.caseName === current?.meta.name)
   const [indexMsg, setIndexMsg] = useState("")
 
   useEffect(() => {
@@ -57,6 +60,11 @@ export default function StatusBar() {
         <span className="st-item st-dim">{t("status.noCase")}</span>
       )}
       <span className="st-spacer" />
+      {failures.length > 0 && (
+        <span className="st-item st-warn" title={failures.map((f) => f.message).join("\n")}>
+          <CircleAlert size={12} /> {t("status.notSaved", { parts: failures.map((f) => t(`caseParts.${f.part}`)).join(", ") })}
+        </span>
+      )}
       {dirty.size > 0 && <span className="st-item st-dim">{t("status.unsaved", { n: dirty.size })}</span>}
       {indexMsg && (
         <span className="st-item st-dim"><RefreshCw size={12} /> {indexMsg}</span>

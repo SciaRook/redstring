@@ -1,90 +1,28 @@
-import { create } from "zustand";
-import { api } from "../lib/api";
-import { Credential, Finding, Severity, SEVERITIES, newId } from "../features/intel/types";
-import { ImportedFinding } from "../lib/api";
+import type { ImportedFinding } from "../lib/api"
+import { changeCaseDoc, loadCaseDoc } from "../lib/caseData/caseDoc"
+import { CREDENTIALS, FINDINGS } from "../lib/caseData/docs"
+import { Credential, EvidenceItem, Finding, Severity, SEVERITIES, newId } from "../features/intel/types"
 
-interface IntelStore {
-  caseName: string
-  creds: Credential[]
-  findings: Finding[]
-  load: (caseName: string) => Promise<void>
-  setCreds: (creds: Credential[]) => void
-  addCredential: (credential: Credential) => void
-  setWorksOn: (credentialId: string, nodeId: string, works: boolean) => void
-  setFindings: (findings: Finding[]) =>  void
-  mergeFindings: (imported: ImportedFinding[]) => number
-  mergeCreds: (parsed: Omit<Credential, "id">[]) => number
+export function addCredential(credential: Credential) {
+  changeCaseDoc(CREDENTIALS, (creds) => [credential, ...creds])
 }
 
-let credTimer: number | undefined
-let findTimer: number | undefined
+export function updateCredential(id: string, patch: Partial<Credential>) {
+  changeCaseDoc(CREDENTIALS, (creds) => creds.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+}
 
-export const useIntel = create<IntelStore>((set, get) => ({
-  caseName: "",
-  creds: [],
-  findings: [],
+export function removeCredential(id: string) {
+  changeCaseDoc(CREDENTIALS, (creds) => creds.filter((c) => c.id !== id))
+}
 
-  load: async (caseName) => {
-    // Claim the new case and clear data before awaiting
-    // Edits during the read never route to the previous case
-    set({ caseName, creds: [], findings: [] })
-    const [creds, findings] = await Promise.all([
-      api.readCreds(caseName),
-      api.readFindings(caseName),
-    ])
-    if (get().caseName !== caseName) return
-    set({ creds, findings })
-  },
+export function setWorksOn(credentialId: string, nodeId: string, works: boolean) {
+  const update = (worksOn: string[]) => (works ? [...new Set([...worksOn, nodeId])] : worksOn.filter((id) => id !== nodeId))
+  changeCaseDoc(CREDENTIALS, (creds) => creds.map((c) => (c.id === credentialId ? { ...c, worksOn: update(c.worksOn) } : c)))
+}
 
-  setCreds: (creds) => {
-    set({ creds })
-    const { caseName } = get()
-    if (!caseName) return
-    if (credTimer) window.clearTimeout(credTimer)
-    credTimer = window.setTimeout(() => void api.writeCreds(caseName, creds), 500)
-  },
-
-  addCredential: (credential) => get().setCreds([credential, ...get().creds]),
-
-  setWorksOn: (credentialId, nodeId, works) => {
-    const update = (worksOn: string[]) => (works ? [...new Set([...worksOn, nodeId])] : worksOn.filter((id) => id !== nodeId))
-    get().setCreds(get().creds.map((c) => (c.id === credentialId ? { ...c, worksOn: update(c.worksOn) } : c)))
-  },
-
-  setFindings: (findings) => {
-    set({ findings })
-    const { caseName } = get()
-    if (!caseName) return
-    if (findTimer) window.clearTimeout(findTimer)
-    findTimer = window.setTimeout(() => void api.writeFindings(caseName, findings), 500)
-  },
-
-  mergeFindings: (imported) => {
-    const { findings } = get()
-    const seen = new Set(findings.map((f) => `${f.title}\u0000${f.host ?? ""}`))
-    const fresh: Finding[] = []
-    for (const im of imported) {
-      const key = `${im.title}\u0000${im.host}`
-      if (!im.title || seen.has(key)) continue
-      seen.add(key)
-      fresh.push({
-        id: newId("f"),
-        title: im.title,
-        severity: toSeverity(im.severity),
-        status: "open",
-        description: im.description,
-        host: im.host || undefined,
-        cve: im.cve || undefined,
-        cvss: im.cvss || undefined,
-        references: im.references.length ? im.references : undefined,
-      })
-    }
-    if (fresh.length) get().setFindings([...fresh, ...findings])
-    return fresh.length
-  },
-
-  mergeCreds: (parsed) => {
-    const { creds } = get()
+// Skips anything already in the vault with the same username and secret
+export function mergeCredentials(parsed: Omit<Credential, "id">[]) {
+  changeCaseDoc(CREDENTIALS, (creds) => {
     const seen = new Set(creds.map((c) => `${c.username}\u0000${c.secret}`))
     const fresh: Credential[] = []
     for (const p of parsed) {
@@ -94,10 +32,53 @@ export const useIntel = create<IntelStore>((set, get) => ({
       seen.add(key)
       fresh.push({ ...p, id: newId("c") })
     }
-    if (fresh.length) get().setCreds([...fresh, ...creds])
-    return fresh.length
-  },
-}))
+    return fresh.length ? [...fresh, ...creds] : creds
+  })
+}
+
+export function addFinding(finding: Finding) {
+  changeCaseDoc(FINDINGS, (findings) => [finding, ...findings])
+}
+
+export function updateFinding(id: string, patch: Partial<Finding>) {
+  changeCaseDoc(FINDINGS, (findings) => findings.map((f) => (f.id === id ? { ...f, ...patch } : f)))
+}
+
+// Appends to the finding as it is now, since saving the screenshot took a moment
+export function addFindingEvidence(id: string, item: EvidenceItem) {
+  changeCaseDoc(FINDINGS, (findings) =>
+    findings.map((f) => (f.id === id ? { ...f, evidence: [...(f.evidence ?? []), item] } : f))
+  )
+}
+
+export function removeFinding(id: string) {
+  changeCaseDoc(FINDINGS, (findings) => findings.filter((f) => f.id !== id))
+}
+
+// Resolves to how many were new, skipping any already recorded on the same host
+export async function mergeFindings(imported: ImportedFinding[]): Promise<number> {
+  const findings = await loadCaseDoc(FINDINGS)
+  const seen = new Set(findings.map((f) => `${f.title}\u0000${f.host ?? ""}`))
+  const fresh: Finding[] = []
+  for (const im of imported) {
+    const key = `${im.title}\u0000${im.host}`
+    if (!im.title || seen.has(key)) continue
+    seen.add(key)
+    fresh.push({
+      id: newId("f"),
+      title: im.title,
+      severity: toSeverity(im.severity),
+      status: "open",
+      description: im.description,
+      host: im.host || undefined,
+      cve: im.cve || undefined,
+      cvss: im.cvss || undefined,
+      references: im.references.length ? im.references : undefined,
+    })
+  }
+  if (fresh.length) changeCaseDoc(FINDINGS, (current) => [...fresh, ...current])
+  return fresh.length
+}
 
 function toSeverity(s: string): Severity {
   return SEVERITIES.find((sev) => sev === s) ?? "info"

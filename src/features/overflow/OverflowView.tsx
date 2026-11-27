@@ -48,12 +48,12 @@ export default function OverflowView({ onToast }: { onToast: ToastFn }) {
   const saveFile = async (name: string, content: string) => {
     const dir = await open({ directory: true })
     if (typeof dir !== "string") return
-    try {
-      const p = await api.exportData(dir, name, content)
-      onToast(t("overflow.saved", { path: p }))
-    } catch (e) {
-      onToast(errorMessage(e), "error")
+    const result = await api.exportData(dir, name, content)
+    if (result.status === "error") {
+      onToast(errorMessage(result.error), "error")
+      return
     }
+    onToast(t("overflow.saved", { path: result.data }))
   }
 
   return (

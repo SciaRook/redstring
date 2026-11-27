@@ -68,14 +68,14 @@ const RENDER: Record<TabKind, (ctx: ViewContext) => ReactNode> = {
   payloads: (c) => <PayloadGenerator onToast={c.onToast} />,
   cracking: (c) => <CrackingView onToast={c.onToast} />,
   overflow: (c) => <OverflowView onToast={c.onToast} />,
-  intel: () => <IntelView />,
+  intel: (c) => <IntelView onToast={c.onToast} />,
   report: (c) => <ReportBuilder onToast={c.onToast} />,
   engagement: () => <EngagementPanel />,
   timeline: () => <ForensicsTimeline />,
   objectives: () => <ObjectivesBoard />,
   custody: () => <EvidenceRegister />,
   checklist: () => <ChecklistView />,
-  note: (c) => <NoteEditor key={c.path} path={c.path ?? ""} />,
+  note: (c) => <NoteEditor key={c.path} path={c.path ?? ""} onToast={c.onToast} />,
   reference: (c) => <ReferenceViewer key={c.path} path={c.path ?? ""} />,
 }
 

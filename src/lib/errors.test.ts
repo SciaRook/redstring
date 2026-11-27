@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { errorMessage } from "./errors"
+import { errorMessage, unwrap } from "./errors"
 
 describe("errorMessage", () => {
   it("reads a command's own error", () => {
@@ -12,5 +12,15 @@ describe("errorMessage", () => {
 
   it("reads a JavaScript error", () => {
     expect(errorMessage(new Error("boom"))).toBe("boom")
+  })
+})
+
+describe("unwrap", () => {
+  it("returns a successful command's data", () => {
+    expect(unwrap({ status: "ok", data: 3 })).toBe(3)
+  })
+
+  it("throws a failed command's message", () => {
+    expect(() => unwrap({ status: "error", error: { kind: "NotFound", message: "no such case" } })).toThrow("no such case")
   })
 })

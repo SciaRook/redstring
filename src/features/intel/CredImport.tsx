@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIntel } from "../../store/intel"
+import { mergeCredentials } from "../../store/intel"
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../lib/caseData/docs"
 import { parseCreds, parsePotfile, correlatePotfile } from "./credParser"
 
 export function CredImport({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const creds = useIntel((s) => s.creds)
-  const mergeCreds = useIntel((s) => s.mergeCreds)
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const [text, setText] = useState("")
   const parsed = useMemo(() => parseCreds(text), [text])
   const pot = useMemo(() => parsePotfile(text), [text])
@@ -14,7 +15,7 @@ export function CredImport({ onClose }: { onClose: () => void }) {
   const total = parsed.length + cracks.length
 
   const apply = () => {
-    mergeCreds([...parsed, ...cracks])
+    mergeCredentials([...parsed, ...cracks])
     onClose()
   }
 

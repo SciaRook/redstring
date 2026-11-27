@@ -1,4 +1,4 @@
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ask } from "@tauri-apps/plugin-dialog"
@@ -25,7 +25,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
   const addNote = async () => {
     if (!app.current || !newNote.trim()) return
     try {
-      const path = await api.addNote(app.current.meta.name, newNote.trim(), true)
+      const path = unwrap(await api.addNote(app.current.meta.name, newNote.trim(), true))
       await app.reloadNotes()
       app.openTab({ id: path, kind: "note", title: newNote.trim(), path })
       setNewNote("")
@@ -38,7 +38,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
     const ok = await ask(t("shell.deleteNoteConfirm", { name }), { title: t("shell.deleteNote"), kind: "warning" })
     if (!ok) return
     try {
-      await api.deleteNote(path)
+      unwrap(await api.deleteNote(path))
       app.closeTab(path)
       await app.reloadNotes()
     } catch (e) {
@@ -51,7 +51,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
     setRenaming(null)
     if (!title) return
     try {
-      const newPath = await api.renameNote(path, title)
+      const newPath = unwrap(await api.renameNote(path, title))
       if (app.tabs.some((tb) => tb.id === path)) {
         app.closeTab(path)
         app.openTab({ id: newPath, kind: "note", title, path: newPath })

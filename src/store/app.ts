@@ -2,7 +2,9 @@ import { create } from "zustand"
 import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry, NameIndex } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
 import { isValidKind, type TabKind } from "../lib/viewKinds"
-import { errorMessage } from "../lib/errors"
+import { errorMessage, unwrap } from "../lib/errors"
+import { caseKey, queryClient } from "../lib/caseData/client"
+import { clearSaveFailure, recordSaveFailure } from "../lib/caseData/saveFailures"
 export type { TabKind }
 
 export type BootState =
@@ -99,14 +101,14 @@ export const useApp = create<AppStore>((set, get) => ({
   },
 
   saveSettings: async(s) => {
-    await api.saveSettings(s)
+    unwrap(await api.saveSettings(s))
     const [env, nameIndex] = await Promise.all([api.environment(), api.nameIndex()])
     set({ settings: s, env, nameIndex })
     await get().refreshCases()
   },
 
   saveMeta: async (meta) => {
-    await api.saveCaseMeta(meta)
+    unwrap(await api.saveCaseMeta(meta))
     const cur = get().current
     if (cur) set({ current: { ...cur, meta } })
     await get().refreshCases()
@@ -115,9 +117,10 @@ export const useApp = create<AppStore>((set, get) => ({
   refreshCases: async () => set({ cases: await api.listCases() }),
 
   openCase: async (name) => {
-    const data = await api.loadCase(name)
-    // A damaged session only lists the open tabs to ensure a case still opens on its first view
-    const session = (await api.readSession(name).catch(() => null)) as Session | null
+    const data = unwrap(await api.loadCase(name))
+    // A damaged session only lists the open tabs. The case still opens on its first view
+    const sessionResult = await api.readSession(name)
+    const session = sessionResult.status === "ok" ? (sessionResult.data as Session | null) : null
     let tabs: Tab[] = session?.tabs ?? []
     const notePaths = new Set(data.notes.map((n) => n.path))
     tabs = tabs.filter((t) => {
@@ -133,12 +136,13 @@ export const useApp = create<AppStore>((set, get) => ({
     const active = sessionTab?.id ?? tabs[0]?.id ?? ""
     set({ current: data, tabs, activeTab: active, cursors: session?.cursors ?? {}, dirty: new Set() })
     const s = get().settings
-    if (s) await api.saveSettings({ ...s, lastCase: name })
+    if (s) unwrap(await api.saveSettings({ ...s, lastCase: name }))
     set({ settings: s ? { ...s, lastCase: name } : s })
   },
 
   deleteCase: async (name) => {
-    await api.deleteCase(name)
+    unwrap(await api.deleteCase(name))
+    queryClient.removeQueries({ queryKey: caseKey(name) })
     const { current, settings } = get()
     if (current?.meta.name === name) {
       if (sessionTimer) window.clearTimeout(sessionTimer)
@@ -146,20 +150,21 @@ export const useApp = create<AppStore>((set, get) => ({
     }
     if (settings?.lastCase === name) {
       const s = { ...settings, lastCase: "" }
-      await api.saveSettings(s)
+      unwrap(await api.saveSettings(s))
       set({ settings: s })
     }
     await get().refreshCases()
   },
 
   deleteAllCases: async () => {
-    const n = await api.deleteAllCases()
+    const n = unwrap(await api.deleteAllCases())
+    queryClient.removeQueries({ queryKey: ["case"] })
     const { settings } = get()
     if (sessionTimer) window.clearTimeout(sessionTimer)
     set({ current: null, tabs: [], activeTab: "", cursors: {}, dirty: new Set() })
     if (settings?.lastCase) {
       const s = { ...settings, lastCase: "" }
-      await api.saveSettings(s)
+      unwrap(await api.saveSettings(s))
       set({ settings: s })
     }
     await get().refreshCases()
@@ -196,7 +201,7 @@ export const useApp = create<AppStore>((set, get) => ({
   reloadNotes: async () => {
     const { current } = get()
     if (!current) return
-    const data = await api.loadCase(current.meta.name)
+    const data = unwrap(await api.loadCase(current.meta.name))
     const nameIndex = await api.nameIndex()
     set({ current: data, nameIndex })
   },
@@ -214,9 +219,13 @@ export const useApp = create<AppStore>((set, get) => ({
     const { current, tabs, activeTab, cursors } = get()
     if (!current) return
     if (sessionTimer) window.clearTimeout(sessionTimer)
+    const caseName = current.meta.name
     sessionTimer = window.setTimeout(() => {
       const session: Session = { tabs, activeTab, cursors }
-      void api.writeSession(current.meta.name, session)
+      void api.writeSession(caseName, session).then((result) => {
+        if (result.status === "ok") clearSaveFailure(caseName, "session")
+        else recordSaveFailure({ caseName, part: "session", message: errorMessage(result.error) })
+      })
     }, 800)
   },
 }))

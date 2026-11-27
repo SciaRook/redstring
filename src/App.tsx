@@ -7,15 +7,10 @@ import BootScreen from "./features/shell/BootScreen"
 import SettingsPanel from "./features/settings/SettingsPanel"
 import CommandPalette from "./features/search/CommandPalette"
 import Explorer from "./features/shell/Explorer"
-import { useIntel } from "./store/intel"
-import { useActivity } from "./store/activity"
-import { useTimeline } from "./store/timeline"
-import { useObjectives } from "./store/objectives"
-import { useCustody } from "./store/custody"
-import { useChecklist } from "./store/checklist"
 import NewCaseDialog from "./features/cases/NewCaseDialog"
 import { createSampleCase } from "./features/cases/sampleCase"
 import { errorMessage } from "./lib/errors"
+import { useSaveFailures } from "./lib/caseData/saveFailures"
 import StatusBar from "./features/shell/StatusBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
 import { methodologySurface, getView } from "./lib/views"
@@ -25,13 +20,6 @@ import {
   Settings as SettingsIcon, Search,
   PanelLeftClose, PanelLeft, X,
   PanelRightClose, PanelRight } from "lucide-react"
-
-// Each holds one part of the open case
-type CaseStore = {
-  getState: () => { caseName: string; load: (caseName: string) => Promise<void> }
-  setState: (partial: { caseName: string }) => void
-}
-const CASE_STORES: readonly CaseStore[] = [useCanvas, useIntel, useActivity, useTimeline, useObjectives, useCustody, useChecklist]
 
 export default function App() {
   const app = useApp()
@@ -83,25 +71,23 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (app.current) {
-      const name = app.current.meta.name
-      for (const store of CASE_STORES) {
-        store.getState().load(name).catch((error: unknown) => {
-          // Release the case so no autosave replaces the file that failed to load
-          if (store.getState().caseName === name) store.setState({ caseName: "" })
-          setToast({ message: t("shell.caseLoadFailed", { message: errorMessage(error) }), kind: "error" })
-        })
-      }
-    } else {
+    if (!app.current) {
       useCanvas.setState({ caseName: "", nodes: [], edges: [], selected: null, selectedEdge: null, past: [], future: [] })
-      useIntel.setState({ caseName: "", creds: [], findings: [] })
-      useActivity.setState({ caseName: "", entries: [] })
-      useTimeline.setState({ caseName: "", events: [] })
-      useObjectives.setState({ caseName: "", objectives: [] })
-      useCustody.setState({ caseName: "", items: [] })
-      useChecklist.setState({ caseName: "", done: [] })
+      return
     }
+    void useCanvas.getState().load(app.current.meta.name).then((loadError) => {
+      if (loadError) setToast({ message: t("shell.canvasLoadFailed", { message: loadError }), kind: "error" })
+    })
   }, [app.current?.meta.name])
+
+  useEffect(() => {
+    return useSaveFailures.subscribe(({ failures }, previous) => {
+      const added = failures.find((f) => !previous.failures.some((p) => p.caseName === f.caseName && p.part === f.part))
+      if (!added) return
+      const message = t("shell.saveFailed", { part: t(`caseParts.${added.part}`), message: added.message })
+      setToast({ message, kind: "error" })
+    })
+  }, [t])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

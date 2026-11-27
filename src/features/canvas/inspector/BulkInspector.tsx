@@ -1,21 +1,20 @@
 import { useTranslation } from "react-i18next"
 import { Trash2 } from "lucide-react"
 import { useCanvas } from "../../../store/canvas"
-import { useActivity } from "../../../store/activity"
+import { logActivity } from "../../../store/activity"
 import { Select } from "../../../lib/Select"
 import { HOST_STATUSES, hostDisplayName, isAccessMilestone, isHostNode, type CanvasNode, type HostStatus } from "../nodeData"
 
 export default function BulkInspector({ nodes }: { nodes: CanvasNode[] }) {
   const { t } = useTranslation()
   const { updateSelectedNodes, setSelectedStatus, deleteSelectedNodes } = useCanvas()
-  const addActivity = useActivity((s) => s.add)
   const hosts = nodes.filter(isHostNode)
 
   const setStatus = (status: HostStatus) => {
     if (isAccessMilestone(status)) {
       for (const host of hosts) {
         if (host.data.status === status) continue
-        addActivity(t("intel.activity.auto.access", { host: hostDisplayName(host.data), status }), "access")
+        logActivity(t("intel.activity.auto.access", { host: hostDisplayName(host.data), status }), "access")
       }
     }
     setSelectedStatus(status)

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
-import { api, type ExamProgress, type MachineProgress } from "../../lib/api"
-import { errorMessage } from "../../lib/errors"
+import type { ExamProgress, MachineProgress } from "../../lib/api"
+import { changeCaseDoc, useCaseDoc } from "../../lib/caseData/caseDoc"
+import { EXAM_PROGRESS } from "../../lib/caseData/docs"
+import { LoadState } from "../../lib/LoadState"
 import { getMethodology, OSCP_PRESET } from "../../lib/methodologies"
 import { useApp } from "../../store/app"
 import { useCanvas } from "../../store/canvas"
@@ -8,8 +9,6 @@ import { useTranslation } from "react-i18next"
 import { STATUS_COLOR, isHostNode } from "../canvas/nodeData"
 import { Flag, Camera, ShieldCheck } from "lucide-react"
 import { DashHead, ScoreCard, FindingsList } from "./common"
-
-const EMPTY_PROGRESS: ExamProgress = { targetPoints: 0, machines: {}, reportDone: {} }
 
 function wholePoints(text: string): number {
   return Math.max(0, Math.trunc(Number(text)) || 0)
@@ -19,44 +18,29 @@ export default function Dashboard() {
   const { t } = useTranslation()
   const { current } = useApp()
   const { nodes } = useCanvas()
-  const [obj, setObj] = useState<ExamProgress>(EMPTY_PROGRESS)
-  const [loaded, setLoaded] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const query = useCaseDoc(EXAM_PROGRESS)
   const preset = getMethodology(current?.meta.kind ?? "oscp").points ?? OSCP_PRESET
 
-  useEffect(() => {
-    if (!current) return
-    setLoaded(false)
-    setLoadError(null)
-    api
-      .readExamProgress(current.meta.name)
-      .then((progress) => {
-        setObj(progress)
-        setLoaded(true)
-      })
-      .catch((error: unknown) => setLoadError(errorMessage(error)))
-  }, [current?.meta.name])
-
-  // Saving before the read succeeds would replace what's on disk
-  const save = (next: ExamProgress) => {
-    if (!current || !loaded) return
-    setObj(next)
-    void api.writeExamProgress(current.meta.name, next)
-  }
-
   if (!current) return <div className="panel">{t("dashboard.openCase")}</div>
+  if (query.status !== "success") return <LoadState error={query.error} />
 
+  const progress = query.data
   const machines = nodes.filter(isHostNode)
-  const m = (id: string): MachineProgress => obj.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
+  const machineOf = (from: ExamProgress, id: string): MachineProgress =>
+    from.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
+  const m = (id: string) => machineOf(progress, id)
   const setM = (id: string, patch: Partial<MachineProgress>) =>
-    save({ ...obj, machines: { ...obj.machines, [id]: { ...m(id), ...patch } } })
+    changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, machines: { ...p.machines, [id]: { ...machineOf(p, id), ...patch } } }))
+  const setTarget = (targetPoints: number) => changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, targetPoints }))
+  const setReportItem = (item: string, done: boolean) =>
+    changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, reportDone: { ...p.reportDone, [item]: done } }))
 
-  const target = obj.targetPoints || preset.targetPoints
+  const target = progress.targetPoints || preset.targetPoints
   const earned = machines.reduce((sum, n) => sum + (m(n.id).proof ? m(n.id).points : 0), 0)
   const localCount = machines.filter((n) => m(n.id).local).length
   const proofCount = machines.filter((n) => m(n.id).proof).length
   const shotMissing = machines.filter((n) => (m(n.id).local || m(n.id).proof) && !m(n.id).screenshot)
-  const reportPct = Math.round((preset.reportItems.filter((i) => obj.reportDone[i]).length / preset.reportItems.length) * 100)
+  const reportPct = Math.round((preset.reportItems.filter((i) => progress.reportDone[i]).length / preset.reportItems.length) * 100)
 
   return (
     <div className="panel scroll u-flex-1">
@@ -69,7 +53,7 @@ export default function Dashboard() {
               style={{ width: "5rem" }}
               min={0}
               value={target}
-              onChange={(e) => save({ ...obj, targetPoints: wholePoints(e.target.value) })}
+              onChange={(e) => setTarget(wholePoints(e.target.value))}
             />
           </>
         }
@@ -84,8 +68,6 @@ export default function Dashboard() {
       />
 
       {preset.passNote && <div className="hint dash-note">{preset.passNote}</div>}
-
-      {!loaded && <div className="hint">{loadError ?? t("common.loading")}</div>}
 
       <div className="section-label">{t("dashboard.machines")}</div>
       {machines.length === 0 && <div className="hint">{t("dashboard.hostsEmpty")}</div>}
@@ -134,10 +116,10 @@ export default function Dashboard() {
             <label key={item} className="check-row">
               <input
                 type="checkbox"
-                checked={!!obj.reportDone[item]}
-                onChange={(e) => save({ ...obj, reportDone: { ...obj.reportDone, [item]: e.target.checked } })}
+                checked={!!progress.reportDone[item]}
+                onChange={(e) => setReportItem(item, e.target.checked)}
               />
-              <span style={{ color: obj.reportDone[item] ? "var(--text-2)" : "var(--text)" }}>{item}</span>
+              <span style={{ color: progress.reportDone[item] ? "var(--text-2)" : "var(--text)" }}>{item}</span>
             </label>
           ))}
         </div>

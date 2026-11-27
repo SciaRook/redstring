@@ -1,4 +1,4 @@
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react"
 import { fileToDataUrl } from "../../lib/file"
 import { useTranslation } from "react-i18next"
@@ -26,8 +26,8 @@ import { loadViewport, saveViewport } from "./viewport"
 import { nodeViews } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
-import { useIntel } from "../../store/intel"
-import { useActivity } from "../../store/activity"
+import { mergeFindings } from "../../store/intel"
+import { logActivity } from "../../store/activity"
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
@@ -79,7 +79,6 @@ function CanvasLegend() {
 function Flow() {
   const { t } = useTranslation()
   const { nodes, edges, caseName, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
-  const addActivity = useActivity((s) => s.add)
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
   const [showLegend, setShowLegend] = useState(false)
@@ -97,11 +96,11 @@ function Flow() {
     })
     if (typeof path !== "string") return
     try {
-      const result = await api.importScan(path)
+      const result = unwrap(await api.importScan(path))
       const { added, updated } = mergeScan(result.hosts)
-      const findings = useIntel.getState().mergeFindings(result.findings)
+      const findings = await mergeFindings(result.findings)
       setNote(t("canvas.imported", { count: result.hosts.length, added, updated, findings }))
-      addActivity(t("intel.activity.auto.scan", { count: result.hosts.length, findings }), "scan")
+      logActivity(t("intel.activity.auto.scan", { count: result.hosts.length, findings }), "scan")
       setTimeout(() => rf.fitView({ duration: 300 }), 50)
     } catch (e) {
       setNote(errorMessage(e))
@@ -143,7 +142,7 @@ function Flow() {
     try {
       const jpg = /\.jpe?g$/i.test(path)
       const dataUrl = jpg ? await toJpeg(el, { ...opts, quality: 0.95 }) : await toPng(el, opts)
-      await api.exportImage(path, dataUrl)
+      unwrap(await api.exportImage(path, dataUrl))
       setNote(t("canvas.imageSaved"))
     } catch (e) {
       setNote(errorMessage(e))
@@ -268,7 +267,7 @@ function Flow() {
       const f = file ?? (await pickImageFile())
       if (!f) return
       try {
-        const name = await api.saveImage(caseName, await fileToDataUrl(f))
+        const name = unwrap(await api.saveImage(caseName, await fileToDataUrl(f)))
         const at = pos ?? rf.screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
         addNode({
           id: newId(),

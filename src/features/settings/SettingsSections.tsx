@@ -1,9 +1,10 @@
 import { errorMessage } from "../../lib/errors"
 import { useTheme, Theme } from "../../store/theme"
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ask, open } from "@tauri-apps/plugin-dialog"
 import { useApp } from "../../store/app"
-import { api, Settings, ReferenceSource } from "../../lib/api"
+import { api, Settings } from "../../lib/api"
 import { FolderOpen, RefreshCw, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { LOCALES, setLocale } from "../../lib/i18n"
@@ -175,12 +176,8 @@ export function DataPrivacy() {
     if (typeof dir !== "string") return
     setBusy(true)
     setMsg("")
-    try {
-      const path = await api.exportAll(dir)
-      setMsg(t("settings.privacy.exported", { path }))
-    } catch (e) {
-      setMsg(errorMessage(e))
-    }
+    const result = await api.exportAll(dir)
+    setMsg(result.status === "ok" ? t("settings.privacy.exported", { path: result.data }) : errorMessage(result.error))
     setBusy(false)
   }
 
@@ -217,36 +214,29 @@ export function DataPrivacy() {
   )
 }
 
+const REFERENCE_SOURCES = ["referenceSources"]
+
 export function ReferenceManager() {
   const { t } = useTranslation()
-  const [sources, setSources] = useState<ReferenceSource[]>([])
+  const queryClient = useQueryClient()
+  const sources = useQuery({ queryKey: REFERENCE_SOURCES, queryFn: () => api.referenceSources() }).data ?? []
   const [busy, setBusy] = useState("")
   const [msg, setMsg] = useState("")
-
-  const refresh = () => api.referenceSources().then(setSources)
-  useEffect(() => { void refresh() }, [])
 
   const sync = async (id: string) => {
     setBusy(id)
     setMsg("")
-    try {
-      const n = await api.syncReference(id)
-      setMsg(t("settings.reference.indexed", { id, n }))
-      await refresh()
-    } catch (e) {
-      setMsg(errorMessage(e))
-    }
+    const result = await api.syncReference(id)
+    setMsg(result.status === "ok" ? t("settings.reference.indexed", { id, n: result.data }) : errorMessage(result.error))
+    await queryClient.invalidateQueries({ queryKey: REFERENCE_SOURCES })
     setBusy("")
   }
 
   const remove = async (id: string) => {
     setBusy(id)
-    try {
-      await api.removeReference(id)
-      await refresh()
-    } catch (e) {
-      setMsg(errorMessage(e))
-    }
+    const result = await api.removeReference(id)
+    if (result.status === "error") setMsg(errorMessage(result.error))
+    await queryClient.invalidateQueries({ queryKey: REFERENCE_SOURCES })
     setBusy("")
   }
 

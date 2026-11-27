@@ -4,7 +4,8 @@ import { open } from "@tauri-apps/plugin-dialog"
 import { Copy, Save, Plus } from "lucide-react";
 import { api } from "../../lib/api";
 import { errorMessage } from "../../lib/errors";
-import { useIntel } from "../../store/intel";
+import { useCaseDoc } from "../../lib/caseData/caseDoc"
+import { CREDENTIALS } from "../../lib/caseData/docs"
 import { compileRule, expand, compileRuleFile, PRESETS, HASHCAT_MODES, modeForFormat, PASS_TOKEN } from "./rules"
 import { ToastFn } from "../shell/Toast";
 
@@ -12,7 +13,7 @@ const RULE_FILE = "redstring.rule"
 
 export default function CrackingView({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
-  const { creds } = useIntel()
+  const creds = useCaseDoc(CREDENTIALS).data ?? []
   const [patterns, setPatterns] = useState(`${PASS_TOKEN}\n${PASS_TOKEN}1\n${PASS_TOKEN}!`)
   const [sample, setSample] = useState("password")
   const [mode, setMode] = useState("1000")
@@ -43,12 +44,12 @@ export default function CrackingView({ onToast }: { onToast: ToastFn }) {
   const save = async () => {
     const dir = await open({ directory: true })
     if (typeof dir !== "string") return
-    try {
-      const path = await api.exportData(dir, RULE_FILE, ruleFile)
-      onToast(t("cracking.saved", { path }))
-    } catch (e) {
-      onToast(errorMessage(e), "error")
+    const result = await api.exportData(dir, RULE_FILE, ruleFile)
+    if (result.status === "error") {
+      onToast(errorMessage(result.error), "error")
+      return
     }
+    onToast(t("cracking.saved", { path: result.data }))
   }
 
   return (
