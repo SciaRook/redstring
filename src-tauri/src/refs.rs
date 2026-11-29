@@ -106,11 +106,11 @@ fn run_git(dir: Option<&str>, args: &[&str]) -> Result<(), AppError> {
   if let Some(d) = dir {
     cmd.arg("-C").arg(d);
   }
-  let out = cmd.args(args).output().map_err(|e| AppError::Other(e.to_string()))?;
+  let out = cmd.args(args).output()?;
   if out.status.success() {
     Ok(())
   } else {
-    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).trim().to_string()))
+    Err(AppError::External(String::from_utf8_lossy(&out.stderr).trim().to_string()))
   }
 }
 
@@ -122,13 +122,13 @@ pub fn sync(id: &str) -> Result<usize, AppError> {
     return Err(AppError::Invalid("git is required to sync reference sources".to_string()));
   }
   let root = reference_root();
-  fs::create_dir_all(&root).map_err(|e| AppError::Other(e.to_string()))?;
+  fs::create_dir_all(&root)?;
   let dir = root.join(id);
   let d = dir.to_string_lossy().into_owned();
 
   if !dir.join(".git").is_dir() {
     if dir.exists() {
-      fs::remove_dir_all(&dir).map_err(|e| AppError::Other(e.to_string()))?;
+      fs::remove_dir_all(&dir)?;
     }
     run_git(None, &["clone", "--depth", "1", "--filter=blob:none",  "--no-checkout", src.url.as_str(), &d])?;
   }
@@ -146,7 +146,7 @@ pub fn remove(id: &str) -> Result<(), AppError> {
   find(id).ok_or_else(|| AppError::NotFound(format!("unknown source: {id}")))?;
   let dir = reference_root().join(id);
   if dir.is_dir() {
-    fs::remove_dir_all(&dir).map_err(|e| AppError::Other(e.to_string()))?;
+    fs::remove_dir_all(&dir)?;
   }
   Ok(())
 }

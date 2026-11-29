@@ -19,17 +19,17 @@ pub fn key() -> Result<Vec<u8>, AppError> {
 }
 
 fn load_or_create_key() -> Result<Vec<u8>, AppError> {
-  let entry = keyring::Entry::new(SERVICE, ACCOUNT).map_err(|e| AppError::Other(e.to_string()))?;
+  let entry = keyring::Entry::new(SERVICE, ACCOUNT).map_err(|e| AppError::Crypto(e.to_string()))?;
   match entry.get_password() {
     Ok(hex) => from_hex(&hex)
       .filter(|k| k.len() == 32)
       .ok_or_else(|| AppError::Invalid("stored master key is malformed".to_string())),
     Err(keyring::Error::NoEntry) => {
       let key = XChaCha20Poly1305::generate_key(&mut OsRng);
-      entry.set_password(&to_hex(key.as_slice())).map_err(|e| AppError::Other(e.to_string()))?;
+      entry.set_password(&to_hex(key.as_slice())).map_err(|e| AppError::Crypto(e.to_string()))?;
       Ok(key.to_vec())
     }
-    Err(e) => Err(AppError::Other(e.to_string())),
+    Err(e) => Err(AppError::Crypto(e.to_string())),
   }
 }
 
@@ -38,9 +38,9 @@ pub fn is_encrypted(data: &[u8]) -> bool {
 }
 
 pub fn encrypt(key: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, AppError> {
-  let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|e| AppError::Other(e.to_string()))?;
+  let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|e| AppError::Crypto(e.to_string()))?;
   let nonce = XChaCha20Poly1305::generate_nonce(&mut OsRng);
-  let ct = cipher.encrypt(&nonce, plaintext).map_err(|_| AppError::Other("encryption failed".to_string()))?;
+  let ct = cipher.encrypt(&nonce, plaintext).map_err(|_| AppError::Crypto("encryption failed".to_string()))?;
   let mut out = Vec::with_capacity(4 + 24 + ct.len());
   out.extend_from_slice(MAGIC);
   out.extend_from_slice(nonce.as_slice());
@@ -52,9 +52,9 @@ pub fn decrypt(key: &[u8], data: &[u8]) -> Result<Vec<u8>, AppError> {
   if !is_encrypted(data) || data.len() < 28 {
     return Err(AppError::Invalid("not an encrypted file".to_string()));
   }
-  let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|e| AppError::Other(e.to_string()))?;
+  let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|e| AppError::Crypto(e.to_string()))?;
   let nonce = XNonce::from_slice(&data[4..28]);
-  cipher.decrypt(nonce, &data[28..]).map_err(|_| AppError::Other("decryption failed".to_string()))
+  cipher.decrypt(nonce, &data[28..]).map_err(|_| AppError::Crypto("decryption failed".to_string()))
 }
 
 fn to_hex(b: &[u8]) -> String {
@@ -67,12 +67,18 @@ fn to_hex(b: &[u8]) -> String {
 }
 
 fn from_hex(s: &str) -> Option<Vec<u8>> {
-  if !s.len().is_multiple_of(2) {
+  let bytes = s.as_bytes();
+  if !bytes.len().is_multiple_of(2) {
     return None;
   }
-  (0..s.len())
-    .step_by(2)
-    .map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok())
+  let (pairs, _) = bytes.as_chunks::<2>();
+  pairs
+    .iter()
+    .map(|&[hi, lo]| {
+      let hi = char::from(hi).to_digit(16)?;
+      let lo = char::from(lo).to_digit(16)?;
+      u8::try_from(hi * 16 + lo).ok()
+    })
     .collect()
 }
 
@@ -100,5 +106,7 @@ mod tests {
     assert_eq!(from_hex(&to_hex(&b)).unwrap(), b);
     assert!(from_hex("zz").is_none());
     assert!(from_hex("abc").is_none());
+    // A multi-byte value must not panic the str slicer
+    assert!(from_hex("💀").is_none());
   }
 }

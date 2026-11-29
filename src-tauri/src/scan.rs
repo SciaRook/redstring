@@ -67,7 +67,7 @@ fn os_family(text: &str) -> String {
 }
 
 pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
-  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Other(e.to_string()))?;
+  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Invalid(e.to_string()))?;
   let mut hosts = vec![];
   for host in doc.descendants().filter(|n| n.has_tag_name("host")) {
     let state_up = host
@@ -137,7 +137,7 @@ pub fn parse_xml(content: &str) -> Result<Vec<ScanHost>, AppError> {
 }
 
 pub fn parse_nessus(content: &str) -> Result<ImportResult, AppError> {
-  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Other(e.to_string()))?;
+  let doc = roxmltree::Document::parse(content).map_err(|e| AppError::Invalid(e.to_string()))?;
   let mut result = ImportResult::default();
   for rh in doc.descendants().filter(|n| n.has_tag_name("ReportHost")) {
     let mut host = ScanHost::default();
@@ -245,7 +245,7 @@ pub fn parse_gnmap(content: &str) -> Vec<ScanHost> {
 }
 
 pub fn parse_file(path: &Path) -> Result<ImportResult, AppError> {
-  let content = fs::read_to_string(path).map_err(|e| AppError::Other(e.to_string()))?;
+  let content = fs::read_to_string(path)?;
   let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
   if ext == "nessus" || content.contains("<NessusClientData") {
     return parse_nessus(&content);

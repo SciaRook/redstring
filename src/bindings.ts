@@ -77,7 +77,7 @@ export type ActivityEntry = {
 
 export type ActivityKind = "note" | "command" | "cred" | "flag" | "exploit" | "access" | "scan" | "payload";
 
-export type AppError = { kind: "Io"; message: string } | { kind: "NotFound"; message: string } | { kind: "Invalid"; message: string } | { kind: "Serialization"; message: string } | { kind: "Database"; message: string } | { kind: "Lock"; message: string } | { kind: "Other"; message: string };
+export type AppError = { kind: "Io"; message: string } | { kind: "NotFound"; message: string } | { kind: "Invalid"; message: string } | { kind: "Serialization"; message: string } | { kind: "Database"; message: string } | { kind: "Lock"; message: string } | { kind: "Crypto"; message: string } | { kind: "External"; message: string };
 
 export type CaseData = CaseData_Serialize | CaseData_Deserialize;
 

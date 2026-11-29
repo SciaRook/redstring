@@ -59,7 +59,7 @@ pub fn build_bundle(
   markdown: &str,
 ) -> Result<String, AppError> {
   let idx = build_name_index(vault);
-  fs::create_dir_all(out_dir.join("media")).map_err(|e| AppError::Other(e.to_string()))?;
+  fs::create_dir_all(out_dir.join("media"))?;
   let (converted, media) = convert_links(markdown, &idx, vault, case_dir, "media/");
   for m in media {
     let src = Path::new(&m);
@@ -68,7 +68,7 @@ pub fn build_bundle(
     }
   }
   let md_path = out_dir.join("report.md");
-  fs::write(&md_path, converted).map_err(|e| AppError::Other(e.to_string()))?;
+  fs::write(&md_path, converted)?;
   Ok(md_path.to_string_lossy().into_owned())
 }
 
@@ -129,11 +129,11 @@ pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Optio
     && t.is_file() {
       cmd.arg("--template").arg(t);
     }
-  let out = cmd.output().map_err(|e| AppError::Other(e.to_string()))?;
+  let out = cmd.output()?;
   if out.status.success() {
     Ok(())
   } else {
-    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).into_owned()))
+    Err(AppError::External(String::from_utf8_lossy(&out.stderr).into_owned()))
   }
 }
 
@@ -149,11 +149,11 @@ pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), A
     .arg("--toc")
     .arg("--resource-path")
     .arg(md_path.parent().unwrap_or(Path::new(".")));
-  let out = cmd.output().map_err(|e| AppError::Other(e.to_string()))?;
+  let out = cmd.output()?;
   if out.status.success() {
     Ok(())
   } else {
-    Err(AppError::Other(String::from_utf8_lossy(&out.stderr).into_owned()))
+    Err(AppError::External(String::from_utf8_lossy(&out.stderr).into_owned()))
   }
 }
 

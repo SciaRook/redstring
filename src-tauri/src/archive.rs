@@ -22,9 +22,9 @@ fn skip(name: &str) -> bool {
 
 pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), AppError> {
   if let Some(parent) = dest.parent() {
-    fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
+    fs::create_dir_all(parent)?;
   }
-  let file = File::create(dest).map_err(|e| AppError::Other(e.to_string()))?;
+  let file = File::create(dest)?;
   let mut zip = zip::ZipWriter::new(file);
   let opts = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
   let mut buf = vec![];
@@ -34,21 +34,21 @@ pub fn zip_dir(src: &Path, dest: &Path) -> Result<(), AppError> {
     .flatten()
   {
     let path = entry.path();
-    let rel = path.strip_prefix(src).map_err(|e| AppError::Other(e.to_string()))?;
+    let rel = path.strip_prefix(src).map_err(|_| AppError::Invalid("archive path outside source root".to_string()))?;
     if rel.as_os_str().is_empty() {
       continue;
     }
     let name = rel.to_string_lossy().replace('\\', "/");
     if entry.file_type().is_dir() {
-      zip.add_directory(format!("{name}/"), opts).map_err(|e| AppError::Other(e.to_string()))?;
+      zip.add_directory(format!("{name}/"), opts)?;
     } else if entry.file_type().is_file() {
-      zip.start_file(name, opts).map_err(|e| AppError::Other(e.to_string()))?;
+      zip.start_file(name, opts)?;
       buf.clear();
-      File::open(path).and_then(|mut f| f.read_to_end(&mut buf)).map_err(|e| AppError::Other(e.to_string()))?;
-      zip.write_all(&buf).map_err(|e| AppError::Other(e.to_string()))?;
+      File::open(path).and_then(|mut f| f.read_to_end(&mut buf))?;
+      zip.write_all(&buf)?;
     }
   }
-  zip.finish().map_err(|e| AppError::Other(e.to_string()))?;
+  zip.finish()?;
   Ok(())
 }
 
@@ -57,7 +57,7 @@ pub fn snapshot(case_dir: &Path) -> Result<Snapshot, AppError> {
   let name = format!("{stamp}.zip");
   let dest = case_dir.join(SNAP_DIR).join(&name);
   zip_dir(case_dir, &dest)?;
-  let meta = fs::metadata(&dest).map_err(|e| AppError::Other(e.to_string()))?;
+  let meta = fs::metadata(&dest)?;
   Ok(Snapshot {
     name,
     path: dest.to_string_lossy().into_owned(),
@@ -67,21 +67,21 @@ pub fn snapshot(case_dir: &Path) -> Result<Snapshot, AppError> {
 }
 
 pub fn unzip_into(zip_path: &Path, dest: &Path) -> Result<(), AppError> {
-  let file = File::open(zip_path).map_err(|e| AppError::Other(e.to_string()))?;
-  let mut zip = zip::ZipArchive::new(file).map_err(|e| AppError::Other(e.to_string()))?;
+  let file = File::open(zip_path)?;
+  let mut zip = zip::ZipArchive::new(file)?;
   for i in 0..zip.len() {
-    let mut entry = zip.by_index(i).map_err(|e| AppError::Other(e.to_string()))?;
+    let mut entry = zip.by_index(i)?;
     // enclosed_name rejects absolute paths and `..` traversal.
     let rel = entry.enclosed_name().ok_or_else(|| AppError::Invalid("unsafe zip entry".to_string()))?;
     let out = dest.join(&rel);
     if entry.is_dir() {
-      fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
+      fs::create_dir_all(&out)?;
     } else {
       if let Some(parent) = out.parent() {
-        fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
+        fs::create_dir_all(parent)?;
       }
-      let mut f = File::create(&out).map_err(|e| AppError::Other(e.to_string()))?;
-      std::io::copy(&mut entry, &mut f).map_err(|e| AppError::Other(e.to_string()))?;
+      let mut f = File::create(&out)?;
+      std::io::copy(&mut entry, &mut f)?;
     }
   }
   Ok(())
@@ -92,18 +92,18 @@ pub fn restore_in_place(case_dir: &Path, snapshot_path: &Path) -> Result<(), App
   // Copy the source aside first: the pre-restore backup below could overwrite it
   // if they share the same second-stamp.
   let tmp = std::env::temp_dir().join(format!("rs-restore-{}.zip", chrono::Local::now().timestamp_millis()));
-  fs::copy(snapshot_path, &tmp).map_err(|e| AppError::Other(e.to_string()))?;
+  fs::copy(snapshot_path, &tmp)?;
   snapshot(case_dir)?;
-  for entry in fs::read_dir(case_dir).map_err(|e| AppError::Other(e.to_string()))? {
-    let entry = entry.map_err(|e| AppError::Other(e.to_string()))?;
+  for entry in fs::read_dir(case_dir)? {
+    let entry = entry?;
     if entry.file_name().to_string_lossy() == SNAP_DIR {
       continue;
     }
     let p = entry.path();
     if p.is_dir() {
-      fs::remove_dir_all(&p).map_err(|e| AppError::Other(e.to_string()))?;
+      fs::remove_dir_all(&p)?;
     } else {
-      fs::remove_file(&p).map_err(|e| AppError::Other(e.to_string()))?;
+      fs::remove_file(&p)?;
     }
   }
   let res = unzip_into(&tmp, case_dir);

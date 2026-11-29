@@ -19,7 +19,9 @@ pub enum AppError {
   #[error("{0}")]
   Lock(String),
   #[error("{0}")]
-  Other(String),
+  Crypto(String),
+  #[error("{0}")]
+  External(String),
 }
 
 impl From<std::io::Error> for AppError {
@@ -43,6 +45,12 @@ impl From<serde_yaml::Error> for AppError {
 impl From<rusqlite::Error> for AppError {
   fn from(e: rusqlite::Error) -> Self {
     AppError::Database(e.to_string())
+  }
+}
+
+impl From<zip::result::ZipError> for AppError {
+  fn from(e: zip::result::ZipError) -> Self {
+    AppError::Io(e.to_string())
   }
 }
 

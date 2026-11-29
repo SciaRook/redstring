@@ -170,7 +170,7 @@ fn save_image(state: State<AppState>, case_name: String, data_url: String) -> Re
   let dir = cases::case_dir(&s.cases_path(), &case_name)?;
   let (meta, b64) = data_url.split_once(',').ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
   let ext = meta.split('/').nth(1).and_then(|m| m.split(';').next()).unwrap_or("png");
-  let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| AppError::Other(e.to_string()))?;
+  let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| AppError::Invalid(e.to_string()))?;
   files::save_image(&dir, &bytes, ext)
 }
 
@@ -275,7 +275,7 @@ fn export_report(
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case_name)?;
   let out = PathBuf::from(&out_dir);
-  std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
+  std::fs::create_dir_all(&out)?;
   let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
   let mut paths = ReportPaths { markdown: md_path.clone(), pdf: None, html: None, docx: None };
   for fmt in &formats {
@@ -307,9 +307,9 @@ fn export_report(
 #[specta::specta]
 fn export_data(out_dir: String, name: String, content: String) -> Result<String, AppError> {
   let out = PathBuf::from(&out_dir);
-  std::fs::create_dir_all(&out).map_err(|e| AppError::Other(e.to_string()))?;
+  std::fs::create_dir_all(&out)?;
   let path = settings::safe_join(&out, &name)?;
-  std::fs::write(&path, content).map_err(|e| AppError::Other(e.to_string()))?;
+  std::fs::write(&path, content)?;
   Ok(path.to_string_lossy().into_owned())
 }
 
@@ -322,12 +322,12 @@ fn export_image(path: String, data_url: String) -> Result<String, AppError> {
     .ok_or_else(|| AppError::Invalid("invalid data url".to_string()))?;
   let bytes = base64::engine::general_purpose::STANDARD
     .decode(b64)
-    .map_err(|e| AppError::Other(e.to_string()))?;
+    .map_err(|e| AppError::Invalid(e.to_string()))?;
   let p = PathBuf::from(&path);
   if let Some(parent) = p.parent() {
-    std::fs::create_dir_all(parent).map_err(|e| AppError::Other(e.to_string()))?;
+    std::fs::create_dir_all(parent)?;
   }
-  std::fs::write(&p, bytes).map_err(|e| AppError::Other(e.to_string()))?;
+  std::fs::write(&p, bytes)?;
   Ok(path)
 }
 
@@ -533,14 +533,14 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
   .dangerously_cast_bigints_to_number()
 }
 
-// A binary rather than a test so it runs where the app's runtime DLLs resolve.
+// A binary rather than a test so it runs where the app's runtime DLLs resolve
 pub fn export_bindings() -> Result<(), AppError> {
   specta_builder()
     .export(specta_typescript::Typescript::default(), "../src/bindings.ts")
-    .map_err(|e| AppError::Other(e.to_string()))
+    .map_err(|e| AppError::Io(e.to_string()))
 }
 
-// Startup failures are unrecoverable and should abort the app.
+// Startup failures are unrecoverable and should abort the app
 #[allow(clippy::expect_used)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
