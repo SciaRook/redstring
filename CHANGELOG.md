@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restoring a snapshot over the open case now refreshes every view, including open notes, instead of only the canvas, credentials, findings and activity log.
 - Pasting an image into a note, adding a screenshot to a finding or picking a report logo now says so when the image can't be saved.
 - A corrupt master key in the system keychain is reported as a clear error instead of crashing the app.
+- Long operations such as generating a report, taking or restoring a snapshot, exporting a case, importing a scan and syncing a reference source no longer freeze the window while they run.
 
 ## [0.9.0] - 2026-11-24
 

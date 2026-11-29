@@ -54,6 +54,8 @@ expect_used = "warn"
 todo = "deny"
 # Tauri commands must take owned arguments deserialized from IPC.
 needless_pass_by_value = "allow"
+# Every Tauri command returns Result<_, AppError> by rule, the infallible ones wrap Ok deliberately.
+unnecessary_wraps = "allow"
 # This crate is an application binary, not a documented public library.
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"

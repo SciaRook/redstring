@@ -264,8 +264,8 @@ fn load_finding_library(state: State<AppState>) -> Result<findings::Library, App
 
 #[tauri::command]
 #[specta::specta]
-fn export_report(
-  state: State<AppState>,
+async fn export_report(
+  state: State<'_, AppState>,
   case_name: String,
   markdown: String,
   out_dir: String,
@@ -274,33 +274,36 @@ fn export_report(
 ) -> Result<ReportPaths, AppError> {
   let s = cur(&state);
   let case_dir = cases::case_dir(&s.cases_path(), &case_name)?;
-  let out = PathBuf::from(&out_dir);
-  std::fs::create_dir_all(&out)?;
-  let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
-  let mut paths = ReportPaths { markdown: md_path.clone(), pdf: None, html: None, docx: None };
-  for fmt in &formats {
-    let ext = match fmt.as_str() {
-      "pdf" => "pdf",
-      "html" => "html",
-      "docx" => "docx",
-      _ => continue,
-    };
-    let out_path = settings::safe_join(&out, &format!("{name}.{ext}"))?;
-    if fmt == "pdf" {
-      let template = s.resolve("RedString/templates/eisvogel.latex").ok();
-      export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &out_path, template.as_deref())?;
-    } else {
-      export::export_doc(&s.pandoc_path, std::path::Path::new(&md_path), &out_path)?;
+  tauri::async_runtime::spawn_blocking(move || {
+    let out = PathBuf::from(&out_dir);
+    std::fs::create_dir_all(&out)?;
+    let md_path = export::build_bundle(&s.vault(), &case_dir, &out, &markdown)?;
+    let mut paths = ReportPaths { markdown: md_path.clone(), pdf: None, html: None, docx: None };
+    for fmt in &formats {
+      let ext = match fmt.as_str() {
+        "pdf" => "pdf",
+        "html" => "html",
+        "docx" => "docx",
+        _ => continue,
+      };
+      let out_path = settings::safe_join(&out, &format!("{name}.{ext}"))?;
+      if fmt == "pdf" {
+        let template = s.resolve("RedString/templates/eisvogel.latex").ok();
+        export::export_pdf(&s.pandoc_path, std::path::Path::new(&md_path), &out_path, template.as_deref())?;
+      } else {
+        export::export_doc(&s.pandoc_path, std::path::Path::new(&md_path), &out_path)?;
+      }
+      let p = out_path.to_string_lossy().into_owned();
+      match fmt.as_str() {
+        "pdf" => paths.pdf = Some(p),
+        "html" => paths.html = Some(p),
+        "docx" => paths.docx = Some(p),
+        _ => {}
+      }
     }
-    let p = out_path.to_string_lossy().into_owned();
-    match fmt.as_str() {
-      "pdf" => paths.pdf = Some(p),
-      "html" => paths.html = Some(p),
-      "docx" => paths.docx = Some(p),
-      _ => {}
-    }
-  }
-  Ok(paths)
+    Ok(paths)
+  })
+  .await?
 }
 
 #[tauri::command]
@@ -344,15 +347,15 @@ fn environment(state: State<AppState>) -> Result<EnvInfo, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn import_scan(path: String) -> Result<scan::ImportResult, AppError> {
-  scan::parse_file(std::path::Path::new(&path))
+async fn import_scan(path: String) -> Result<scan::ImportResult, AppError> {
+  tauri::async_runtime::spawn_blocking(move || scan::parse_file(std::path::Path::new(&path))).await?
 }
 
 #[tauri::command]
 #[specta::specta]
-fn snapshot_case(state: State<AppState>, case_name: String) -> Result<archive::Snapshot, AppError> {
+async fn snapshot_case(state: State<'_, AppState>, case_name: String) -> Result<archive::Snapshot, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
-  archive::snapshot(&dir)
+  tauri::async_runtime::spawn_blocking(move || archive::snapshot(&dir)).await?
 }
 
 #[tauri::command]
@@ -364,40 +367,45 @@ fn list_snapshots(state: State<AppState>, case_name: String) -> Result<Vec<archi
 
 #[tauri::command]
 #[specta::specta]
-fn restore_snapshot(
-  state: State<AppState>,
+async fn restore_snapshot(
+  state: State<'_, AppState>,
   case_name: String,
   snapshot_name: String,
   new_case: Option<String>,
 ) -> Result<String, AppError> {
-  cases::restore_snapshot(
-    &cur(&state).cases_path(),
-    &case_name,
-    &snapshot_name,
-    new_case.as_deref(),
-  )
+  let cases_path = cur(&state).cases_path();
+  tauri::async_runtime::spawn_blocking(move || {
+    cases::restore_snapshot(&cases_path, &case_name, &snapshot_name, new_case.as_deref())
+  })
+  .await?
 }
 
 #[tauri::command]
 #[specta::specta]
-fn export_case(state: State<AppState>, case_name: String, dest_dir: String) -> Result<String, AppError> {
+async fn export_case(state: State<'_, AppState>, case_name: String, dest_dir: String) -> Result<String, AppError> {
   let dir = cases::case_dir(&cur(&state).cases_path(), &case_name)?;
   let dest = std::path::Path::new(&dest_dir).join(format!("{case_name}.zip"));
-  archive::zip_dir(&dir, &dest)?;
-  Ok(dest.to_string_lossy().into_owned())
+  tauri::async_runtime::spawn_blocking(move || {
+    archive::zip_dir(&dir, &dest)?;
+    Ok(dest.to_string_lossy().into_owned())
+  })
+  .await?
 }
 
 #[tauri::command]
 #[specta::specta]
-fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, AppError> {
+async fn export_all(state: State<'_, AppState>, dest_dir: String) -> Result<String, AppError> {
   let root = cur(&state).cases_path();
   if !root.is_dir() {
     return Err(AppError::Invalid("no cases to export".to_string()));
   }
   let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
   let dest = std::path::Path::new(&dest_dir).join(format!("RedString-export-{stamp}.zip"));
-  archive::zip_dir(&root, &dest)?;
-  Ok(dest.to_string_lossy().into_owned())
+  tauri::async_runtime::spawn_blocking(move || {
+    archive::zip_dir(&root, &dest)?;
+    Ok(dest.to_string_lossy().into_owned())
+  })
+  .await?
 }
 
 #[tauri::command]
@@ -408,8 +416,9 @@ fn reference_sources() -> Result<Vec<refs::SourceStatus>, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn sync_reference(state: State<AppState>, id: String) -> Result<usize, AppError> {
-  let count = refs::sync(&id)?;
+async fn sync_reference(state: State<'_, AppState>, id: String) -> Result<usize, AppError> {
+  let id_for_git = id.clone();
+  let count = tauri::async_runtime::spawn_blocking(move || refs::sync(&id_for_git)).await??;
   state.index.lock()?.index_reference(&refs::reference_root(), &id)?;
   Ok(count)
 }

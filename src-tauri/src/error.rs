@@ -54,6 +54,14 @@ impl From<zip::result::ZipError> for AppError {
   }
 }
 
+// A JoinHandle from async_runtime::spawn_blocking resolves to tauri::Result<T>
+// An error here means the background task panicked or was cancelled
+impl From<tauri::Error> for AppError {
+  fn from(e: tauri::Error) -> Self {
+    AppError::Io(e.to_string())
+  }
+}
+
 impl<T> From<std::sync::PoisonError<T>> for AppError {
   fn from(_: std::sync::PoisonError<T>) -> Self {
     AppError::Lock("a lock was poisoned".to_string())
