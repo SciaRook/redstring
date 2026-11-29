@@ -54,14 +54,6 @@ struct ReportPaths {
   docx: Option<String>,
 }
 
-#[derive(Serialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
-struct CodeBlock {
-  heading: String,
-  code: String,
-  line: i64,
-}
-
 fn index_db_path() -> PathBuf {
   settings::config_dir().join("index.db")
 }
@@ -222,26 +214,8 @@ fn name_index(state: State<AppState>) -> Result<files::NameIndex, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn sync_index(state: State<AppState>) -> Result<SyncStats, AppError> {
-  let s = cur(&state);
-  let mut idx = state.index.lock()?;
-  idx.sync(&s.storage_base(), &s.cases_path(), &s.vault(), &s.index_roots)
-}
-
-#[tauri::command]
-#[specta::specta]
 fn search(state: State<AppState>, query: String, filter: String, limit: Option<usize>) -> Result<Vec<Hit>, AppError> {
   state.index.lock()?.search(&query, &filter, limit.unwrap_or(60))
-}
-
-#[tauri::command]
-#[specta::specta]
-fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<CodeBlock>, AppError> {
-  let blocks = state.index.lock()?.code_blocks(&path)?;
-  Ok(blocks
-    .into_iter()
-    .map(|(heading, code, line)| CodeBlock { heading, code, line })
-    .collect())
 }
 
 #[tauri::command]
@@ -535,7 +509,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     write_objectives, read_activity, write_activity, read_report_state, write_report_state, read_timeline,
     write_timeline, read_custody, write_custody, read_checklist, write_checklist, read_exam_progress,
     write_exam_progress, read_host_progress, write_host_progress, name_index,
-    sync_index, search, note_code_blocks, load_rules, service_map, load_finding_library, export_report, export_data,
+    search, load_rules, service_map, load_finding_library, export_report, export_data,
     environment, import_scan, snapshot_case, list_snapshots, restore_snapshot, export_case, export_all, export_image,
     reference_sources, sync_reference, remove_reference, read_reference
   ])

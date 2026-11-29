@@ -103,11 +103,6 @@ impl Settings {
     Ok(p)
   }
 
-  #[allow(dead_code)]
-  pub fn attachments_path(&self) -> PathBuf {
-    self.vault().join(&self.attachments_dir)
-  }
-
   pub fn user_rules_path(&self) -> PathBuf {
     self.vault().join(&self.user_rules_dir)
   }

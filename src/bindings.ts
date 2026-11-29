@@ -44,9 +44,7 @@ export const commands = {
 	readHostProgress: (caseName: string, options?: InvokeOptions) => typedError<HostProgress, AppError>(__TAURI_INVOKE("read_host_progress", { caseName }, options)),
 	writeHostProgress: (caseName: string, value: HostProgress, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("write_host_progress", { caseName, value }, options)),
 	nameIndex: (options?: InvokeOptions) => typedError<NameIndex, AppError>(__TAURI_INVOKE("name_index", undefined, options)),
-	syncIndex: (options?: InvokeOptions) => typedError<SyncStats, AppError>(__TAURI_INVOKE("sync_index", undefined, options)),
 	search: (query: string, filter: string, limit: number | null, options?: InvokeOptions) => typedError<Hit[], AppError>(__TAURI_INVOKE("search", { query, filter, limit }, options)),
-	noteCodeBlocks: (path: string, options?: InvokeOptions) => typedError<CodeBlock[], AppError>(__TAURI_INVOKE("note_code_blocks", { path }, options)),
 	loadRules: (options?: InvokeOptions) => typedError<RuleSet_Serialize, AppError>(__TAURI_INVOKE("load_rules", undefined, options)),
 	serviceMap: (options?: InvokeOptions) => typedError<ServiceEntry_Serialize[], AppError>(__TAURI_INVOKE("service_map", undefined, options)),
 	loadFindingLibrary: (options?: InvokeOptions) => typedError<Library_Serialize, AppError>(__TAURI_INVOKE("load_finding_library", undefined, options)),
@@ -111,12 +109,6 @@ export type CaseMeta_Serialize = {
 	description: string,
 	engagement: Engagement_Serialize,
 	vars: { [key in string]: string },
-};
-
-export type CodeBlock = {
-	heading: string,
-	code: string,
-	line: number,
 };
 
 export type Cover = {
@@ -513,12 +505,6 @@ export type Step_Serialize = {
 	on: string,
 	label: string,
 	cmd: string,
-};
-
-export type SyncStats = {
-	indexed: number,
-	removed: number,
-	total: number,
 };
 
 export type Template = Template_Serialize | Template_Deserialize;

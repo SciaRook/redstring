@@ -5,7 +5,7 @@
 // Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
-export type { Hit, SyncStats, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"
+export type { Hit, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"
 export type { Settings_Serialize as Settings } from "../bindings"
 export type { CaseMeta_Serialize as CaseMeta } from "../bindings"
 export type { Engagement_Serialize as Engagement } from "../bindings"
@@ -18,7 +18,7 @@ export type { ServiceEntry_Serialize as ServiceEntry } from "../bindings"
 export type { Template_Serialize as FindingTemplate } from "../bindings"
 export type { Library_Serialize as FindingLibrary } from "../bindings"
 export type { SourceStatus as ReferenceSource } from "../bindings"
-export type { ReportPaths_Serialize as ReportPaths, EnvInfo, CodeBlock } from "../bindings"
+export type { ReportPaths_Serialize as ReportPaths, EnvInfo } from "../bindings"
 export type { Credential_Serialize as Credential, Finding_Serialize as Finding } from "../bindings"
 export type { EvidenceItem_Serialize as EvidenceItem } from "../bindings"
 export type {
@@ -60,10 +60,8 @@ export const api = {
   readSession: commands.readSession,
   writeSession: (caseName: string, session: unknown) => commands.writeSession(caseName, session as Value),
   saveCaseMeta: commands.saveCaseMeta,
-  syncIndex: commands.syncIndex,
   nameIndex: commands.nameIndex,
   search: (query: string, filter: string, limit?: number) => commands.search(query, filter, limit ?? null),
-  noteCodeBlocks: commands.noteCodeBlocks,
   readCreds: commands.readCreds,
   writeCreds: commands.writeCreds,
   readFindings: commands.readFindings,

@@ -177,24 +177,20 @@ pub fn restore_snapshot(
   if !snap_path.is_file() {
     return Err(AppError::NotFound(format!("snapshot not found: {snapshot_name}")));
   }
-  match new_case {
-    Some(name) => {
-      let dest = case_dir(cases_root, name)?;
-      if dest.exists() {
-        return Err(AppError::Invalid(format!("case already exists: {name}")));
-      }
-      fs::create_dir_all(&dest).map_err(AppError::from)?;
-      crate::archive::unzip_into(&snap_path, &dest)?;
-      let mut meta = read_meta(&dest)?;
-      meta.name = name.to_string();
-      write_meta(&dest, &meta)?;
-      Ok(name.to_string())
-    }
-    None => {
-      crate::archive::restore_in_place(&src_dir, &snap_path)?;
-      Ok(case.to_string())
-    }
+  let Some(name) = new_case else {
+    crate::archive::restore_in_place(&src_dir, &snap_path)?;
+    return Ok(case.to_string());
+  };
+  let dest = case_dir(cases_root, name)?;
+  if dest.exists() {
+    return Err(AppError::Invalid(format!("case already exists: {name}")));
   }
+  fs::create_dir_all(&dest).map_err(AppError::from)?;
+  crate::archive::unzip_into(&snap_path, &dest)?;
+  let mut meta = read_meta(&dest)?;
+  meta.name = name.to_string();
+  write_meta(&dest, &meta)?;
+  Ok(name.to_string())
 }
 
 pub fn delete(cases_root: &Path, name: &str) -> Result<(), AppError> {
@@ -258,7 +254,7 @@ pub fn add_note(cases_root: &Path, case: &str, title: &str, from_template: bool)
 }
 
 pub fn delete_note(resolved: &Path) -> Result<(), AppError> {
-  if !resolved.extension().is_some_and(|x| x == "md") {
+  if resolved.extension().is_none_or(|x| x != "md") {
     return Err(AppError::Invalid("not a note".to_string()));
   }
   fs::remove_file(resolved).map_err(AppError::from)

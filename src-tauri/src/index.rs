@@ -310,17 +310,6 @@ impl Index {
       .map_err(AppError::from)?;
     Ok(rows.flatten().collect())
   }
-
-  pub fn code_blocks(&self, path: &str) -> Result<Vec<(String, String ,i64)>, AppError> {
-    let mut stmt = self
-      .conn
-      .prepare("SELECT heading, code, line FROM sections WHERE path = ?1 AND code != '' ORDER BY CAST(line AS INTEGER)")
-      .map_err(AppError::from)?;
-    let rows = stmt
-      .query_map([path], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
-      .map_err(AppError::from)?;
-    Ok(rows.flatten().collect())
-  }
 }
 
 #[cfg(test)]
