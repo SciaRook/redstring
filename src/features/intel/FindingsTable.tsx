@@ -4,7 +4,7 @@ import { api, FindingTemplate } from "../../lib/api"
 import { useCaseDoc } from "../../lib/caseData/caseDoc"
 import { FINDINGS } from "../../lib/caseData/docs"
 import { LoadState } from "../../lib/LoadState"
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import type { ToastFn } from "../shell/Toast"
 import { fileToDataUrl } from "../../lib/file"
 import { addFinding, addFindingEvidence, removeFinding, updateFinding } from "../../store/intel"
@@ -63,7 +63,7 @@ function CvssEditor({ value, onChange }: { value?: string; onChange: (cvss: stri
 export function FindingsTable({ onToast }: { onToast: ToastFn }) {
   const { t } = useTranslation()
   const query = useCaseDoc(FINDINGS)
-  const library = useQuery({ queryKey: ["finding-library"], queryFn: () => api.loadFindingLibrary() }).data?.templates ?? []
+  const library = useQuery({ queryKey: ["finding-library"], queryFn: () => api.loadFindingLibrary().then(unwrap) }).data?.templates ?? []
   const { nodes } = useCanvas()
   const { current, settings, nameIndex } = useApp()
   const imgUrl = (name: string) => {

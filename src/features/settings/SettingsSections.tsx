@@ -1,4 +1,4 @@
-import { errorMessage } from "../../lib/errors"
+import { errorMessage, unwrap } from "../../lib/errors"
 import { useTheme, Theme } from "../../store/theme"
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -219,7 +219,7 @@ const REFERENCE_SOURCES = ["referenceSources"]
 export function ReferenceManager() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const sources = useQuery({ queryKey: REFERENCE_SOURCES, queryFn: () => api.referenceSources() }).data ?? []
+  const sources = useQuery({ queryKey: REFERENCE_SOURCES, queryFn: () => api.referenceSources().then(unwrap) }).data ?? []
   const [busy, setBusy] = useState("")
   const [msg, setMsg] = useState("")
 

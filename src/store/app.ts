@@ -81,11 +81,11 @@ export const useApp = create<AppStore>((set, get) => ({
     setBoot({ phase: "loading", step: "workspace" })
     try {
       const [settings, env, nameIndex, rules, serviceMap] = await Promise.all([
-        api.getSettings(),
-        api.environment(),
-        api.nameIndex(),
-        api.loadRules(),
-        api.serviceMap(),
+        api.getSettings().then(unwrap),
+        api.environment().then(unwrap),
+        api.nameIndex().then(unwrap),
+        api.loadRules().then(unwrap),
+        api.serviceMap().then(unwrap),
       ])
       set({ settings, env, nameIndex, rules, serviceMap })
       setBoot({  phase: "loading", step: "cases" })
@@ -102,7 +102,7 @@ export const useApp = create<AppStore>((set, get) => ({
 
   saveSettings: async(s) => {
     unwrap(await api.saveSettings(s))
-    const [env, nameIndex] = await Promise.all([api.environment(), api.nameIndex()])
+    const [env, nameIndex] = await Promise.all([api.environment().then(unwrap), api.nameIndex().then(unwrap)])
     set({ settings: s, env, nameIndex })
     await get().refreshCases()
   },
@@ -114,7 +114,7 @@ export const useApp = create<AppStore>((set, get) => ({
     await get().refreshCases()
   },
 
-  refreshCases: async () => set({ cases: await api.listCases() }),
+  refreshCases: async () => set({ cases: unwrap(await api.listCases()) }),
 
   openCase: async (name) => {
     const data = unwrap(await api.loadCase(name))
@@ -202,7 +202,7 @@ export const useApp = create<AppStore>((set, get) => ({
     const { current } = get()
     if (!current) return
     const data = unwrap(await api.loadCase(current.meta.name))
-    const nameIndex = await api.nameIndex()
+    const nameIndex = unwrap(await api.nameIndex())
     set({ current: data, nameIndex })
   },
 

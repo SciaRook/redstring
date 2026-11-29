@@ -72,8 +72,8 @@ fn cur(s: &State<AppState>) -> Settings {
 
 #[tauri::command]
 #[specta::specta]
-fn get_settings(state: State<AppState>) -> Settings {
-  cur(&state)
+fn get_settings(state: State<AppState>) -> Result<Settings, AppError> {
+  Ok(cur(&state))
 }
 
 #[tauri::command]
@@ -90,8 +90,8 @@ fn save_settings(app: tauri::AppHandle, state: State<AppState>, value: Settings)
 
 #[tauri::command]
 #[specta::specta]
-fn list_cases(state: State<AppState>) -> Vec<CaseMeta> {
-  cases::list(&cur(&state).cases_path())
+fn list_cases(state: State<AppState>) -> Result<Vec<CaseMeta>, AppError> {
+  Ok(cases::list(&cur(&state).cases_path()))
 }
 
 #[tauri::command]
@@ -216,8 +216,8 @@ fn save_case_meta(state: State<AppState>, meta: CaseMeta) -> Result<(), AppError
 
 #[tauri::command]
 #[specta::specta]
-fn name_index(state: State<AppState>) -> files::NameIndex {
-  files::build_name_index(&cur(&state).vault())
+fn name_index(state: State<AppState>) -> Result<files::NameIndex, AppError> {
+  Ok(files::build_name_index(&cur(&state).vault()))
 }
 
 #[tauri::command]
@@ -246,20 +246,20 @@ fn note_code_blocks(state: State<AppState>, path: String) -> Result<Vec<CodeBloc
 
 #[tauri::command]
 #[specta::specta]
-fn load_rules(state: State<AppState>) -> RuleSet {
-  rules::load(&cur(&state).user_rules_path())
+fn load_rules(state: State<AppState>) -> Result<RuleSet, AppError> {
+  Ok(rules::load(&cur(&state).user_rules_path()))
 }
 
 #[tauri::command]
 #[specta::specta]
-fn service_map() -> Vec<rules::ServiceEntry> {
-  rules::load_service_map()
+fn service_map() -> Result<Vec<rules::ServiceEntry>, AppError> {
+  Ok(rules::load_service_map())
 }
 
 #[tauri::command]
 #[specta::specta]
-fn load_finding_library(state: State<AppState>) -> findings::Library {
-  findings::load(&cur(&state).user_findings_path())
+fn load_finding_library(state: State<AppState>) -> Result<findings::Library, AppError> {
+  Ok(findings::load(&cur(&state).user_findings_path()))
 }
 
 #[tauri::command]
@@ -333,13 +333,13 @@ fn export_image(path: String, data_url: String) -> Result<String, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-fn environment(state: State<AppState>) -> EnvInfo {
+fn environment(state: State<AppState>) -> Result<EnvInfo, AppError> {
   let s = cur(&state);
-  EnvInfo {
+  Ok(EnvInfo {
     pandoc: export::pandoc_available(&s.pandoc_path),
     vault_exists: s.vault().is_dir(),
     cases_exists: s.cases_path().is_dir(),
-  }
+  })
 }
 
 #[tauri::command]
@@ -402,8 +402,8 @@ fn export_all(state: State<AppState>, dest_dir: String) -> Result<String, AppErr
 
 #[tauri::command]
 #[specta::specta]
-fn reference_sources() -> Vec<refs::SourceStatus> {
-  refs::status()
+fn reference_sources() -> Result<Vec<refs::SourceStatus>, AppError> {
+  Ok(refs::status())
 }
 
 #[tauri::command]
