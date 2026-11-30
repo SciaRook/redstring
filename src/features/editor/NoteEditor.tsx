@@ -13,6 +13,7 @@ import { LoadState } from "../../lib/LoadState"
 import type { ToastFn } from "../shell/Toast"
 import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app"
 import { renderMarkdown } from "../../lib/markdown"
+import { INSERT_INTO_NOTE } from "../../lib/appEvents"
 import { Eye, Columns, Save } from "lucide-react"
 
 const theme = EditorView.theme(
@@ -97,8 +98,8 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
       view.dispatch({ changes: { from: pos, insert: text }, selection: { anchor: pos + text.length } })
       view.focus()
     }
-    window.addEventListener("redstring:insert", onInsert)
-    return () => window.removeEventListener("redstring:insert", onInsert)
+    window.addEventListener(INSERT_INTO_NOTE, onInsert)
+    return () => window.removeEventListener(INSERT_INTO_NOTE, onInsert)
   }, [ready])
 
   const onPaste = useCallback(

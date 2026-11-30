@@ -10,6 +10,7 @@ import { useCaseDoc } from "../../lib/caseData/caseDoc";
 import { CREDENTIALS, FINDINGS } from "../../lib/caseData/docs";
 import { RAIL_VIEWS } from "../../lib/views";
 import type { TabKind } from "../../lib/viewKinds";
+import { NEW_CASE, OPEN_SETTINGS } from "../../lib/appEvents";
 import { buildPaletteItems, filterItems, PaletteItem } from "./paletteItems";
 
 const FILTERS = ["all", "note", "case", "code", "reference"] as const
@@ -98,11 +99,11 @@ export default function CommandPalette() {
     openIntel: () => openView("intel"),
     newCase: () => {
       setPalette(false)
-      window.dispatchEvent(new CustomEvent("redstring:new-case"))
+      window.dispatchEvent(new CustomEvent(NEW_CASE))
     },
     openSettings: () => {
       setPalette(false)
-      window.dispatchEvent(new CustomEvent("redstring:open-settings"))
+      window.dispatchEvent(new CustomEvent(OPEN_SETTINGS))
     },
   })
 

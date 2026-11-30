@@ -9,6 +9,7 @@ import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
 import { ToastFn, copyWithToast } from "../shell/Toast"
 import { usePersistentState } from "../../lib/usePersistentState"
+import { INSERT_INTO_NOTE } from "../../lib/appEvents"
 import { Select } from "../../lib/Select"
 
 const SCROLL_KEY = "rs.payloads.scroll"
@@ -26,7 +27,7 @@ const ENCODING_LABELS: Record<Encoding, string> = {
 const PLATFORMS: (Platform | "all")[] = ["all", "linux", "windows"]
 
 export function insertIntoNote(text: string) {
-  window.dispatchEvent(new CustomEvent("redstring:insert", { detail: text }))
+  window.dispatchEvent(new CustomEvent(INSERT_INTO_NOTE, { detail: text }))
 }
 
 export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {

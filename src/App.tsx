@@ -15,6 +15,7 @@ import StatusBar from "./features/shell/StatusBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
 import { methodologySurface, getView } from "./lib/views"
 import { keyActivate } from "./lib/keyActivate"
+import { NEW_CASE, OPEN_SETTINGS } from "./lib/appEvents"
 import { useTranslation } from "react-i18next"
 import {
   Settings as SettingsIcon, Search,
@@ -53,20 +54,20 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    // Case folders added or removed in the data directory outside the app.
+    // Case folders added or removed in the data directory outside the app
     const unlisten = listen("cases-changed", () => void useApp.getState().refreshCases())
     return () => void unlisten.then((off) => off())
   }, [])
 
   useEffect(() => {
-    // Actions dispatched from the command palette.
+    // Actions dispatched from the command palette
     const onNew = () => setShowNew(true)
     const onSettings = () => setShowSettings(true)
-    window.addEventListener("redstring:new-case", onNew)
-    window.addEventListener("redstring:open-settings", onSettings)
+    window.addEventListener(NEW_CASE, onNew)
+    window.addEventListener(OPEN_SETTINGS, onSettings)
     return () => {
-      window.removeEventListener("redstring:new-case", onNew)
-      window.removeEventListener("redstring:open-settings", onSettings)
+      window.removeEventListener(NEW_CASE, onNew)
+      window.removeEventListener(OPEN_SETTINGS, onSettings)
     }
   }, [])
 
