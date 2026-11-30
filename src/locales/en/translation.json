@@ -106,6 +106,8 @@
     "hideExplorer": "Hide explorer",
     "deleteCase": "Delete case",
     "deleteCaseNamed": "Delete case {{name}}",
+    "deleteCaseConfirm": "Delete case \"{{name}}\"? This permanently removes its notes, canvas, credentials and findings from disk.",
+    "caseDeleted": "Deleted {{name}}",
     "addNote": "Add note",
     "deleteNote": "Delete note",
     "deleteNoteNamed": "Delete note {{name}}",

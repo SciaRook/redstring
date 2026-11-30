@@ -63,14 +63,11 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
   }
 
   const deleteCase = async (name: string) => {
-    const ok = await ask(`Delete case "${name}"? This permanently removes its notes, canvas, credentials and findings from disk.`, {
-      title: "Delete case",
-      kind: "warning",
-    })
+    const ok = await ask(t("shell.deleteCaseConfirm", { name }), { title: t("shell.deleteCase"), kind: "warning" })
     if (!ok) return
     try {
       await app.deleteCase(name)
-      onToast(`Deleted ${name}`)
+      onToast(t("shell.caseDeleted", { name }))
     } catch (e) {
       onToast(errorMessage(e), "error")
     }
