@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { listen } from "@tauri-apps/api/event"
+import { listen, type UnlistenFn } from "@tauri-apps/api/event"
 import { useTranslation } from "react-i18next";
 import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
@@ -25,20 +25,34 @@ export default function StatusBar() {
   const [indexMsg, setIndexMsg] = useState("")
 
   useEffect(() => {
-    let uns: Array<() => void> = []
-    let timer: number | undefined
-    void listen("index-start", () => {
-      if (timer) window.clearTimeout(timer)
-      setIndexMsg(t("status.indexing"))
-    }).then((f) => uns.push(f))
-    void listen<SyncStats>("index-updated", (e) => {
-      setIndexMsg(t("status.indexed", { n: e.payload.indexed }))
-      if (timer) window.clearTimeout(timer)
-      timer = window.setTimeout(() => setIndexMsg(""), 4000)
-    }).then((f) => uns.push(f))
+    let active = true
+    const unsubscribers: UnlistenFn[] = []
+    let clearTimer: number | undefined
+    // A listen() promise can resolve after this effect is torn down
+    // Its unlistener gets applied immediately in that case to prevent leaks
+    const track = (pending: Promise<UnlistenFn>) => {
+      void pending.then((unsubscribe) => {
+        if (active) unsubscribers.push(unsubscribe)
+        else unsubscribe()
+      })
+    }
+    track(
+      listen("index-start", () => {
+        if (clearTimer) window.clearTimeout(clearTimer)
+        setIndexMsg(t("status.indexing"))
+      }),
+    )
+    track(
+      listen<SyncStats>("index-updated", (e) => {
+        setIndexMsg(t("status.indexed", { n: e.payload.indexed }))
+        if (clearTimer) window.clearTimeout(clearTimer)
+        clearTimer = window.setTimeout(() => setIndexMsg(""), 4000)
+      }),
+    )
     return () => {
-      if (timer) window.clearTimeout(timer)
-      uns.forEach((u) => u())
+      active = false
+      if (clearTimer) window.clearTimeout(clearTimer)
+      unsubscribers.forEach((unsubscribe) => unsubscribe())
     }
   }, [t])
 

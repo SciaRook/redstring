@@ -99,7 +99,7 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
     }
     window.addEventListener("redstring:insert", onInsert)
     return () => window.removeEventListener("redstring:insert", onInsert)
-  }, [ready, onChange])
+  }, [ready])
 
   const onPaste = useCallback(
     async (e: React.ClipboardEvent) => {
