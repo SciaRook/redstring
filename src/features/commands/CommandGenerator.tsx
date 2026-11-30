@@ -11,7 +11,7 @@ import { Copy, ExternalLink, GitBranch, Search, FileDown } from "lucide-react";
 import { insertIntoNote } from "../payloads/PayloadGenerator";
 import { useCaseDoc } from "../../lib/caseData/caseDoc"
 import { CREDENTIALS } from "../../lib/caseData/docs"
-import { ToastFn } from "../shell/Toast";
+import { ToastFn, copyWithToast } from "../shell/Toast";
 import { usePersistentState } from "../../lib/usePersistentState";
 
 function rolesPresent(rule: Rule, ctx: Context): string[] {
@@ -53,10 +53,7 @@ export default function CommandGenerator({ onToast }: { onToast: ToastFn }) {
     )
   })
 
-  const copy = (text: string) => {
-    void navigator.clipboard.writeText(text)
-    onToast(t("commands.copied"))
-  }
+  const copy = (text: string) => copyWithToast(text, onToast, t("commands.copied"))
 
   const logUse = (rule: Rule) => {
     logRepeatableUse(t("intel.activity.ranCommand", { title: rule.title }), "command")

@@ -1,4 +1,4 @@
-import { Credential, Finding, SEVERITIES } from "../intel/types";
+import { Credential, Finding, sortBySeverity } from "../intel/types";
 import { hostDisplayName, isAddressedHost, isMachineNode, type CanvasNode } from "../canvas/nodeData";
 import { filledFields, type FilledField } from "../canvas/nodeFields";
 import type { MachineType } from "../canvas/nodeTypes";
@@ -66,15 +66,13 @@ export function hostDetails(details: NodeDetails[], t: Translate): string {
 
 export function findingsTable(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
-  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
-  const rows = sorted.map((f) => [f.title || "(untitled)", f.severity, assetNames(f, nodes), f.status])
+  const rows = sortBySeverity(findings).map((f) => [f.title || "(untitled)", f.severity, assetNames(f, nodes), f.status])
   return markdownTable(["Finding", "Severity", "Host", "Status"], rows)
 }
 
 export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
-  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
-  return sorted
+  return sortBySeverity(findings)
     .map((f) => {
       const lines: string[] = [`### ${f.title || "(untitled)"}`]
       const meta = [`**Severity:** ${f.severity}`, `**Status:** ${f.status}`]

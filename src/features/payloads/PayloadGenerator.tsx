@@ -7,7 +7,7 @@ import { logRepeatableUse } from "../../store/activity"
 import { render, encode, Encoding, Context } from "../../lib/template"
 import { GROUPS, Group, Platform, Payload, PAYLOADS } from "./payloads"
 import { Copy, FileDown, Search } from "lucide-react"
-import { ToastFn } from "../shell/Toast"
+import { ToastFn, copyWithToast } from "../shell/Toast"
 import { usePersistentState } from "../../lib/usePersistentState"
 import { Select } from "../../lib/Select"
 
@@ -73,10 +73,7 @@ export default function PayloadGenerator({ onToast }: { onToast: ToastFn }) {
     return p.encodable && enc !== "raw" ? encode(text, enc) : text
   }
 
-  const copy = (text: string) => {
-    void navigator.clipboard.writeText(text)
-    onToast(t("payloads.copied"))
-  }
+  const copy = (text: string) => copyWithToast(text, onToast, t("payloads.copied"))
 
   const logUse = (label: string) => {
     logRepeatableUse(t("intel.activity.usedPayload", { title: label }), "payload")

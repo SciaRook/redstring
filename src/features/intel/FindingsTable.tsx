@@ -15,6 +15,7 @@ import {
   EvidenceItem,
   Severity,
   SEVERITIES,
+  sortBySeverity,
   FINDING_STATUSES,
   SEVERITY_COLOR,
   newId,
@@ -88,7 +89,7 @@ export function FindingsTable({ onToast }: { onToast: ToastFn }) {
   if (query.status !== "success") return <LoadState error={query.error} />
   const findings = query.data
   const addBlank = () => addFinding({ id: newId("f"), title: "", severity: "medium", status: "open", description: "" })
-  const sorted = [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+  const sorted = sortBySeverity(findings)
 
   const insertTemplate = (tpl: FindingTemplate) => {
     addFinding(

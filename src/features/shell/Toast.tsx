@@ -5,6 +5,11 @@ import { CheckCircle, AlertTriangle, XCircle, X } from "lucide-react";
 export type ToastKind = "ok" | "warn" | "error"
 export type ToastFn = (message: string, kind?: ToastKind) => void
 
+export function copyWithToast(text: string, onToast: ToastFn, confirmation: string): void {
+  void navigator.clipboard.writeText(text)
+  onToast(confirmation)
+}
+
 const ICON = { ok: CheckCircle, warn: AlertTriangle, error: XCircle }
 
 export function Toast({ message, kind, onClose }: { message: string; kind: ToastKind; onClose: () => void }) {

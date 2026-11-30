@@ -1,12 +1,7 @@
-import { Credential, Finding, SEVERITIES } from "../intel/types"
+import { Credential, Finding, sortBySeverity } from "../intel/types"
 import { isAddressedHost, type CanvasNode } from "../canvas/nodeData"
 import { assetNames, machineNames, nodeDetails, REDACTED } from "./assemble"
 import { baseScore, parseVector } from "../../lib/cvss"
-
-
-function sortedFindings(findings: Finding[]): Finding[] {
-  return [...findings].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
-}
 
 export function reportData(nodes: CanvasNode[], findings: Finding[], creds: Credential[], redact = false) {
   return {
@@ -22,7 +17,7 @@ export function reportData(nodes: CanvasNode[], findings: Finding[], creds: Cred
       type,
       fields: Object.fromEntries(fields.map(({ field, value }) => [field.key, value])),
     })),
-    findings: sortedFindings(findings).map((f) => ({
+    findings: sortBySeverity(findings).map((f) => ({
       title: f.title,
       severity: f.severity,
       status: f.status,
@@ -70,7 +65,7 @@ export function hostsCsv(nodes: CanvasNode[]): string {
 }
 
 export function findingsCsv(findings: Finding[], nodes: CanvasNode[]): string {
-  const rows = sortedFindings(findings).map((f) => [
+  const rows = sortBySeverity(findings).map((f) => [
     f.title,
     f.severity,
     f.status,

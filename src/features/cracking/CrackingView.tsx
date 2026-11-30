@@ -7,7 +7,7 @@ import { errorMessage } from "../../lib/errors";
 import { useCaseDoc } from "../../lib/caseData/caseDoc"
 import { CREDENTIALS } from "../../lib/caseData/docs"
 import { compileRule, expand, compileRuleFile, PRESETS, HASHCAT_MODES, modeForFormat, PASS_TOKEN } from "./rules"
-import { ToastFn } from "../shell/Toast";
+import { ToastFn, copyWithToast } from "../shell/Toast";
 
 const RULE_FILE = "redstring.rule"
 
@@ -32,10 +32,7 @@ export default function CrackingView({ onToast }: { onToast: ToastFn }) {
   const ruleCount = ruleFile ? ruleFile.split("\n").length : 0
   const command = `hashcat -m ${mode || "<mode>"} -a 0 hashes.txt wordlist.txt -r ${RULE_FILE}`
 
-  const copy = (text: string) => {
-    void navigator.clipboard.writeText(text)
-    onToast(t("cracking.copied"))
-  }
+  const copy = (text: string) => copyWithToast(text, onToast, t("cracking.copied"))
   const addPreset = (pattern: string) => setPatterns((p) => `${p.trimEnd()}\n${pattern}`)
   const pickVaultHash = (id: string) => {
     const m = modeForFormat(hashes.find((h) => h.id === id)?.hashFormat)

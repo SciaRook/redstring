@@ -30,6 +30,10 @@ export function splitNtlm(secret: string): { lm?: string; ntlm?: string } {
 }
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"]
+
+export function sortBySeverity<T extends { severity: Severity }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+}
 export const SECRET_TYPES: SecretType[] = ["password", "hash", "key", "token"]
 export const FINDING_STATUSES: FindingStatus[] = ["open", "exploited", "reported"]
 
