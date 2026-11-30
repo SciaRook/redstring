@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
-import { listen } from "@tauri-apps/api/event"
+import { events } from "./lib/api"
 import { useApp } from "./store/app"
 import { useCanvas } from "./store/canvas"
 import type { TabKind } from "./store/app"
@@ -59,7 +59,7 @@ export default function App() {
 
   useEffect(() => {
     // Case folders added or removed in the data directory outside the app
-    const unlisten = listen("cases-changed", () => void useApp.getState().refreshCases())
+    const unlisten = events.casesChanged.listen(() => void useApp.getState().refreshCases())
     return () => void unlisten.then((off) => off())
   }, [])
 

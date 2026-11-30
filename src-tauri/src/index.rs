@@ -2,7 +2,7 @@ use crate::error::AppError;
 use crate::files::skip_dir;
 use crate::settings::to_rel;
 use rusqlite::{Connection, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ pub struct Hit {
   pub in_code: bool,
 }
 
-#[derive(Serialize, Debug, Clone, Default, specta::Type)]
+#[derive(Serialize, Deserialize, Debug, Clone, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncStats {
   pub indexed: usize,

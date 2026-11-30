@@ -2,6 +2,7 @@
 
 import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 import type { InvokeOptions } from "@tauri-apps/api/core";
+import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
@@ -64,6 +65,13 @@ export const commands = {
 	readReference: (path: string, options?: InvokeOptions) => typedError<string, AppError>(__TAURI_INVOKE("read_reference", { path }, options)),
 };
 
+/** Events */
+export const events = {
+	casesChanged: makeEvent<CasesChanged, CasesChanged>("cases-changed"),
+	indexStart: makeEvent<IndexStart, IndexStart>("index-start"),
+	indexUpdated: makeEvent<IndexUpdated, IndexUpdated>("index-updated"),
+};
+
 /* Types */
 export type ActivityEntry = {
 	id: string,
@@ -110,6 +118,8 @@ export type CaseMeta_Serialize = {
 	engagement: Engagement_Serialize,
 	vars: { [key in string]: string },
 };
+
+export type CasesChanged = null;
 
 export type Cover = {
 	on: boolean,
@@ -296,6 +306,10 @@ export type ImportedFinding = {
 	cvss: string,
 	references: string[],
 };
+
+export type IndexStart = null;
+
+export type IndexUpdated = SyncStats;
 
 export type Library = Library_Serialize | Library_Deserialize;
 
@@ -507,6 +521,12 @@ export type Step_Serialize = {
 	cmd: string,
 };
 
+export type SyncStats = {
+	indexed: number,
+	removed: number,
+	total: number,
+};
+
 export type Template = Template_Serialize | Template_Deserialize;
 
 export type Template_Deserialize = {
@@ -579,4 +599,29 @@ async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; dat
         if (e instanceof Error) throw e;
         return { status: "error", error: e as any };
     }
+}
+
+type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
+
+type EventEmitTo<T> = [T] extends [null] ? (target: __TAURI_EVENT.EventTarget | string) => Promise<void> : (target: __TAURI_EVENT.EventTarget | string, payload: T) => Promise<void>;
+
+function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload: TEmit) => unknown, deserialize?: (payload: any) => TListen) {
+    const mapEvent = (cb: __TAURI_EVENT.EventCallback<TListen>) => (event: __TAURI_EVENT.Event<any>) => cb({ ...event, payload: deserialize ? deserialize(event.payload) : event.payload });
+    const mapPayload = (payload: TEmit) => serialize ? serialize(payload) : payload;
+
+    const base = {
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => __TAURI_EVENT.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => __TAURI_EVENT.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    };
+
+    const fn = (target: import("@tauri-apps/api/webview").Webview | import("@tauri-apps/api/window").Window) => ({
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => target.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => target.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    });
+
+    return Object.assign(fn, base);
 }

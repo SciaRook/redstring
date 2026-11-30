@@ -6,6 +6,7 @@ mod commands;
 mod crypto;
 mod doc_storage;
 mod error;
+mod events;
 mod export;
 mod files;
 mod findings;
@@ -24,11 +25,13 @@ use case_doc_commands::{
 #[allow(clippy::wildcard_imports)]
 use commands::*;
 use error::AppError;
+use events::{CasesChanged, IndexStart, IndexUpdated};
 use index::{Index, SyncStats};
 use settings::Settings;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::{Emitter, Manager, State};
+use tauri::{Manager, State};
+use tauri_specta::Event;
 
 pub(crate) struct AppState {
   pub(crate) settings: Mutex<Settings>,
@@ -78,7 +81,7 @@ fn start_watcher(app: tauri::AppHandle) {
           let case_change = ev.paths.iter().any(|p| p.parent() == Some(cases_root.as_path()));
           if case_change && last_cases.elapsed() > std::time::Duration::from_millis(500) {
             last_cases = std::time::Instant::now();
-            let _ = app.emit("cases-changed", ());
+            let _ = CasesChanged.emit(&app);
           }
           if md && last.elapsed() > std::time::Duration::from_millis(800) {
             last = std::time::Instant::now();
@@ -86,7 +89,7 @@ fn start_watcher(app: tauri::AppHandle) {
             let s = cur(&st);
             if let Ok(stats) = st.index.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sync(&s.storage_base(), &s.cases_path(), &s.vault(), &s.index_roots)
               && stats.indexed + stats.removed > 0 {
-                let _ = app.emit("index-updated", &stats);
+                let _ = IndexUpdated(stats).emit(&app);
               }
           }
         }
@@ -101,7 +104,7 @@ fn startup_index(app: tauri::AppHandle) {
   let st: State<AppState> = app.state();
   let s = cur(&st);
   let has_cases = s.cases_path().is_dir();
-  let _ = app.emit("index-start", ());
+  let _ = IndexStart.emit(&app);
   let mut stats = SyncStats::default();
   if has_cases
     && let Ok(done) = st
@@ -120,7 +123,7 @@ fn startup_index(app: tauri::AppHandle) {
       .unwrap_or_else(std::sync::PoisonError::into_inner)
       .index_reference(&ref_root, &src.id);
   }
-  let _ = app.emit("index-updated", &stats);
+  let _ = IndexUpdated(stats).emit(&app);
   if has_cases {
     start_watcher(app);
   }
@@ -141,6 +144,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     environment, import_scan, snapshot_case, list_snapshots, restore_snapshot, export_case, export_all, export_image,
     reference_sources, sync_reference, remove_reference, read_reference
   ])
+  .events(tauri_specta::collect_events![IndexStart, IndexUpdated, CasesChanged])
   .dangerously_cast_bigints_to_number()
 }
 
@@ -162,7 +166,9 @@ pub fn run() {
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_dialog::init())
     .manage(AppState { settings: Mutex::new(settings), index: Mutex::new(index) })
-    .setup(|app| {
+    .invoke_handler(builder.invoke_handler())
+    .setup(move |app| {
+      builder.mount_events(app);
       let handle = app.handle().clone();
       let st: State<AppState> = handle.state();
       let s = cur(&st);
@@ -173,7 +179,6 @@ pub fn run() {
       std::thread::spawn(move || startup_index(handle));
       Ok(())
     })
-    .invoke_handler(builder.invoke_handler())
     .run(tauri::generate_context!())
     .expect("error while running tauri application");
 }

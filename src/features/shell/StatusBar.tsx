@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { listen, type UnlistenFn } from "@tauri-apps/api/event"
+import { type UnlistenFn } from "@tauri-apps/api/event"
 import { useTranslation } from "react-i18next";
+import { events } from "../../lib/api";
 import { useApp } from "../../store/app";
 import { useCanvas } from "../../store/canvas";
 import { isHostNode } from "../canvas/nodeData";
@@ -8,11 +9,6 @@ import { useCaseDoc } from "../../lib/caseData/caseDoc";
 import { CREDENTIALS, FINDINGS } from "../../lib/caseData/docs";
 import { useSaveFailures } from "../../lib/caseData/saveFailures";
 import { FileText, Server, AlertTriangle, KeyRound, RefreshCw, CircleAlert } from "lucide-react";
-
-interface SyncStats {
-  indexed: number
-  removed: number
-}
 
 export default function StatusBar() {
   const { t } = useTranslation()
@@ -37,13 +33,13 @@ export default function StatusBar() {
       })
     }
     track(
-      listen("index-start", () => {
+      events.indexStart.listen(() => {
         if (clearTimer) window.clearTimeout(clearTimer)
         setIndexMsg(t("status.indexing"))
       }),
     )
     track(
-      listen<SyncStats>("index-updated", (e) => {
+      events.indexUpdated.listen((e) => {
         setIndexMsg(t("status.indexed", { n: e.payload.indexed }))
         if (clearTimer) window.clearTimeout(clearTimer)
         clearTimer = window.setTimeout(() => setIndexMsg(""), 4000)

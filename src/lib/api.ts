@@ -5,6 +5,8 @@
 // Deserialize args accept them too.
 import { commands, Value } from "../bindings"
 
+export { events } from "../bindings"
+
 export type { Hit, NoteEntry, ScanHost, ScanPort, Snapshot, NameIndex, ImportedFinding, ImportResult } from "../bindings"
 export type { Settings_Serialize as Settings } from "../bindings"
 export type { CaseMeta_Serialize as CaseMeta } from "../bindings"
