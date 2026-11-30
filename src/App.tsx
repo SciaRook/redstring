@@ -15,6 +15,7 @@ import StatusBar from "./features/shell/StatusBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
 import { methodologySurface, getView } from "./lib/views"
 import { keyActivate } from "./lib/keyActivate"
+import { useGlobalShortcuts } from "./features/shell/useGlobalShortcuts"
 import { NEW_CASE, OPEN_SETTINGS } from "./lib/appEvents"
 import { useTranslation } from "react-i18next"
 import {
@@ -90,63 +91,8 @@ export default function App() {
     })
   }, [t])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey
-      if (!mod) return
-      const key = e.key.toLowerCase()
-
-      if (key === "k") {
-        e.preventDefault()
-        useApp.getState().setPalette(true)
-        return
-      }
-
-      // Undo/redo
-      if ((key === "z" || key === "y") && useApp.getState().activeTab === "canvas") {
-        e.preventDefault()
-        if (e.shiftKey || key === "y") useCanvas.getState().redo()
-        else useCanvas.getState().undo()
-        return
-      }
-
-      // Ctrl/Cmd + 1..9 -> jump to rail views
-      if (!e.shiftKey && /^[1-9]$/.test(e.key)) {
-        const current = useApp.getState().current
-        const view = current ? methodologySurface(current.meta.kind)[Number(e.key) - 1] : undefined
-        if (view && current) {
-          e.preventDefault()
-          setShowSettings(false)
-          useApp.getState().openTab({ id: view.kind, kind: view.kind, title: t(view.titleKey) })
-        }
-        return
-      }
-
-      // Ctrl/Cmd + W -> close the active tab
-      if (key === "w") {
-        const { activeTab, closeTab } = useApp.getState()
-        if (activeTab) {
-          e.preventDefault()
-          closeTab(activeTab)
-        }
-        return
-      }
-
-      // Ctrl/Cmd + Tab -> cycle tabs
-      if (e.key === "Tab") {
-        const { tabs, activeTab, setActive } = useApp.getState()
-        if (tabs.length > 1) {
-          e.preventDefault()
-          const i = tabs.findIndex((tb) => tb.id === activeTab)
-          const n = e.shiftKey ? (i - 1 + tabs.length) % tabs.length : (i + 1) % tabs.length
-          const nt = tabs[n]
-          if (nt) setActive(nt.id)
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [t])
+  const closeSettings = useCallback(() => setShowSettings(false), [])
+  useGlobalShortcuts(closeSettings)
 
   const showToast = useCallback((message: string, kind: ToastKind = "ok") => {
     setToast({ message, kind})
