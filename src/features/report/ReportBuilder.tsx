@@ -1,11 +1,9 @@
-import { errorMessage, unwrap } from "../../lib/errors"
+import { errorMessage } from "../../lib/errors"
 import { fileToDataUrl } from "../../lib/file"
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { openPath } from "@tauri-apps/plugin-opener";
-import { reportJson, findingsCsv, hostsCsv, credsCsv } from "./data";
 import { api, type CaseData, type Cover, type ReportState, type Settings } from "../../lib/api";
 import { caseKey } from "../../lib/caseData/client";
 import { changeCaseDoc, useCaseDoc } from "../../lib/caseData/caseDoc";
@@ -24,7 +22,8 @@ import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
 import { CoverForm } from "./CoverForm";
-import { ReportToolbar, ExportFormat } from "./ReportToolbar";
+import { ReportToolbar } from "./ReportToolbar";
+import { useReportExport } from "./useReportExport";
 import { ToastFn } from "../shell/Toast";
 import { ChevronUp, ChevronDown } from "lucide-react";
 
@@ -94,7 +93,6 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
   const evidence = useCaseDoc(CUSTODY).data ?? []
   const [chosenSection, setActive] = useState("")
   const [chosenOutDir, setOutDir] = useState("")
-  const [busy, setBusy] = useState(false)
   const { overrides, on: onState, order, cover, redact } = report
   const outDir = chosenOutDir || `${storageBase(settings.vaultRoot, settings.dataDir)}/${current.dir}/report`
 
@@ -220,46 +218,18 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
     )
   }, [coverHtml, secBody, settings, current, nameIndex])
 
-  const runExport = async (action: () => Promise<void>) => {
-    setBusy(true)
-    try {
-      await action()
-    } catch (e) {
-      onToast(errorMessage(e), "error")
-    }
-    setBusy(false)
-  }
-
-  const exportReport = (format: ExportFormat) => {
-    void runExport(async () => {
-      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      const formats = format === "md" ? [] : [format]
-      const res = unwrap(await api.exportReport(current.meta.name, markdown, outDir, formats, base))
-      const path = format === "md" ? res.markdown : res[format]
-      onToast(t("report.written", { path }))
-      void openPath(outDir)
-    })
-  }
-
-  const exportJson = () => {
-    void runExport(async () => {
-      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      const path = unwrap(await api.exportData(outDir, `${base}.json`, reportJson(nodes, findings, creds, redact)))
-      onToast(t("report.written", { path }))
-      void openPath(outDir)
-    })
-  }
-
-  const exportCsv = () => {
-    void runExport(async () => {
-      const base = pack.filename(ctx).replace(/\.[^.]+$/, "")
-      unwrap(await api.exportData(outDir, `${base}-findings.csv`, findingsCsv(findings, nodes)))
-      unwrap(await api.exportData(outDir, `${base}-hosts.csv`, hostsCsv(nodes)))
-      unwrap(await api.exportData(outDir, `${base}-credentials.csv`, credsCsv(creds, nodes, redact)))
-      onToast(t("report.dataWritten", { path: outDir }))
-      void openPath(outDir)
-    })
-  }
+  const { busy, exportReport, exportJson, exportCsv } = useReportExport({
+    pack,
+    ctx,
+    caseName: current.meta.name,
+    markdown,
+    outDir,
+    nodes,
+    findings,
+    creds,
+    redact,
+    onToast,
+  })
 
   const activeSection = sections.find((s) => s.id === active)
 
