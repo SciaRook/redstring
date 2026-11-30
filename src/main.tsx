@@ -5,7 +5,16 @@ import App from "./App"
 import { initTheme } from "./store/theme"
 import { queryClient } from "./lib/caseData/client"
 import "./lib/i18n"
-import "./styles.css"
+
+import "./styles/base.css"
+import "./styles/shell.css"
+import "./styles/editor.css"
+import "./styles/generators.css"
+import "./styles/components.css"
+import "./styles/intel.css"
+import "./styles/forms.css"
+import "./styles/canvas.css"
+import "./styles/views.css"
 
 initTheme()
 

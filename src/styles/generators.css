@@ -1,0 +1,174 @@
+.toolbar {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+  flex-wrap: wrap;
+}
+
+.toolbar-path {
+  color: var(--text-2);
+  font-size: var(--fz-sm);
+}
+
+.tool-add {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fz-sm);
+}
+
+.toolbar .field {
+  flex: none;
+}
+
+.toolbar-search {
+  position: relative;
+}
+
+.toolbar-search svg {
+  position: absolute;
+  left: var(--sp-2);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+.toolbar-search input {
+  padding-left: 1.857rem;
+}
+
+.react-flow__node.dimmed {
+  opacity: 0.25;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.lhost-input {
+  width: 10.714rem;
+}
+
+.lport-input {
+  width: 6.429rem;
+}
+
+.payload-note {
+  margin-bottom: var(--sp-2);
+}
+
+.cracking-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  overflow: auto;
+}
+
+.crack-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+
+.crack-patterns {
+  width: 100%;
+  resize: vertical;
+}
+
+.crack-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.crack-sample input {
+  flex: 1;
+}
+
+.crack-invalid {
+  opacity: 0.5;
+}
+
+.crack-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.crack-cmd {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.crack-cmd code {
+  flex: 1;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.overflow-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  overflow: auto;
+}
+
+.overflow-view .panel {
+  overflow: visible;
+  flex: none;
+}
+
+.ovf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.ovf-row input {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.ovf-num {
+  flex: 0 0 6rem;
+  min-width: 6rem;
+}
+
+.ovf-result {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--fz-xs);
+}
+
+.ovf-out {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre;
+}
+
+.ovf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.spacer {
+  flex: 1;
+}
+

@@ -1,0 +1,146 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 40;
+}
+
+.modal {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.429rem;
+  width: 32.857rem;
+  max-width: 92vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.857rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.286rem;
+}
+
+.field label {
+  font-size: var(--fz-sm);
+  color: var(--text-dim);
+}
+
+.row {
+  display: flex;
+  gap: 0.571rem;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.row > .u-flex-none {
+  flex: none;
+}
+
+.inspector {
+  width: clamp(15rem, 24vw, 22.857rem);
+  border-left: 1px solid var(--line);
+  background: var(--bg-1);
+  overflow-y: auto;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.insp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.insp-head strong {
+  flex: 1;
+}
+
+.next-steps {
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
+
+.next-steps-label {
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+.insp-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
+
+.insp-details-title {
+  font-size: var(--fz-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-dim);
+}
+
+.insp-cred {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.insp-cred-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  cursor: pointer;
+}
+
+.insp-cred-pick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-cred-secret {
+  color: var(--text-dim);
+}
+
+.insp-cred-new {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.check-item {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  font-size: var(--fz-sm);
+  cursor: pointer;
+}
+
+.check-item input {
+  flex: none;
+  margin-top: 0.143rem;
+}
+
+.field-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.field-inline input {
+  flex: none;
+}
+
