@@ -19,7 +19,8 @@ import {
   ConnectionMode,
   Viewport,
 } from "@xyflow/react"
-import { NodeLibrary, NODE_DND_MIME } from "./NodeLibrary"
+import { NODE_DND_MIME } from "./NodeLibrary"
+import { CanvasToolbar } from "./CanvasToolbar"
 import { loadViewport, saveViewport } from "./viewport"
 import { nodeViews } from "./nodes"
 import { useCanvas } from "../../store/canvas"
@@ -35,7 +36,6 @@ import { handleSide, sideContiguous, type DotDirection } from "./dots"
 import { reparent } from "./layout"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
-import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search, Palette } from "lucide-react"
 import { nodeMatches } from "./filter"
 
 const edgeTypes = { microchip: MicrochipEdge }
@@ -269,38 +269,23 @@ function Flow() {
   return (
     <div className="view">
       <div className="main u-flex-1">
-        <div className="toolbar">
-          <div className="node-library-anchor">
-            <button className="icon-btn" onClick={() => setLibOpen((v) => !v)}>
-              {libOpen ? <X size={14} /> : <Plus size={14} />} {t("canvas.addNode")}
-            </button>
-            {libOpen && <NodeLibrary onPick={pick} onClose={() => setLibOpen(false)} />}
-          </div>
-          <div className="toolbar-search">
-            <Search size={13} />
-            <input placeholder={t("canvas.find")} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          </div>
-          <span className="spacer" />
-          {note && <span className="pill ok">{note}</span>}
-          <button className="icon-btn" onClick={importScan}>
-            <FileInput size={14} /> {t("canvas.importScan")}
-          </button>
-          <button className="icon-btn" onClick={exportImage}>
-            <ImageDown size={14} /> {t("canvas.exportImage")}
-          </button>
-          <button className="icon-btn" onClick={() => setShowTunnels((v) => !v)}>
-            <Cable size={14} /> {showTunnels ? t("canvas.hideTunnels") : t("canvas.showTunnels")}
-          </button>
-          <button className="icon-btn" onClick={() => setShowLegend((v) => !v)}>
-            <Palette size={14} /> {showLegend ? t("canvas.hideLegend") : t("canvas.showLegend")}
-          </button>
-          <button className="icon-btn" title={t("canvas.undo")} onClick={undo}>
-            <Undo2 size={14} />
-          </button>
-          <button className="icon-btn" title={t("canvas.redo")} onClick={redo}>
-            <Redo2 size={14} />
-          </button>
-        </div>
+        <CanvasToolbar
+          note={note}
+          libOpen={libOpen}
+          onToggleLib={() => setLibOpen((v) => !v)}
+          onCloseLib={() => setLibOpen(false)}
+          onPick={pick}
+          filter={filter}
+          onFilter={setFilter}
+          onImportScan={importScan}
+          onExportImage={exportImage}
+          showTunnels={showTunnels}
+          onToggleTunnels={() => setShowTunnels((v) => !v)}
+          showLegend={showLegend}
+          onToggleLegend={() => setShowLegend((v) => !v)}
+          onUndo={undo}
+          onRedo={redo}
+        />
         <div className="canvas-host" onDrop={onDrop} onDragOver={onDragOver}>
           {showLegend && <CanvasLegend />}
           <ReactFlow
