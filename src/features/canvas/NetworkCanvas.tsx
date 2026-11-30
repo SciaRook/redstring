@@ -33,7 +33,8 @@ import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
 import { HOST_STATUSES, STATUS_COLOR, isGroupNode, newNodeData, type CanvasNode, type NodeData } from "./nodeData"
 import { isNodeType, nodeView, type NodeType } from "./nodeTypes"
-import { EDGE_PATH_TYPE, resolveRouting, type CanvasEdge } from "./edges"
+import { type CanvasEdge } from "./edges"
+import { styleEdges } from "./edgeStyle"
 import { handleSide, sideContiguous, type DotDirection } from "./dots"
 import { reparent } from "./layout"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
@@ -151,33 +152,9 @@ function Flow() {
   }, [nodes, caseName, t])
 
   const styledEdges = useMemo<CanvasEdge[]>(
-    () => {
-      const tunnelC = cssColor("--warn", "#d29922")
-      const pivotC = cssColor("--accent", "#e23b3b")
-      const defC = cssColor("--muted-2", "#55606e")
-      return edges
-        .filter((e) => showTunnels || e.data?.kind !== "tunnel")
-        .map((e) => {
-          const d = e.data ?? {}
-          const tunnel = d.kind === "tunnel"
-          const color = d.color || (tunnel ? tunnelC : d.kind === "pivot" ? pivotC : defC)
-          const dash = d.style === "dashed" ? "6 4" : d.style === "dotted" ? "2 3" : tunnel ? "5 4" : undefined
-          const badge = tunnel
-            ? [d.tool, d.listen && `→ ${d.listen}`].filter(Boolean).join(" ")
-            : d.label
-          return {
-            ...e,
-            label: badge,
-            animated: tunnel && !!d.active,
-            type: EDGE_PATH_TYPE[resolveRouting(d, prefs.edgeRouting, prefs.edgeRoutingByKind)],
-            style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
-            labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
-            labelBgStyle: { fill: "var(--surface-2)" },
-            sourceHandle: e.sourceHandle ?? "r0",
-            targetHandle: e.targetHandle ?? "l0",
-          }
-        })
-    }, [edges, showTunnels, active, prefs.edgeRouting, prefs.edgeRoutingByKind]
+    () => styleEdges(edges, { showTunnels, routing: prefs.edgeRouting, routingByKind: prefs.edgeRoutingByKind }),
+    // `active` recomputes colours when the theme switches
+    [edges, showTunnels, active, prefs.edgeRouting, prefs.edgeRoutingByKind],
   )
 
   const sortedNodes = useMemo(
