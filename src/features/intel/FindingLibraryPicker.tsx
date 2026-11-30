@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FindingTemplate } from "../../lib/api";
-import { Severity, SEVERITY_COLOR } from "./types";
+import { coerceSeverity, SEVERITY_COLOR } from "./types";
 import { BookOpen, Search } from "lucide-react";
 
 export function FindingLibraryPicker({
@@ -70,7 +70,7 @@ export function FindingLibraryPicker({
             {shown.length === 0 && <div className="hint lib-empty">{t("intel.findings.noMatches")}</div>}
             {shown.map((x) => (
               <button key={x.id} className="lib-item" onClick={() => pick(x)}>
-                <span className="ring" style={{ background: SEVERITY_COLOR[(x.severity || "medium") as Severity] }} />
+                <span className="ring" style={{ background: SEVERITY_COLOR[coerceSeverity(x.severity)] }} />
                 <span className="lib-item-title">{x.title}</span>
                 {x.cwe && <span className="tag">{x.cwe}</span>}
               </button>

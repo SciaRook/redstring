@@ -34,6 +34,11 @@ export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "inf
 export function sortBySeverity<T extends { severity: Severity }>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
 }
+
+// Template severity is a free-form string. Keep only the known values
+export function coerceSeverity(value: string): Severity {
+  return SEVERITIES.find((s) => s === value) ?? "medium"
+}
 export const SECRET_TYPES: SecretType[] = ["password", "hash", "key", "token"]
 export const FINDING_STATUSES: FindingStatus[] = ["open", "exploited", "reported"]
 

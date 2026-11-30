@@ -13,9 +13,9 @@ import { hostDisplayName, isAddressedHost, isMachineNode } from "../canvas/nodeD
 import {
   Finding,
   EvidenceItem,
-  Severity,
   SEVERITIES,
   sortBySeverity,
+  coerceSeverity,
   FINDING_STATUSES,
   SEVERITY_COLOR,
   newId,
@@ -96,7 +96,7 @@ export function FindingsTable({ onToast }: { onToast: ToastFn }) {
       {
         id: newId("f"),
         title: tpl.title,
-        severity: (tpl.severity || "medium") as Severity,
+        severity: coerceSeverity(tpl.severity),
         status: "open",
         description: tpl.description,
         remediation: tpl.remediation || undefined,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { newCredential, primaryCredential, splitNtlm } from "./types"
+import { coerceSeverity, newCredential, primaryCredential, splitNtlm } from "./types"
 
 describe("splitNtlm", () => {
   it("splits an LM:NT hash into both parts", () => {
@@ -18,6 +18,20 @@ describe("splitNtlm", () => {
 
   it("returns nothing for an empty secret", () => {
     expect(splitNtlm("   ")).toEqual({})
+  })
+})
+
+describe("coerceSeverity", () => {
+  it("keeps a known severity", () => {
+    expect(coerceSeverity("critical")).toBe("critical")
+  })
+
+  it("falls back to medium for an unknown value", () => {
+    expect(coerceSeverity("banana")).toBe("medium")
+  })
+
+  it("falls back to medium for an empty string", () => {
+    expect(coerceSeverity("")).toBe("medium")
   })
 })
 
