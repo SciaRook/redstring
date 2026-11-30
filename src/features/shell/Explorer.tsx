@@ -92,15 +92,14 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
             <div
               key={c.name}
               className={`case-item ${active ? "active" : ""}`}
-              style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}
               role="button"
               tabIndex={0}
               aria-current={active ? "page" : undefined}
               onClick={openThis}
               onKeyDown={keyActivate(openThis)}
             >
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.143rem", flex: 1, minWidth: 0 }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span>
+              <div className="case-meta">
+                <span className="u-ellipsis">{c.name}</span>
                 <span className="kind">{c.kind}</span>
               </div>
               <button
@@ -118,20 +117,20 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
           )
         })}
         {app.cases.length === 0 && (
-          <div className="hint" style={{ padding: "var(--sp-2)" }}>{t("shell.noCases")}</div>
+          <div className="hint case-empty">{t("shell.noCases")}</div>
         )}
       </div>
 
       {app.current && !showSettings && (
         <>
           <div className="explorer-section">{t("shell.notes")}</div>
-          <div className="case-list" style={{ flex: "0 1 auto", maxHeight: "15.714rem" }}>
+          <div className="case-list note-list">
             {app.current.notes.map((n) => {
               const active = app.activeTab === n.path
               const openThis = () => app.openTab({ id: n.path, kind: "note", title: n.name, path: n.path })
               if (renaming === n.path) {
                 return (
-                  <div key={n.path} className="case-item" style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}>
+                  <div key={n.path} className="case-item">
                     <FileText size={13} />
                     <input
                       autoFocus
@@ -154,7 +153,6 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                 <div
                   key={n.path}
                   className={`case-item note-row ${active ? "active" : ""}`}
-                  style={{ flexDirection: "row", alignItems: "center", gap: "var(--sp-2)" }}
                   role="button"
                   tabIndex={0}
                   aria-current={active ? "page" : undefined}
@@ -162,7 +160,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
                   onKeyDown={keyActivate(openThis)}
                 >
                   <FileText size={13} />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name}</span>
+                  <span className="u-ellipsis u-flex-1">{n.name}</span>
                   <button
                     className="ghost-btn note-act u-flex-none"
                     title={t("shell.renameNote")}
@@ -183,7 +181,7 @@ export default function Explorer({ showSettings, onShowSettings, onNewCase, onTo
               )
             })}
           </div>
-          <div style={{ padding: "var(--sp-1) var(--sp-2)", display: "flex", gap: "var(--sp-1)" }}>
+          <div className="note-add">
             <input
               className="u-flex-1 u-minw0"
               placeholder={t("shell.newNote")}

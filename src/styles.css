@@ -452,10 +452,34 @@ h4 {
   border-radius: var(--radius-sm);
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 0.143rem;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
   color: var(--text);
   transition: background var(--dur-1) var(--ease-out);
+}
+
+.case-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.143rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.case-empty {
+  padding: var(--sp-2);
+}
+
+.note-list {
+  flex: 0 1 auto;
+  max-height: 15.714rem;
+}
+
+.note-add {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
 }
 
 .case-item:hover {
@@ -926,6 +950,11 @@ h4 {
 }
 .u-minw0 {
   min-width: 0;
+}
+.u-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pill {
