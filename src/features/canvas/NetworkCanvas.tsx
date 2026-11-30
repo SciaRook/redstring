@@ -18,23 +18,19 @@ import {
   EdgeChange,
   ConnectionMode,
   Viewport,
-  getNodesBounds,
 } from "@xyflow/react"
-import { toPng, toJpeg } from "html-to-image"
 import { NodeLibrary, NODE_DND_MIME } from "./NodeLibrary"
 import { loadViewport, saveViewport } from "./viewport"
 import { nodeViews } from "./nodes"
 import { useCanvas } from "../../store/canvas"
 import { useTheme } from "../../store/theme"
-import { mergeFindings } from "../../store/intel"
-import { logActivity } from "../../store/activity"
-import { open, save } from "@tauri-apps/plugin-dialog"
 import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
 import { HOST_STATUSES, STATUS_COLOR, isGroupNode, newNodeData, type CanvasNode, type NodeData } from "./nodeData"
 import { isNodeType, nodeView, type NodeType } from "./nodeTypes"
 import { type CanvasEdge } from "./edges"
 import { styleEdges } from "./edgeStyle"
+import { useCanvasTransfer } from "./useCanvasTransfer"
 import { handleSide, sideContiguous, type DotDirection } from "./dots"
 import { reparent } from "./layout"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
@@ -63,6 +59,9 @@ function pickImageFile(): Promise<File | null> {
 
 const GROUP_SIZE = { width: 260, height: 180 }
 
+// How long the toolbar status pill stays up before clearing
+const NOTE_CLEAR_MS = 4000
+
 function CanvasLegend() {
   const { t } = useTranslation()
   return (
@@ -90,66 +89,12 @@ function Flow() {
   const active = useTheme((s) => s.active)
   const prefs = useCanvasPrefs()
 
-  const importScan = useCallback(async () => {
-    const path = await open({
-      multiple: false,
-      filters: [{ name: "Scan import", extensions: ["xml", "gnmap", "nmap", "nessus"] }],
-    })
-    if (typeof path !== "string") return
-    try {
-      const result = unwrap(await api.importScan(path))
-      const { added, updated } = mergeScan(result.hosts)
-      const findings = await mergeFindings(result.findings)
-      setNote(t("canvas.imported", { count: result.hosts.length, added, updated, findings }))
-      logActivity(t("intel.activity.auto.scan", { count: result.hosts.length, findings }), "scan")
-      setTimeout(() => rf.fitView({ duration: 300 }), 50)
-    } catch (e) {
-      setNote(errorMessage(e))
-    }
-    setTimeout(() => setNote(""), 4000)
-  }, [mergeScan, rf, t])
+  const notify = useCallback((message: string) => {
+    setNote(message)
+    setTimeout(() => setNote(""), NOTE_CLEAR_MS)
+  }, [])
 
-  const exportImage = useCallback(async () => {
-    if (nodes.length === 0) {
-      setNote(t("canvas.nothingToExport"))
-      setTimeout(() => setNote(""), 4000)
-      return
-    }
-    const path = await save({
-      defaultPath: `${caseName || "canvas"}.png`,
-      filters: [
-        { name: "PNG image", extensions: ["png"] },
-        { name: "JPEG image", extensions: ["jpg", "jpeg"] },
-      ],
-    })
-    if (!path) return
-    const el = document.querySelector<HTMLElement>(".react-flow__viewport")
-    if (!el) return
-    // Fit the whole graph at 1:1 regardless of current pan/zoom
-    const bounds = getNodesBounds(nodes)
-    const pad = 40
-    const width = Math.ceil(bounds.width + pad * 2)
-    const height = Math.ceil(bounds.height + pad * 2)
-    const opts = {
-      backgroundColor: cssColor("--bg", "#0d1117"),
-      width,
-      height,
-      style: {
-        width: `${width}px`,
-        height: `${height}px`,
-        transform: `translate(${-bounds.x + pad}px, ${-bounds.y + pad}px)`,
-      },
-    }
-    try {
-      const jpg = /\.jpe?g$/i.test(path)
-      const dataUrl = jpg ? await toJpeg(el, { ...opts, quality: 0.95 }) : await toPng(el, opts)
-      unwrap(await api.exportImage(path, dataUrl))
-      setNote(t("canvas.imageSaved"))
-    } catch (e) {
-      setNote(errorMessage(e))
-    }
-    setTimeout(() => setNote(""), 4000)
-  }, [nodes, caseName, t])
+  const { importScan, exportImage } = useCanvasTransfer(nodes, caseName, mergeScan, notify)
 
   const styledEdges = useMemo<CanvasEdge[]>(
     () => styleEdges(edges, { showTunnels, routing: prefs.edgeRouting, routingByKind: prefs.edgeRoutingByKind }),
@@ -254,11 +199,10 @@ function Flow() {
           style: { width: 220, height: 160 },
         })
       } catch (err) {
-        setNote(errorMessage(err))
-        setTimeout(() => setNote(""), 4000)
+        notify(errorMessage(err))
       }
     },
-    [caseName, rf, addNode]
+    [caseName, rf, addNode, notify]
   )
 
   const pick = useCallback(
