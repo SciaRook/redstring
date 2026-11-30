@@ -26,20 +26,20 @@ export default function Dashboard() {
 
   const progress = query.data
   const machines = nodes.filter(isHostNode)
-  const machineOf = (from: ExamProgress, id: string): MachineProgress =>
-    from.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
-  const m = (id: string) => machineOf(progress, id)
-  const setM = (id: string, patch: Partial<MachineProgress>) =>
-    changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, machines: { ...p.machines, [id]: { ...machineOf(p, id), ...patch } } }))
-  const setTarget = (targetPoints: number) => changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, targetPoints }))
+  const machineProgress = (doc: ExamProgress, id: string): MachineProgress =>
+    doc.machines[id] ?? { points: preset.defaultPoints, local: false, proof: false, screenshot: false }
+  const progressFor = (id: string) => machineProgress(progress, id)
+  const updateMachine = (id: string, patch: Partial<MachineProgress>) =>
+    changeCaseDoc(EXAM_PROGRESS, (doc) => ({ ...doc, machines: { ...doc.machines, [id]: { ...machineProgress(doc, id), ...patch } } }))
+  const setTarget = (targetPoints: number) => changeCaseDoc(EXAM_PROGRESS, (doc) => ({ ...doc, targetPoints }))
   const setReportItem = (item: string, done: boolean) =>
-    changeCaseDoc(EXAM_PROGRESS, (p) => ({ ...p, reportDone: { ...p.reportDone, [item]: done } }))
+    changeCaseDoc(EXAM_PROGRESS, (doc) => ({ ...doc, reportDone: { ...doc.reportDone, [item]: done } }))
 
   const target = progress.targetPoints || preset.targetPoints
-  const earned = machines.reduce((sum, n) => sum + (m(n.id).proof ? m(n.id).points : 0), 0)
-  const localCount = machines.filter((n) => m(n.id).local).length
-  const proofCount = machines.filter((n) => m(n.id).proof).length
-  const shotMissing = machines.filter((n) => (m(n.id).local || m(n.id).proof) && !m(n.id).screenshot)
+  const earned = machines.reduce((sum, machine) => sum + (progressFor(machine.id).proof ? progressFor(machine.id).points : 0), 0)
+  const localCount = machines.filter((machine) => progressFor(machine.id).local).length
+  const proofCount = machines.filter((machine) => progressFor(machine.id).proof).length
+  const shotMissing = machines.filter((machine) => (progressFor(machine.id).local || progressFor(machine.id).proof) && !progressFor(machine.id).screenshot)
   const reportPct = Math.round((preset.reportItems.filter((i) => progress.reportDone[i]).length / preset.reportItems.length) * 100)
 
   return (
@@ -80,21 +80,21 @@ export default function Dashboard() {
           </tr>
         </thead>
         <tbody>
-          {machines.map((n) => {
-            const mm = m(n.id)
+          {machines.map((machine) => {
+            const record = progressFor(machine.id)
             return (
-              <tr key={n.id}>
-                <td>{n.data.label} <span className="mono hint">{n.data.ip}</span></td>
+              <tr key={machine.id}>
+                <td>{machine.data.label} <span className="mono hint">{machine.data.ip}</span></td>
                 <td>
-                  <span className="ring" style={{ background: STATUS_COLOR[n.data.status], display: "inline-block" }} />{" "}
-                  {t(`canvas.status.${n.data.status}`)}
+                  <span className="ring" style={{ background: STATUS_COLOR[machine.data.status], display: "inline-block" }} />{" "}
+                  {t(`canvas.status.${machine.data.status}`)}
                 </td>
                 <td>
-                  <input type="number" style={{ width: "4.286rem" }} min={0} value={mm.points} onChange={(e) => setM(n.id, { points: wholePoints(e.target.value) })} />
+                  <input type="number" style={{ width: "4.286rem" }} min={0} value={record.points} onChange={(e) => updateMachine(machine.id, { points: wholePoints(e.target.value) })} />
                 </td>
                 {preset.columns.map((col) => (
                   <td key={col.key}>
-                    <input type="checkbox" checked={!!mm[col.key]} onChange={(e) => setM(n.id, { [col.key]: e.target.checked } as Partial<MachineProgress>)} />
+                    <input type="checkbox" checked={!!record[col.key]} onChange={(e) => updateMachine(machine.id, { [col.key]: e.target.checked } as Partial<MachineProgress>)} />
                   </td>
                 ))}
               </tr>
@@ -105,7 +105,7 @@ export default function Dashboard() {
 
       {shotMissing.length > 0 && (
         <div className="pill warn" style={{ display: "block", marginTop: "var(--sp-2)" }}>
-          <Camera size={11} /> {preset.screenshotWarning} {shotMissing.map((n) => n.data.label).join(", ")}
+          <Camera size={11} /> {preset.screenshotWarning} {shotMissing.map((machine) => machine.data.label).join(", ")}
         </div>
       )}
 
