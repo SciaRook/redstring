@@ -23,7 +23,6 @@ export interface Session {
   tabs: Tab[]
   activeTab: string
   cursors: Record<string, number>
-  canvasViewport?: { x: number; y: number; zoom: number }
 }
 
 interface AppStore {
