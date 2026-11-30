@@ -23,6 +23,9 @@ import {
   PanelLeftClose, PanelLeft, X,
   PanelRightClose, PanelRight } from "lucide-react"
 
+const EXPLORER_KEY = "rs.explorer"
+const INSPECTOR_KEY = "rs.inspector"
+
 export default function App() {
   const app = useApp()
   const [showSettings, setShowSettings] = useState(false)
@@ -32,20 +35,20 @@ export default function App() {
   const { t } = useTranslation()
 
   const [explorerCollapsed, setExplorerCollapsed] = useState(() => {
-    try { return localStorage.getItem("rs.explorer") === "collapsed" } catch { return false }
+    try { return localStorage.getItem(EXPLORER_KEY) === "collapsed" } catch { return false }
   })
   const toggleExplorer = (v: boolean) => {
     setExplorerCollapsed(v)
-    try { localStorage.setItem("rs.explorer", v ? "collapsed" : "open") } catch {}
+    try { localStorage.setItem(EXPLORER_KEY, v ? "collapsed" : "open") } catch {}
   }
 
   const [inspectorOpen, setInspectorOpen] = useState(() => {
-    try { return localStorage.getItem("rs.inspector") !== "closed" } catch { return true }
+    try { return localStorage.getItem(INSPECTOR_KEY) !== "closed" } catch { return true }
   })
   const toggleInspector = () => {
     setInspectorOpen((v) => {
       const nv = !v
-      try { localStorage.setItem("rs.inspector", nv ? "open" : "closed") } catch {}
+      try { localStorage.setItem(INSPECTOR_KEY, nv ? "open" : "closed") } catch {}
       return nv
     })
   }

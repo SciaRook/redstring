@@ -5,9 +5,11 @@ import lightHljs from "highlight.js/styles/github.css?inline"
 export type Theme = "dark" | "light" | "system"
 export type Active = "dark" | "light"
 
+const THEME_KEY = "rs.theme"
+
 function stored(): Theme {
   try {
-    const v = localStorage.getItem("rs.theme")
+    const v = localStorage.getItem(THEME_KEY)
     if (v === "dark" || v === "light" || v === "system") return v
   } catch {}
   return "system"
@@ -49,7 +51,7 @@ export const useTheme = create<ThemeStore>((set) => ({
   theme: stored(),
   active: resolve(stored()),
   setTheme: (t) => {
-    try { localStorage.setItem("rs.theme", t) } catch {}
+    try { localStorage.setItem(THEME_KEY, t) } catch {}
     const a = resolve(t)
     paint(a)
     paintHljs(a)

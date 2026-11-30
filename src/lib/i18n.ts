@@ -6,9 +6,11 @@ export const LOCALES: { id: string; label: string }[] = [
   { id: "en", label: "English" },
 ]
 
+const LOCALE_KEY = "rs.locale"
+
 function stored(): string {
   try {
-    const v = localStorage.getItem("rs.locale")
+    const v = localStorage.getItem(LOCALE_KEY)
     if (v) return v
   } catch {}
   return "en"
@@ -24,7 +26,7 @@ void i18n.use(initReactI18next).init({
 })
 
 export function setLocale(id: string) {
-  try { localStorage.setItem("rs.locale", id) } catch {}
+  try { localStorage.setItem(LOCALE_KEY, id) } catch {}
   void i18n.changeLanguage(id)
 }
 
