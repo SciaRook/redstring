@@ -9,12 +9,14 @@ import { hostDisplayName, isMachineNode } from "../canvas/nodeData"
 import { machineTypeDef } from "../canvas/nodeTypes"
 import { logActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, accountLabel, newCredential } from "./types"
-import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound } from "lucide-react"
+import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound, Copy, Check } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
 import { CredImport } from "./CredImport"
 
 const CRED_COLS = ["user", "secret", "type", "domain", "source", "worksOn"]
+// How long the copy button shows its confirmation tick
+const COPIED_MS = 1200
 
 export function CredVault() {
   const { t } = useTranslation()
@@ -24,6 +26,15 @@ export function CredVault() {
   const [open, setOpen] = useState<string | null>(null)
   const [reveal, setReveal] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [copied, setCopied] = useState<string | null>(null)
+
+  const copyField = (key: string, value: string) => {
+    if (!value) return
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopied(key)
+      window.setTimeout(() => setCopied((cur) => (cur === key ? null : cur)), COPIED_MS)
+    })
+  }
   if (credentials.status !== "success") return <LoadState error={credentials.error} />
   const creds = credentials.data
   const hashCreds = creds.filter((c) => c.type === "hash")
@@ -95,14 +106,34 @@ export function CredVault() {
             <Fragment key={c.id}>
             <tr>
               <td>
-                <input className="mono" value={c.username} onChange={(e) => updateCredential(c.id, { username: e.target.value })} />
+                <div className="cred-copy-field">
+                  <input className="mono" value={c.username} onChange={(e) => updateCredential(c.id, { username: e.target.value })} />
+                  <button
+                    className="icon-btn cred-copy"
+                    title={t("intel.creds.copyUser")}
+                    disabled={!c.username}
+                    onClick={() => copyField(`${c.id}:user`, c.username)}
+                  >
+                    {copied === `${c.id}:user` ? <Check size={12} /> : <Copy size={12} />}
+                  </button>
+                </div>
               </td>
               <td>
-                <input
-                  className="mono cred-secret"
-                  type={reveal ? "text" : "password"}
-                  value={c.secret}
-                  onChange={(e) => updateCredential(c.id, { secret: e.target.value })} />
+                <div className="cred-copy-field">
+                  <input
+                    className="mono cred-secret"
+                    type={reveal ? "text" : "password"}
+                    value={c.secret}
+                    onChange={(e) => updateCredential(c.id, { secret: e.target.value })} />
+                  <button
+                    className="icon-btn cred-copy"
+                    title={t("intel.creds.copySecret")}
+                    disabled={!c.secret}
+                    onClick={() => copyField(`${c.id}:secret`, c.secret)}
+                  >
+                    {copied === `${c.id}:secret` ? <Check size={12} /> : <Copy size={12} />}
+                  </button>
+                </div>
               </td>
               <td>
                 <Select value={c.type} options={SECRET_TYPES} onChange={(type) => updateCredential(c.id, { type })} />

@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The report generator now has a new Host Details section.
 - A new Edges toolbox lets you drop and drag waypoint pins on node connections.
 - The findings library picker is now fully keyboard-navigable, with arrow keys to move and Enter to insert, and its search matches finding descriptions as well as titles and identifiers.
+- Each credential's username or secret has a button that lets you copy it directly to the clipboard.
 
 ### Changed
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.

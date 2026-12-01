@@ -93,6 +93,21 @@
   min-width: 11rem;
 }
 
+.cred-copy-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.cred-copy-field input {
+  flex: 1;
+}
+
+.cred-copy {
+  flex: none;
+  color: var(--text-2);
+}
+
 .cred-hosts {
   display: flex;
   gap: var(--sp-1);
