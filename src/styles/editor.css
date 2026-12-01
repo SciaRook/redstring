@@ -171,3 +171,6 @@
   color: var(--blue);
 }
 
+.preview ::selection {
+  background: var(--selection);
+}

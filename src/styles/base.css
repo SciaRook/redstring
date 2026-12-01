@@ -39,6 +39,8 @@
   --warn: #d29922;
   --blue: #449ef8;
   --info-blue: #4493f8;
+  --selection: rgba(68, 158, 248, 0.35);
+  --active-line: rgba(255, 255, 255, 0.06);
   --muted: #6b7684;
   --muted-2: #55606e;
   --status-unscanned: var(--muted);
@@ -149,6 +151,8 @@
   --warn: #9a6700;
   --blue: #0969da;
   --info-blue: #0969da;
+  --selection: rgba(9, 105, 218, 0.20);
+  --active-line: rgba(0, 0, 0, 0.045);
   --muted: #6e7781;
   --muted-2: #6e7781;
   --sev-high: #bc4c00;

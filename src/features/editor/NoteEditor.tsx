@@ -6,6 +6,8 @@ import CodeMirror, { ReactCodeMirrorRef } from "@uiw/react-codemirror"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { languages } from "@codemirror/language-data"
 import { EditorView } from "@codemirror/view"
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
+import { tags } from "@lezer/highlight"
 import { api } from "../../lib/api"
 import { errorMessage, unwrap } from "../../lib/errors"
 import { noteKey } from "../../lib/caseData/client"
@@ -21,12 +23,26 @@ const theme = EditorView.theme(
     "&": { backgroundColor: "var(--surface-0)", color: "var(--text)", height: "100%", fontSize: "var(--fz-md)" },
     ".cm-content": { fontFamily: "var(--mono)", padding: "0.857rem 1rem" },
     ".cm-gutters": { backgroundColor: "var(--surface-0)", color: "var(--muted-2)", border: "none" },
-    ".cm-activeLine": { backgroundColor: "var(--surface-1)" },
+    ".cm-activeLine": { backgroundColor: "var(--active-line)" },
     "&.cm-focused": { outline: "none" },
-    ".cm-cursor": { borderLeftColor: "var(--accent)" }
+    ".cm-cursor": { borderLeftColor: "var(--accent)" },
+    ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, .cm-content ::selection": {
+      backgroundColor: "var(--selection) !important",
+    },
   },
   { dark: true }
 )
+
+const markdownHighlight = HighlightStyle.define([
+  { tag: tags.heading, color: "var(--text)", fontWeight: "600" },
+  { tag: [tags.link, tags.url], color: "var(--blue)", textDecoration: "underline" },
+  { tag: tags.emphasis, fontStyle: "italic" },
+  { tag: tags.strong, fontWeight: "700" },
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  { tag: tags.monospace, color: "var(--warn)" },
+  { tag: tags.quote, color: "var(--text-2)", fontStyle: "italic" },
+  { tag: [tags.processingInstruction, tags.meta], color: "var(--muted-2)" },
+])
 
 export default function NoteEditor({ path, onToast }: { path: string; onToast: ToastFn }) {
   const { t } = useTranslation()
@@ -165,7 +181,11 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
               ref={ref}
               value={value}
               theme={theme}
-              extensions={[markdown({ base: markdownLanguage, codeLanguages: languages }), EditorView.lineWrapping]}
+              extensions={[
+                markdown({ base: markdownLanguage, codeLanguages: languages }),
+                syntaxHighlighting(markdownHighlight),
+                EditorView.lineWrapping,
+              ]}
               onChange={onChange}
               onUpdate={(u) => {
                 if (u.selectionSet) {

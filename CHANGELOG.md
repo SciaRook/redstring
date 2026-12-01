@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A corrupt master key in the system keychain is reported as a clear error instead of crashing the app.
 - Long operations such as generating a report, taking or restoring a snapshot, exporting a case, importing a scan and syncing a reference source no longer freeze the window while they run.
 - External links in notes, reports and references now open in your system web browser instead of taking over the app window.
+- In dark mode, markdown links are no longer dark purple, and selected text is now clearly highlighted in both the editor and the preview.
 
 ## [0.9.0] - 2026-11-24
 
