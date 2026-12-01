@@ -196,6 +196,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduced-motion support.
 - Full keyboard operability of the sidebar and tabs, landmark roles, and accessible names on icon-only buttons.
 - New-case and search dialogs are now proper modal dialogs: Escape closes them, focus stays within while open and returns to where it was on close.
+- The Engagement view now sits right after Dashboard in the sidebar for OSCP, lab and generic cases.
 
 ### Fixed
 - Undo in a freshly opened note no longer erases the note.

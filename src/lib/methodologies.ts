@@ -155,7 +155,7 @@ const BY_ID: Record<string, Methodology> = Object.fromEntries(
 )
 
 const DEFAULT_SURFACE: TabKind[] = [
-  "dashboard", "canvas", "intel", "commands", "payloads", "overflow", "report", "engagement",
+  "dashboard", "engagement", "canvas", "intel", "commands", "payloads", "overflow", "report",
 ]
 
 const SURFACES: Record<string, TabKind[]> = {
