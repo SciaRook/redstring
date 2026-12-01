@@ -1,7 +1,7 @@
 import { Credential, Finding, sortBySeverity } from "../intel/types";
 import { hostDisplayName, isAddressedHost, isMachineNode, type CanvasNode } from "../canvas/nodeData";
 import { filledFields, type FilledField } from "../canvas/nodeFields";
-import type { MachineType } from "../canvas/nodeTypes";
+import { nodeCategory, NODE_CATEGORIES, type MachineType } from "../canvas/nodeTypes";
 import { baseScore, parseVector } from "../../lib/cvss";
 import { markdownTable } from "../../lib/markdownTable";
 
@@ -56,12 +56,19 @@ function nodeDetailsMarkdown({ name, type, fields }: NodeDetails, t: Translate):
     )
   const flags = fields.filter(({ field }) => field.input === "flag").map(({ field }) => `- ${label(field.key)}`)
   const heading = name ? `${name} (${typeName})` : typeName
-  return [`### ${heading}`, "", ...values, ...flags].join("\n")
+  return [`#### ${heading}`, "", ...values, ...flags].join("\n")
 }
 
 export function hostDetails(details: NodeDetails[], t: Translate): string {
   if (details.length === 0) return `_${t("report.noHostDetails")}_`
-  return details.map((node) => nodeDetailsMarkdown(node, t)).join("\n\n")
+  const blocks: string[] = []
+  for (const category of NODE_CATEGORIES) {
+    const group = details.filter((node) => nodeCategory(node.type) === category)
+    if (group.length === 0) continue
+    blocks.push(`### ${t(`canvas.categories.${category}`)}`)
+    for (const node of group) blocks.push(nodeDetailsMarkdown(node, t))
+  }
+  return blocks.join("\n\n")
 }
 
 export function findingsTable(findings: Finding[], nodes: CanvasNode[]): string {

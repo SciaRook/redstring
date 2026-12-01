@@ -43,7 +43,9 @@ describe("report assemble", () => {
     const md = hostDetails(nodeDetails([...nodes, account], false), (key) => key)
     expect(md).toBe(
       [
-        "### svc_sql (canvas.nodeTypes.user)",
+        "### canvas.categories.identity",
+        "",
+        "#### svc_sql (canvas.nodeTypes.user)",
         "",
         "- **canvas.fields.user.sid.label:** S-1-5-21-1104",
         "- **canvas.fields.user.groups.label:**",
@@ -51,6 +53,16 @@ describe("report assemble", () => {
         "- canvas.fields.user.asrepRoastable.label",
       ].join("\n")
     )
+  })
+
+  it("host details group by category in a stable order, not input order", () => {
+    const account: CanvasNode = { id: "u", position: { x: 0, y: 0 }, data: { label: "svc", type: "user", status: "unscanned", fields: { sid: "S-1-5-21" } } }
+    const router: CanvasNode = { id: "r", position: { x: 0, y: 0 }, data: { label: "RTR", type: "router", status: "unscanned", fields: { snmpCommunity: "public" } } }
+    const md = hostDetails(nodeDetails([account, router], false), (key) => key)
+    // infrastructure precedes identity in NODE_CATEGORIES, regardless of the order passed in
+    expect(md.indexOf("canvas.categories.infrastructure")).toBeLessThan(md.indexOf("canvas.categories.identity"))
+    expect(md).toContain("#### svc (canvas.nodeTypes.user)")
+    expect(md).toContain("#### RTR (canvas.nodeTypes.router)")
   })
 
   it("host details redact secrets when asked", () => {
