@@ -87,6 +87,15 @@ function SideDots({ dots = {}, plain }: { dots?: Record<string, DotMeta>; plain?
   )
 }
 
+function StructureDots() {
+  return (
+    <>
+      <Handle id="l0" type="source" position={Position.Left} />
+      <Handle id="r0" type="source" position={Position.Right} />
+    </>
+  )
+}
+
 function isMono(field: FieldDef): boolean {
   return (field.input === "text" || field.input === "lines") && field.mono === true
 }
@@ -177,7 +186,7 @@ function NoteNodeView({ data, selected }: NodeProps<Node<TextData>>) {
       className={`rf-node ${selected ? "sel" : ""}`}
       style={{ background: "var(--node-note-bg)", borderColor: "var(--node-note-border)", maxWidth: "15.714rem" }}
     >
-      <SideDots dots={d.dots} plain />
+      <StructureDots />
       <div className="n-body" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
         {d.text || d.label || "note"}
       </div>
@@ -189,7 +198,7 @@ function CommandNodeView({ data, selected }: NodeProps<Node<TextData>>) {
   const d = data
   return (
     <div className={`rf-node ${selected ? "sel" : ""}`} style={{ maxWidth: "18.571rem" }}>
-      <SideDots dots={d.dots} plain />
+      <StructureDots />
       <div className="n-head">
         <SquareTerminal size={14} />
         <span>{d.label || "command"}</span>
