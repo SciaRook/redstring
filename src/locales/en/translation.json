@@ -403,6 +403,10 @@
     "undo": "Undo",
     "redo": "Redo",
     "addNode": "Add node",
+    "edges": "Edges",
+    "addWaypoint": "Add waypoint",
+    "waypointHint": "Click the canvas to drop a routing pin on the selected edge. Drag a pin to move it, double-click to remove.",
+    "selectEdgeFirst": "Select a tunnel edge first, then drop pins to route it.",
     "find": "Find host",
     "searchNodes": "Search nodes",
     "nodeTypes": {

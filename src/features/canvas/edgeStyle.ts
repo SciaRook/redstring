@@ -19,11 +19,14 @@ export function styleEdges(edges: CanvasEdge[], opts: EdgeStyleOptions): CanvasE
       const color = data.color || (tunnel ? tunnelColor : data.kind === "pivot" ? pivotColor : defaultColor)
       const dash = data.style === "dashed" ? "6 4" : data.style === "dotted" ? "2 3" : tunnel ? "5 4" : undefined
       const badge = tunnel ? [data.tool, data.listen && `→ ${data.listen}`].filter(Boolean).join(" ") : data.label
+      const pinnable = tunnel || (data.waypoints?.length ?? 0) > 0
+      const routing = resolveRouting(data, opts.routing, opts.routingByKind)
       return {
         ...edge,
+        data: pinnable ? { ...data, routing } : edge.data,
         label: badge,
         animated: tunnel && !!data.active,
-        type: EDGE_PATH_TYPE[resolveRouting(data, opts.routing, opts.routingByKind)],
+        type: pinnable ? "waypoint" : EDGE_PATH_TYPE[routing],
         style: { stroke: color, strokeWidth: tunnel ? 2 : 1.5, strokeDasharray: dash },
         labelStyle: { fill: "var(--text)", fontSize: "var(--fz-xs)" },
         labelBgStyle: { fill: "var(--surface-2)" },

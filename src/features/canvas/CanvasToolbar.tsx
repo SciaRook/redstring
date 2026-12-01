@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
-import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search, Palette } from "lucide-react"
+import { Undo2, Redo2, Cable, Plus, FileInput, ImageDown, X, Search, Palette, Spline } from "lucide-react"
 import { NodeLibrary } from "./NodeLibrary"
+import { EdgeToolbox } from "./EdgeToolbox"
 import { type NodeType } from "./nodeTypes"
 
 interface CanvasToolbarProps {
@@ -9,6 +10,11 @@ interface CanvasToolbarProps {
   onToggleLib: () => void
   onCloseLib: () => void
   onPick: (type: NodeType) => void
+  edgeToolOpen: boolean
+  onToggleEdgeTool: () => void
+  placingWaypoint: boolean
+  onTogglePlacing: () => void
+  hasSelectedEdge: boolean
   filter: string
   onFilter: (value: string) => void
   onImportScan: () => void
@@ -27,6 +33,11 @@ export function CanvasToolbar({
   onToggleLib,
   onCloseLib,
   onPick,
+  edgeToolOpen,
+  onToggleEdgeTool,
+  placingWaypoint,
+  onTogglePlacing,
+  hasSelectedEdge,
   filter,
   onFilter,
   onImportScan,
@@ -46,6 +57,14 @@ export function CanvasToolbar({
           {libOpen ? <X size={14} /> : <Plus size={14} />} {t("canvas.addNode")}
         </button>
         {libOpen && <NodeLibrary onPick={onPick} onClose={onCloseLib} />}
+      </div>
+      <div className="node-library-anchor">
+        <button className={`icon-btn ${placingWaypoint ? "active" : ""}`} onClick={onToggleEdgeTool}>
+          {edgeToolOpen ? <X size={14} /> : <Spline size={14} />} {t("canvas.edges")}
+        </button>
+        {edgeToolOpen && (
+          <EdgeToolbox placing={placingWaypoint} onTogglePlacing={onTogglePlacing} hasSelectedEdge={hasSelectedEdge} />
+        )}
       </div>
       <div className="toolbar-search">
         <Search size={13} />

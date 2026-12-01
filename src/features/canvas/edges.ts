@@ -10,6 +10,8 @@ export type EdgeKind = (typeof EDGE_KINDS)[number]
 export type EdgeStyle = (typeof EDGE_STYLES)[number]
 export type EdgeRouting = (typeof EDGE_ROUTINGS)[number]
 
+export type Waypoint = { x: number; y: number }
+
 export type EdgeData = {
   label?: string
   kind?: EdgeKind
@@ -21,6 +23,7 @@ export type EdgeData = {
   listen?: string
   dest?: string
   active?: boolean
+  waypoints?: Waypoint[]
 }
 
 export type CanvasEdge = Edge<EdgeData>

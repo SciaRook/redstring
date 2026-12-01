@@ -29,16 +29,18 @@ import { api } from "../../lib/api"
 import { cssColor } from "../../lib/theme"
 import { HOST_STATUSES, STATUS_COLOR, isGroupNode, newNodeData, type CanvasNode, type NodeData } from "./nodeData"
 import { isNodeType, nodeView, type NodeType } from "./nodeTypes"
-import { type CanvasEdge } from "./edges"
+import { type CanvasEdge, type Waypoint } from "./edges"
 import { styleEdges } from "./edgeStyle"
 import { useCanvasTransfer } from "./useCanvasTransfer"
 import { handleSide, sideContiguous, type DotDirection } from "./dots"
+import { insertWaypoint } from "./waypoints"
 import { reparent } from "./layout"
 import { useCanvasPrefs } from "../../store/canvasPrefs"
 import { MicrochipEdge } from "./MicrochipEdge"
+import { WaypointEdge } from "./WaypointEdge"
 import { nodeMatches } from "./filter"
 
-const edgeTypes = { microchip: MicrochipEdge }
+const edgeTypes = { microchip: MicrochipEdge, waypoint: WaypointEdge }
 
 let idSeq = Date.now()
 function newId() {
@@ -78,13 +80,16 @@ function CanvasLegend() {
 
 function Flow() {
   const { t } = useTranslation()
-  const { nodes, edges, caseName, setGraph, select, selectEdge, addNode, undo, redo, commit, mergeScan } = useCanvas()
+  const { nodes, edges, caseName, setGraph, select, selectEdge, selectedEdge, updateEdge, addNode, undo, redo, commit, mergeScan } =
+    useCanvas()
   const rf = useReactFlow()
   const [showTunnels, setShowTunnels] = useState(true)
   const [showLegend, setShowLegend] = useState(false)
   const [dragStart, setDragStart] = useState(false)
   const [note, setNote] = useState("")
   const [libOpen, setLibOpen] = useState(false)
+  const [edgeToolOpen, setEdgeToolOpen] = useState(false)
+  const [placingWaypoint, setPlacingWaypoint] = useState(false)
   const [filter, setFilter] = useState("")
   const active = useTheme((s) => s.active)
   const prefs = useCanvasPrefs()
@@ -264,6 +269,44 @@ function Flow() {
     [setGraph]
   )
 
+  // Approximate node centre for ordering a new pin into the right leg of the edge
+  const nodeCenter = useCallback(
+    (id: string): Waypoint => {
+      const node = rf.getNode(id)
+      if (!node) return { x: 0, y: 0 }
+      const width = node.measured?.width ?? 0
+      const height = node.measured?.height ?? 0
+      return { x: node.position.x + width / 2, y: node.position.y + height / 2 }
+    },
+    [rf]
+  )
+
+  const placeWaypoint = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!selectedEdge) {
+        notify(t("canvas.selectEdgeFirst"))
+        return
+      }
+      const edge = edges.find((e) => e.id === selectedEdge)
+      if (!edge) return
+      const at = rf.screenToFlowPosition({ x: clientX, y: clientY })
+      const next = insertWaypoint(nodeCenter(edge.source), nodeCenter(edge.target), edge.data?.waypoints ?? [], {
+        x: at.x,
+        y: at.y,
+      })
+      updateEdge(edge.id, { waypoints: next })
+    },
+    [selectedEdge, edges, rf, nodeCenter, updateEdge, notify, t]
+  )
+
+  const toggleEdgeTool = useCallback(() => {
+    setEdgeToolOpen((open) => {
+      if (open) setPlacingWaypoint(false)
+      return !open
+    })
+    setLibOpen(false)
+  }, [])
+
   const savedVp = useMemo(() => (caseName ? loadViewport(caseName) : null), [caseName])
 
   return (
@@ -272,9 +315,17 @@ function Flow() {
         <CanvasToolbar
           note={note}
           libOpen={libOpen}
-          onToggleLib={() => setLibOpen((v) => !v)}
+          onToggleLib={() => {
+            setLibOpen((v) => !v)
+            setEdgeToolOpen(false)
+          }}
           onCloseLib={() => setLibOpen(false)}
           onPick={pick}
+          edgeToolOpen={edgeToolOpen}
+          onToggleEdgeTool={toggleEdgeTool}
+          placingWaypoint={placingWaypoint}
+          onTogglePlacing={() => setPlacingWaypoint((v) => !v)}
+          hasSelectedEdge={!!selectedEdge}
           filter={filter}
           onFilter={setFilter}
           onImportScan={importScan}
@@ -286,7 +337,11 @@ function Flow() {
           onUndo={undo}
           onRedo={redo}
         />
-        <div className="canvas-host" onDrop={onDrop} onDragOver={onDragOver}>
+        <div
+          className={`canvas-host${placingWaypoint ? " placing-waypoint" : ""}`}
+          onDrop={onDrop}
+          onDragOver={onDragOver}
+        >
           {showLegend && <CanvasLegend />}
           <ReactFlow
             key={caseName}
@@ -305,9 +360,14 @@ function Flow() {
             connectionMode={ConnectionMode.Loose}
             onNodeClick={(_, n) => select(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}
-            onPaneClick={() => {
+            onPaneClick={(e) => {
+              if (placingWaypoint) {
+                placeWaypoint(e.clientX, e.clientY)
+                return
+              }
               select(null)
               setLibOpen(false)
+              setEdgeToolOpen(false)
             }}
             onPaneContextMenu={(e) => e.preventDefault()}
             deleteKeyCode={["Delete", "Backspace"]}
