@@ -1,6 +1,7 @@
 import { BaseEdge, EdgeLabelRenderer, useReactFlow, type EdgeProps } from "@xyflow/react"
 import { useCanvas } from "../../store/canvas"
 import { moveWaypoint, removeWaypoint, waypointPath } from "./waypoints"
+import { EdgeLabel } from "./EdgeLabel"
 import type { CanvasEdge, Waypoint } from "./edges"
 
 export function WaypointEdge({
@@ -45,24 +46,12 @@ export function WaypointEdge({
   return (
     <>
       <BaseEdge path={path} markerEnd={markerEnd} style={style} />
+      {label && (
+        <EdgeLabel id={id} path={path} anchor={mid} t={data?.labelT}>
+          {label}
+        </EdgeLabel>
+      )}
       <EdgeLabelRenderer>
-        {label && (
-          <div
-            className="nodrag nopan"
-            style={{
-              position: "absolute",
-              transform: `translate(-50%, -50%) translate(${mid.x}px, ${mid.y}px)`,
-              background: "var(--surface-2)",
-              color: "var(--text)",
-              fontSize: "var(--fz-xs)",
-              padding: "0 var(--sp-1)",
-              borderRadius: "var(--radius-sm)",
-              pointerEvents: "none",
-            }}
-          >
-            {label}
-          </div>
-        )}
         {showPins &&
           waypoints.map((w, i) => (
             <div

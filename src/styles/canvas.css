@@ -109,6 +109,21 @@
   cursor: pointer;
 }
 
+.edge-label {
+  position: absolute;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fz-xs);
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-sm);
+  pointer-events: all;
+  cursor: grab;
+}
+
+.edge-label:active {
+  cursor: grabbing;
+}
+
 .edge-pin {
   position: absolute;
   width: 11px;

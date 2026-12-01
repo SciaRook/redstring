@@ -24,6 +24,8 @@ export type EdgeData = {
   dest?: string
   active?: boolean
   waypoints?: Waypoint[]
+  // Position of the label along the edge, 0 (source) to 1 (target)
+  labelT?: number
 }
 
 export type CanvasEdge = Edge<EdgeData>
