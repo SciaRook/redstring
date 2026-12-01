@@ -216,7 +216,8 @@
   cursor: pointer;
 }
 
-.lib-item:hover {
+.lib-item:hover,
+.lib-item.active {
   background: var(--surface-3);
 }
 
