@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Commands can now use defined node details, like `{{dc.netbios}}` or `{{target.url}}`.
 - Search can now find nodes by any of their details, such as a SID or a route.
 - The report generator now has a new Host Details section.
+- A new Edges toolbox lets you drop and drag waypoint pins on node connections.
+- The findings library picker is now fully keyboard-navigable, with arrow keys to move and Enter to insert, and its search matches finding descriptions as well as titles and identifiers.
 
 ### Changed
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A node's inspector can list the saved credentials that work on it, link to them from the vault or add them, and lets you pick the credential that the command generator inserts for username and password values.
 - The vault's "Works on" column, the report's credentials appendix and the exports section names hosts by hostname or label, and can now include domain accounts and hosts without an IP address.
 - The canvas now stays encrypted on your disk, since node details can hold secrets as well.
+- Note and command nodes now have only a single fixed connection point on each side.
 
 ### Fixed
 - A node's hostname now shows on the canvas.
