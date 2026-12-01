@@ -19,6 +19,7 @@ export function WaypointEdge({
   const rf = useReactFlow()
   const showPins = useCanvas((s) => s.selectedEdge === id)
   const waypoints = data?.waypoints ?? []
+  const stroke = style?.stroke
 
   const src: Waypoint = { x: sourceX, y: sourceY }
   const tgt: Waypoint = { x: targetX, y: targetY }
@@ -67,7 +68,11 @@ export function WaypointEdge({
             <div
               key={i}
               className="edge-pin nodrag nopan"
-              style={{ transform: `translate(-50%, -50%) translate(${w.x}px, ${w.y}px)` }}
+              style={{
+                transform: `translate(-50%, -50%) translate(${w.x}px, ${w.y}px)`,
+                background: stroke,
+                boxShadow: stroke ? `0 0 0 1px ${stroke}` : undefined,
+              }}
               title="drag to move, double-click to remove"
               onPointerDown={(e) => {
                 e.stopPropagation()
