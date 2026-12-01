@@ -54,6 +54,7 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
   const [saved, setSaved] = useState(true)
   const ref = useRef<ReactCodeMirrorRef>(null)
   const previewRef = useRef<HTMLDivElement>(null)
+  const previewScroll = useRef(0)
   const saveTimer = useRef<number | undefined>(undefined)
   const ready = loadedAt !== 0
 
@@ -152,10 +153,15 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
       })
     : ""
 
-  // Re-apply the alignment after the preview re-renders from an edit.
+  useLayoutEffect(() => {
+    const pv = previewRef.current
+    if (pv) pv.scrollTop = previewScroll.current
+  }, [preview])
+
+  // Re-align the preview to the editor only when toggling split/preview
   useLayoutEffect(() => {
     syncPreview()
-  }, [preview, mode, syncPreview])
+  }, [mode, syncPreview])
 
   const startLine = cursors[path]
   if (note.status === "error") return <LoadState error={note.error} />
@@ -205,7 +211,14 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
             />
           </div>
         )}
-        <div ref={previewRef} className="preview" dangerouslySetInnerHTML={{ __html: preview }} />
+        <div
+          ref={previewRef}
+          className="preview"
+          onScroll={(e) => {
+            previewScroll.current = e.currentTarget.scrollTop
+          }}
+          dangerouslySetInnerHTML={{ __html: preview }}
+        />
       </div>
     </div>
   )
