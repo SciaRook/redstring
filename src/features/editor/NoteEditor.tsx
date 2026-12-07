@@ -148,7 +148,7 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
     ? renderMarkdown(value, {
         vaultRoot: settings.vaultRoot,
         caseDir: current?.dir ?? "",
-        resolveImage: (n) => (current ? resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), n) : null),
+        resolveImage: (n) => (current ? resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, n) : null),
         resolveNote: (t) => resolveNote(nameIndex, t),
       })
     : ""

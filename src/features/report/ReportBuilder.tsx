@@ -192,7 +192,7 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
     if (!cover.on) return ""
     const esc = (x: string) => x.replace(/[&<>]/g, (ch) => (ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : "&gt;"))
     const logoSrc = cover.logo
-      ? convertFileSrc(resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), cover.logo) ?? "")
+      ? convertFileSrc(resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, cover.logo) ?? "")
       : ""
     const meta = [ctx.author, ctx.date].filter(Boolean).join(" · ")
     return [
@@ -212,7 +212,7 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
       renderMarkdown(numberFigures(secBody), {
         vaultRoot: settings.vaultRoot,
         caseDir: current.dir,
-        resolveImage: (n) => resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), n),
+        resolveImage: (n) => resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, n),
         resolveNote: (ta) => resolveNote(nameIndex, ta),
       })
     )

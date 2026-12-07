@@ -30,6 +30,10 @@ pub(crate) fn save_settings(app: tauri::AppHandle, state: State<AppState>, value
   if !base.as_os_str().is_empty() {
     let _ = app.asset_protocol_scope().allow_directory(&base, true);
   }
+  let vault = value.vault();
+  if !vault.as_os_str().is_empty() && vault != base {
+    let _ = app.asset_protocol_scope().allow_directory(&vault, true);
+  }
   *state.settings.lock()? = value;
   Ok(())
 }

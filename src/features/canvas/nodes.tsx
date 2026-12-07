@@ -215,7 +215,7 @@ function ImageNodeView({ data, selected }: NodeProps<Node<ImageData>>) {
   const { nameIndex, current, settings } = useApp()
   const src = useMemo(() => {
     if (!d.image || !current || !settings) return ""
-    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), d.image)
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, d.image)
     return p ? convertFileSrc(p) : ""
   }, [d.image, current, settings, nameIndex])
   return (

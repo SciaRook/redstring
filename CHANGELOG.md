@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - External links in notes, reports and references now open in your system web browser instead of taking over the app window.
 - In dark mode, markdown links are no longer dark purple, and selected text is now clearly highlighted in both the editor and the preview.
 - The note preview no longer jumps to the top as you type.
+- Images embedded in Obsidian vault notes now show in the note preview. The webview is allowed to read the vault, and attachments resolve against the vault root.
 
 ## [0.9.0] - 2026-11-24
 

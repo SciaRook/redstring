@@ -233,13 +233,19 @@ export function storageBase(vaultRoot: string, dataDir: string): string {
   return dataDir.trim() ? dataDir : vaultRoot
 }
 
-export function resolveImage(idx: NameIndex, caseDir: string, storageBase: string, name: string): string | null {
+export function resolveImage(
+  idx: NameIndex,
+  caseDir: string,
+  storageBase: string,
+  vaultRoot: string,
+  name: string,
+): string | null {
   const base = (name.split("|")[0] ?? "").trim()
   const file = base.split(/[\\/]/).pop()?.toLowerCase() ?? ""
-  const caseRel = `${caseDir}/images/${base}`.toLowerCase()
   const rel = idx.files[file]
-  if (rel && rel.toLowerCase() === caseRel) return `${storageBase}/${rel}`
-  if (rel) return `${storageBase}/${rel}`
+  // Build the name index from the vault to resolve indexed attachments against the vault root
+  if (rel && vaultRoot.trim()) return `${vaultRoot}/${rel}`
+  // Otherwise it's a case attachment stored under the case images dir
   return `${storageBase}/${caseDir}/images/${base}`
 }
 

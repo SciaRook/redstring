@@ -176,6 +176,10 @@ pub fn run() {
       if !base.as_os_str().is_empty() {
         let _ = app.asset_protocol_scope().allow_directory(&base, true);
       }
+      let vault = s.vault();
+      if !vault.as_os_str().is_empty() && vault != base {
+        let _ = app.asset_protocol_scope().allow_directory(&vault, true);
+      }
       std::thread::spawn(move || startup_index(handle));
       Ok(())
     })

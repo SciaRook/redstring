@@ -69,7 +69,7 @@ export function FindingsTable({ onToast }: { onToast: ToastFn }) {
   const { current, settings, nameIndex } = useApp()
   const imgUrl = (name: string) => {
     if (!current || !settings) return ""
-    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), name)
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, name)
     return p ? convertFileSrc(p) : ""
   }
   const addShot = async (f: Finding, file: File) => {
