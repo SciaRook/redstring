@@ -29,6 +29,48 @@ const theme = EditorView.theme(
     ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, .cm-content ::selection": {
       backgroundColor: "var(--selection) !important",
     },
+    // The built-in search/replace panel
+    ".cm-panels": { backgroundColor: "var(--surface-1)", color: "var(--text)" },
+    ".cm-panels.cm-panels-bottom": { borderTop: "1px solid var(--line)" },
+    ".cm-panel.cm-search": { padding: "var(--sp-3)", fontSize: "var(--fz-md)", lineHeight: "2.1" },
+    ".cm-search label": {
+      color: "var(--text-2)",
+      fontSize: "var(--fz-sm)",
+      marginLeft: "var(--sp-2)",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "0.3rem",
+    },
+    ".cm-textfield": {
+      backgroundColor: "var(--surface-0)",
+      border: "1px solid var(--line)",
+      borderRadius: "var(--radius-sm)",
+      color: "var(--text)",
+      fontSize: "var(--fz-sm)",
+      padding: "0.35rem 0.55rem",
+      minWidth: "12rem",
+    },
+    ".cm-textfield:focus": { outline: "none", borderColor: "var(--accent)" },
+    ".cm-button": {
+      backgroundColor: "var(--surface-2)",
+      backgroundImage: "none",
+      border: "1px solid var(--line)",
+      borderRadius: "var(--radius-sm)",
+      color: "var(--text)",
+      fontSize: "var(--fz-sm)",
+      padding: "0.35rem 0.7rem",
+      marginLeft: "var(--sp-1)",
+      cursor: "pointer",
+    },
+    ".cm-button:hover": { backgroundColor: "var(--surface-3)" },
+    ".cm-search input[type=checkbox]": { width: "0.95rem", height: "0.95rem", margin: "0" },
+    ".cm-search button[name=close]": {
+      color: "var(--text-2)",
+      cursor: "pointer",
+      fontSize: "var(--fz-xl)",
+      padding: "0 var(--sp-2)",
+    },
+    ".cm-search button[name=close]:hover": { color: "var(--text)" },
   },
   { dark: true }
 )
