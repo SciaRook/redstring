@@ -16,6 +16,7 @@ import { Toast, ToastKind } from "./features/shell/Toast"
 import { methodologySurface, getView } from "./lib/views"
 import { keyActivate } from "./lib/keyActivate"
 import { installExternalLinkHandler } from "./lib/externalLinks"
+import { installWikiLinkHandler } from "./lib/wikiLinks"
 import { useGlobalShortcuts } from "./features/shell/useGlobalShortcuts"
 import { NEW_CASE, OPEN_SETTINGS } from "./lib/appEvents"
 import { useTranslation } from "react-i18next"
@@ -59,6 +60,7 @@ export default function App() {
   }, [])
 
   useEffect(() => installExternalLinkHandler(), [])
+  useEffect(() => installWikiLinkHandler(), [])
 
   useEffect(() => {
     // Case folders added or removed in the data directory outside the app

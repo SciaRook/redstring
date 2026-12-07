@@ -215,6 +215,13 @@
   text-decoration: underline;
 }
 
+.preview a[href^="#wiki-missing:"] {
+  color: var(--text-2);
+  text-decoration: underline dashed;
+  text-underline-offset: 2px;
+  cursor: default;
+}
+
 /* Inline code */
 .preview :not(pre) > code {
   font-family: var(--mono);

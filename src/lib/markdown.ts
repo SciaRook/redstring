@@ -36,9 +36,11 @@ function preprocess(src: string, ctx: PreviewCtx): string {
     return `![${name}](${url})`
   })
   out = out.replace(LINK, (_m, inner: string) => {
-    const [target = "", alias] = inner.split("|")
-    const label = alias || target.split("#")[0] || target
-    return `[${label}](#wikilink)`
+    const [rawTarget = "", alias] = inner.split("|")
+    const noteName = (rawTarget.split("#")[0] ?? "").trim()
+    const label = (alias ?? "").trim() || noteName || rawTarget.trim()
+    const scheme = ctx.resolveNote(noteName) ? "wiki" : "wiki-missing"
+    return `[${label}](#${scheme}:${encodeURIComponent(noteName)})`
   })
   return out
 }
