@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The vault's "Works on" column, the report's credentials appendix and the exports section names hosts by hostname or label, and can now include domain accounts and hosts without an IP address.
 - The canvas now stays encrypted on your disk, since node details can hold secrets as well.
 - Note and command nodes now have only a single fixed connection point on each side.
+- The note markdown preview has been restyled from the ground up, with readable typography and spacing, a clear heading scale, inline-code chips, styled code blocks, lists, blockquotes, and tables with shaded headers, zebra rows and horizontal scrolling, for both light and dark modes.
 
 ### Fixed
 - A node's hostname now shows on the canvas.
