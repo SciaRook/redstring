@@ -25,3 +25,32 @@ describe("renderMarkdown wiki-links", () => {
     expect(html).toContain(">see here<")
   })
 })
+
+describe("renderMarkdown task lists", () => {
+  it("renders an unchecked task item with a disabled checkbox and no [ ] text", () => {
+    const html = renderMarkdown("- [ ] do the thing", ctx([]))
+    expect(html).toContain('class="task-list-item"')
+    expect(html).toContain('type="checkbox" disabled')
+    expect(html).not.toContain("[ ]")
+    expect(html).toContain("do the thing")
+  })
+
+  it("renders a checked task item as checked", () => {
+    expect(renderMarkdown("- [x] done", ctx([]))).toContain('type="checkbox" disabled checked')
+  })
+})
+
+describe("renderMarkdown callouts", () => {
+  it("renders an Obsidian callout with a type class and title", () => {
+    const html = renderMarkdown("> [!warning] Be careful\n> watch out", ctx([]))
+    expect(html).toContain('class="callout callout-warning"')
+    expect(html).toContain('<span class="callout-title">Be careful</span>')
+    expect(html).toContain("watch out")
+  })
+
+  it("defaults the title to the capitalised type", () => {
+    const html = renderMarkdown("> [!note]\n> body", ctx([]))
+    expect(html).toContain('class="callout callout-note"')
+    expect(html).toContain('<span class="callout-title">Note</span>')
+  })
+})

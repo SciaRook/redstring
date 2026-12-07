@@ -301,6 +301,64 @@
   background: var(--surface-1);
 }
 
+/* Task lists */
+.preview li.task-list-item {
+  list-style: none;
+}
+
+.preview .task-checkbox {
+  margin: 0 var(--sp-1) 0 0;
+  vertical-align: -0.1em;
+}
+
+/* Callouts */
+.preview blockquote.callout {
+  border-left: 4px solid var(--blue);
+  background: var(--surface-1);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--text);
+}
+
+.preview .callout-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--sp-1);
+  color: var(--blue);
+}
+
+.preview blockquote.callout-tip,
+.preview blockquote.callout-success {
+  border-left-color: var(--ok);
+}
+
+.preview blockquote.callout-tip .callout-title,
+.preview blockquote.callout-success .callout-title {
+  color: var(--ok);
+}
+
+.preview blockquote.callout-warning,
+.preview blockquote.callout-caution {
+  border-left-color: var(--warn);
+}
+
+.preview blockquote.callout-warning .callout-title,
+.preview blockquote.callout-caution .callout-title {
+  color: var(--warn);
+}
+
+.preview blockquote.callout-danger,
+.preview blockquote.callout-error,
+.preview blockquote.callout-bug {
+  border-left-color: var(--accent);
+}
+
+.preview blockquote.callout-danger .callout-title,
+.preview blockquote.callout-error .callout-title,
+.preview blockquote.callout-bug .callout-title {
+  color: var(--accent);
+}
+
 .preview ::selection {
   background: var(--selection);
 }

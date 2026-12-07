@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Drag a connection's label along its line to reposition it, and double-click to re-centre it.
 - The findings library picker is now fully keyboard-navigable, with arrow keys to move and Enter to insert, and its search matches finding descriptions as well as titles and identifiers.
 - Wiki-links in notes now open that note in a new tab, and a link to a note that doesn't exist is shown dimmed.
+- Note previews now render task lists as checkboxes and Obsidian callouts as coloured boxes.
 - Each credential's username or secret has a button that lets you copy it directly to the clipboard.
 
 ### Changed
