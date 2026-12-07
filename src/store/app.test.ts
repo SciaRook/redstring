@@ -45,4 +45,14 @@ describe("resolveNote", () => {
   it("returns null for an unknown note", () => {
     expect(resolveNote(idx, "nonexistent")).toBe(null)
   })
+
+  it("falls back to the current case's notes (by full name or filename stem) when the vault index misses", () => {
+    const caseNotes = [
+      { name: "test", path: "Querier/notes/test.md" },
+      { name: "notes/scratch", path: "Querier/notes/scratch.md" },
+    ]
+    expect(resolveNote(idx, "test", caseNotes)).toBe("Querier/notes/test.md")
+    expect(resolveNote(idx, "scratch", caseNotes)).toBe("Querier/notes/scratch.md")
+    expect(resolveNote(idx, "nope", caseNotes)).toBe(null)
+  })
 })

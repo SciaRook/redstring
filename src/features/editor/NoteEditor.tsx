@@ -15,6 +15,7 @@ import { LoadState } from "../../lib/LoadState"
 import type { ToastFn } from "../shell/Toast"
 import { useApp, resolveImage, resolveNote, storageBase } from "../../store/app"
 import { renderMarkdown } from "../../lib/markdown"
+import { collectEmbeds } from "../../lib/noteEmbeds"
 import { INSERT_INTO_NOTE } from "../../lib/appEvents"
 import { Eye, Columns, Save } from "lucide-react"
 
@@ -94,6 +95,7 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
   const [loadedAt, setLoadedAt] = useState(0)
   const [mode, setMode] = useState<"split" | "preview">("split")
   const [saved, setSaved] = useState(true)
+  const [embeds, setEmbeds] = useState<Map<string, string>>(new Map())
   const ref = useRef<ReactCodeMirrorRef>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const previewScroll = useRef(0)
@@ -186,12 +188,31 @@ export default function NoteEditor({ path, onToast }: { path: string; onToast: T
     [current, onChange, onToast]
   )
 
+  useEffect(() => {
+    if (!settings) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      const readNote = async (p: string) => {
+        const r = await api.readNote(p)
+        return r.status === "ok" ? r.data : null
+      }
+      void collectEmbeds(value, nameIndex, current?.notes, readNote).then((m) => {
+        if (!cancelled) setEmbeds(m)
+      })
+    }, 200)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [value, nameIndex, settings, current])
+
   const preview = settings
     ? renderMarkdown(value, {
         vaultRoot: settings.vaultRoot,
         caseDir: current?.dir ?? "",
         resolveImage: (n) => (current ? resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, n) : null),
-        resolveNote: (t) => resolveNote(nameIndex, t),
+        resolveNote: (t) => resolveNote(nameIndex, t, current?.notes),
+        embeds,
       })
     : ""
 

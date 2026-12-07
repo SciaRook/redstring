@@ -359,6 +359,35 @@
   color: var(--accent);
 }
 
+/* Transcluded note embeds */
+.preview .md-embed {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.preview .md-embed-head {
+  display: block;
+  font-size: var(--fz-sm);
+  color: var(--text-2);
+  margin-bottom: var(--sp-2);
+}
+
+.preview .md-embed-body > * + * {
+  margin-top: var(--sp-3);
+}
+
+.preview .md-embed-body > :first-child {
+  margin-top: 0;
+}
+
+.preview .md-embed-cycle {
+  color: var(--text-2);
+  font-style: italic;
+}
+
 .preview ::selection {
   background: var(--selection);
 }

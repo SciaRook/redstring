@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The findings library picker is now fully keyboard-navigable, with arrow keys to move and Enter to insert, and its search matches finding descriptions as well as titles and identifiers.
 - Wiki-links in notes now open that note in a new tab, and a link to a note that doesn't exist is shown dimmed.
 - Note previews now render task lists as checkboxes and Obsidian callouts as coloured boxes.
+- Embedding a note with a wikilink now shows that note's content inline in the preview, including nested embeds. A circular embed is shown as a placeholder instead of looping.
 - The note editor's find/replace panel now matches the app's styling.
 - Each credential's username or secret has a button that lets you copy it directly to the clipboard.
 

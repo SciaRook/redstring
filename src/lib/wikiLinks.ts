@@ -17,7 +17,7 @@ export function installWikiLinkHandler(): () => void {
     e.preventDefault()
     const name = decodeURIComponent(href.slice(href.indexOf(":") + 1))
     const app = useApp.getState()
-    const path = resolveNote(app.nameIndex, name)
+    const path = resolveNote(app.nameIndex, name, app.current?.notes)
     if (path) app.openTab({ id: path, kind: "note", title: noteTitle(path), path })
   }
   document.addEventListener("click", onClick)

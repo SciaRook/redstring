@@ -54,3 +54,31 @@ describe("renderMarkdown callouts", () => {
     expect(html).toContain('<span class="callout-title">Note</span>')
   })
 })
+
+describe("renderMarkdown transclusion", () => {
+  const embedCtx = (notes: Record<string, string>, embeds: Record<string, string>): PreviewCtx => ({
+    vaultRoot: "",
+    caseDir: "",
+    resolveImage: () => null,
+    resolveNote: (t) => notes[t.toLowerCase()] ?? null,
+    embeds: new Map(Object.entries(embeds)),
+  })
+
+  it("inlines an embedded note's content in an md-embed block", () => {
+    const html = renderMarkdown("![[A]]", embedCtx({ a: "A.md" }, { "A.md": "# Embedded\n\nbody text" }))
+    expect(html).toContain('<div class="md-embed">')
+    expect(html).toContain("Embedded")
+    expect(html).toContain("body text")
+    expect(html).not.toContain("RSEMBED")
+  })
+
+  it("renders a circular embed as a placeholder without looping", () => {
+    const html = renderMarkdown("![[A]]", embedCtx({ a: "A.md", b: "B.md" }, { "A.md": "![[B]]", "B.md": "![[A]]" }))
+    expect(html).toContain('class="md-embed-cycle"')
+  })
+
+  it("links an embed whose content hasn't been loaded", () => {
+    const html = renderMarkdown("![[A]]", embedCtx({ a: "A.md" }, {}))
+    expect(html).toContain('href="#wiki:A"')
+  })
+})

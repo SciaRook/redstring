@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry, NameIndex } from "../lib/api"
+import { api, CaseData, CaseMeta, Settings, RuleSet, ServiceEntry, NameIndex, NoteEntry } from "../lib/api"
 import { getMethodology } from "../lib/methodologies"
 import { isValidKind, type TabKind } from "../lib/viewKinds"
 import { errorMessage, unwrap } from "../lib/errors"
@@ -249,7 +249,16 @@ export function resolveImage(
   return `${storageBase}/${caseDir}/images/${base}`
 }
 
-export function resolveNote(idx: NameIndex, target: string): string | null {
+function noteMatches(n: NoteEntry, t: string): boolean {
+  const name = n.name.toLowerCase().replace(/\.md$/, "")
+  const stem = name.split(/[\\/]/).pop()
+  const pathStem = n.path.toLowerCase().replace(/\.md$/, "").split(/[\\/]/).pop()
+  return name === t || stem === t || pathStem === t
+}
+
+export function resolveNote(idx: NameIndex, target: string, caseNotes?: readonly NoteEntry[]): string | null {
   const t = (target.split(/[#|]/)[0] ?? "").trim().toLowerCase().replace(/\.md$/, "")
-  return idx.notes[t] ?? null
+  const fromIndex = idx.notes[t]
+  if (fromIndex) return fromIndex
+  return caseNotes?.find((n) => noteMatches(n, t))?.path ?? null
 }

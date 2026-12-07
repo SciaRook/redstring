@@ -71,18 +71,35 @@ export interface PreviewCtx {
   caseDir: string
   resolveImage: (name: string) => string | null
   resolveNote: (target: string) => string | null
+  embeds?: Map<string, string>
 }
 
 const EMBED = /!\[\[([^\]]+)\]\]/g
 const LINK = /\[\[([^\]]+)\]\]/g
 
-function preprocess(src: string, ctx: PreviewCtx): string {
+interface EmbedSlot {
+  name: string
+  path: string
+  content: string
+}
+
+function preprocess(src: string, ctx: PreviewCtx, slots: Map<string, EmbedSlot>): string {
+  let embedId = 0
   let out = src.replace(EMBED, (_m, inner: string) => {
     const name = (inner.split("|")[0] ?? "").trim()
+    const notePath = ctx.resolveNote(name)
+    if (notePath) {
+      const content = ctx.embeds?.get(notePath)
+      if (content != null) {
+        const id = `${embedId++}`
+        slots.set(id, { name, path: notePath, content })
+        return `\n\n%%RSEMBED:${id}%%\n\n`
+      }
+      return `[${name}](#wiki:${encodeURIComponent(name)})`
+    }
     const path = ctx.resolveImage(name)
     if (!path) return `\`missing image: ${name}\``
-    const url = convertFileSrc(path)
-    return `![${name}](${url})`
+    return `![${name}](${convertFileSrc(path)})`
   })
   out = out.replace(LINK, (_m, inner: string) => {
     const [rawTarget = "", alias] = inner.split("|")
@@ -94,6 +111,16 @@ function preprocess(src: string, ctx: PreviewCtx): string {
   return out
 }
 
-export function renderMarkdown(src: string, ctx: PreviewCtx): string {
-  return md.render(preprocess(src, ctx))
+// Embedded notes render recursively; `seen` carries the note paths up the stack so a cycle can't loop forever
+export function renderMarkdown(src: string, ctx: PreviewCtx, seen: Set<string> = new Set()): string {
+  const slots = new Map<string, EmbedSlot>()
+  let html = md.render(preprocess(src, ctx, slots))
+  for (const [id, slot] of slots) {
+    const head = `<a class="md-embed-head" href="#wiki:${encodeURIComponent(slot.name)}">${md.utils.escapeHtml(slot.name)}</a>`
+    const body = seen.has(slot.path)
+      ? `<div class="md-embed-cycle">Circular embed of ${md.utils.escapeHtml(slot.name)}</div>`
+      : `<div class="md-embed-body">${renderMarkdown(slot.content, ctx, new Set([...seen, slot.path]))}</div>`
+    html = html.split(`<p>%%RSEMBED:${id}%%</p>`).join(`<div class="md-embed">${head}${body}</div>`)
+  }
+  return html
 }
