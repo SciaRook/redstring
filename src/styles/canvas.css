@@ -186,10 +186,22 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   min-width: 10.714rem;
+  max-width: 17rem;
   font-size: var(--fz-sm);
   overflow: hidden;
   box-shadow: var(--shadow-1);
   transition: box-shadow var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.rf-node .n-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-node .n-body > span {
+  overflow-wrap: anywhere;
 }
 
 .rf-node:hover {

@@ -118,7 +118,7 @@ function HostNodeView({ data, selected }: NodeProps<MachineNode>) {
       <div className="n-head">
         <span className="ring" style={{ background: ring }} />
         <Icon size={14} />
-        <span>{d.label || "host"}</span>
+        <span className="n-label">{d.label || "host"}</span>
         {d.role && <span className="tag">{d.role}</span>}
       </div>
       {hasBody && (
