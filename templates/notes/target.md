@@ -9,44 +9,56 @@
 | Case | {{case}} |
 | Created | {{date}} |
 
-## Service Enumeration
-
-### Port Scan
+## Enumeration
 
 | Port | Service | Version | Notes |
 |---|---|---|---|
 | | | | |
 
+_What the services reveal and the most promising way in._
+
 ## Initial Access
 
-### Vulnerability Explanation
+**Vulnerability:** _what it is and why it works._
 
-### Vulnerability Fix
+**Steps to reproduce:**
 
-### Severity
+1.
 
-### Steps to Reproduce
+_Commands and their output showing the foothold being obtained._
 
-## Privilege Esscalation
+### local.txt
 
-### Vulnerability Explanation
+_Screenshot the contents of local.txt in an interactive shell, alongside the output of `whoami` / `id` and `ipconfig` / `ip addr` on the target._
 
-### Vulnerability Fix
+```text
 
-### Severity
+```
 
-### Steps to Reproduce
+## Privilege Escalation
 
-## Post Exploitation
+**Vector:** _what allowed escalation to a higher-privileged user._
 
-## Proof
+**Steps to reproduce:**
 
-local.txt:
+1.
 
-proof.txt:
+_Commands and their output showing the escalation._
+
+### proof.txt
+
+_Screenshot the contents of proof.txt in an interactive shell, alongside the output of `whoami` / `id` and `ipconfig` / `ip addr` on the target._
+
+```text
+
+```
 
 ## Loot & Credentials
 
 | User | Secret | Type | Where |
 |---|---|---|---|
 | | | | |
+
+## Remediation
+
+_How the weaknesses used on this host should be fixed. Feeds the report's Recommendations._

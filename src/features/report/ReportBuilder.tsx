@@ -16,7 +16,7 @@ import { timelineMarkdown } from "../../store/timeline";
 import { objectivesMarkdown } from "../../store/objectives";
 import { custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
-import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext, ReportPack } from "./packs";
 import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
@@ -155,6 +155,7 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
     "host-details": () => hostDetails(nodeDetails(nodes, redact), t),
     findings: () => findingsTable(findings, nodes),
     "findings-detail": () => findingsDetail(findings, nodes),
+    "severity-summary": () => severitySummary(findings),
     creds: () => credsAppendix(creds, nodes, redact),
     activity: () => activityMarkdown(entries),
     timeline: () => timelineMarkdown(events),

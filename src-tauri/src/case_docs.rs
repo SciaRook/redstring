@@ -92,6 +92,9 @@ pub struct Finding {
   pub host: Option<String>,
   pub status: FindingStatus,
   pub description: String,
+  /// Business/technical impact if the finding is exploited
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub impact: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub cwe: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]

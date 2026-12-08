@@ -163,6 +163,15 @@ export function FindingsTable({ onToast }: { onToast: ToastFn }) {
               }}
             />
             <div className="field">
+              <label>{t("intel.findings.impact")}</label>
+              <textarea
+                rows={2}
+                placeholder={t("intel.findings.impactPlaceholder")}
+                value={f.impact ?? ""}
+                onChange={(e) => updateFinding(f.id, { impact: e.target.value })}
+              />
+            </div>
+            <div className="field">
               <label>{t("intel.findings.assets")}</label>
               <div className="asset-chips">
                 {(f.assets ?? []).map((id) => {

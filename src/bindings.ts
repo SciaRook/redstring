@@ -244,6 +244,8 @@ export type Finding_Deserialize = {
 	host?: string | null,
 	status: FindingStatus,
 	description: string,
+	/**  Business/technical impact if the finding is exploited */
+	impact?: string | null,
 	cwe?: string | null,
 	cve?: string | null,
 	references?: string[] | null,
@@ -263,6 +265,8 @@ export type Finding_Serialize = {
 	host?: string,
 	status: FindingStatus,
 	description: string,
+	/**  Business/technical impact if the finding is exploited */
+	impact?: string,
 	cwe?: string,
 	cve?: string,
 	references?: string[],

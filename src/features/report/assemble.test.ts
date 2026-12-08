@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
 import type { CanvasNode } from "../canvas/nodeData"
 import { Finding, Credential } from "../intel/types"
 
@@ -102,6 +102,23 @@ describe("report assemble", () => {
   it("findings detail without evidence emits no evidence block", () => {
     const f: Finding[] = [{ id: "a", title: "X", severity: "low", status: "open", description: "" }]
     expect(findingsDetail(f, nodes)).not.toContain("**Evidence**")
+  })
+
+  it("findings detail includes an Impact block when set", () => {
+    const f: Finding[] = [{ id: "a", title: "SQLi", severity: "high", status: "open", description: "d", impact: "full database read" }]
+    const md = findingsDetail(f, nodes)
+    expect(md).toContain("**Impact**")
+    expect(md).toContain("full database read")
+  })
+
+  it("severity summary counts by severity, highest first, skipping zeros", () => {
+    const f: Finding[] = [
+      { id: "a", title: "x", severity: "high", status: "open", description: "" },
+      { id: "b", title: "y", severity: "high", status: "open", description: "" },
+      { id: "c", title: "z", severity: "critical", status: "open", description: "" },
+    ]
+    expect(severitySummary(f)).toBe("1 critical · 2 high")
+    expect(severitySummary([])).toBe("No findings recorded.")
   })
 
   it("cover block embeds logo and classification", () => {

@@ -112,7 +112,7 @@ const labPack: ReportPack = {
 }
 
 const execSummary = (c: { author: string; date: string }, subject: string) =>
-  `_${c.author} · ${c.date}_\n\nWritten for a non-technical reader. State the overall risk to ${subject} in a sentence, how many findings were raised at each severity, and (in two or three short paragraphs) the issues that matter most, what they would let an attacker do, and whether the agreed objectives were met. Keep the technical detail for the findings below.`
+  `_${c.author} · ${c.date}_\n\n**Findings:** {{severity-summary}}\n\nWritten for a non-technical reader. State the overall risk to ${subject} in a sentence, then (in two or three short paragraphs) the issues that matter most, what they would let an attacker do, and whether the agreed objectives were met. Keep the technical detail for the findings below.`
 
 const networkPack: ReportPack = {
   title: (c) => `${c.id} Internal Penetration Test Report`,

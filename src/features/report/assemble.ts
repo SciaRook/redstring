@@ -1,4 +1,4 @@
-import { Credential, Finding, sortBySeverity } from "../intel/types";
+import { Credential, Finding, sortBySeverity, SEVERITIES } from "../intel/types";
 import { hostDisplayName, isAddressedHost, isMachineNode, type CanvasNode } from "../canvas/nodeData";
 import { filledFields, type FilledField } from "../canvas/nodeFields";
 import { nodeCategory, NODE_CATEGORIES, type MachineType } from "../canvas/nodeTypes";
@@ -77,6 +77,14 @@ export function findingsTable(findings: Finding[], nodes: CanvasNode[]): string 
   return markdownTable(["Finding", "Severity", "Host", "Status"], rows)
 }
 
+export function severitySummary(findings: Finding[]): string {
+  if (findings.length === 0) return "No findings recorded."
+  return SEVERITIES.map((s) => ({ s, n: findings.filter((f) => f.severity === s).length }))
+    .filter((c) => c.n > 0)
+    .map((c) => `${c.n} ${c.s}`)
+    .join(" · ")
+}
+
 export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string {
   if (findings.length === 0) return "_No findings recorded._"
   return sortBySeverity(findings)
@@ -90,6 +98,7 @@ export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string
       if (f.cve) meta.push(`**CVE:** ${f.cve}`)
       lines.push(meta.join(" · "))
       if (f.description) lines.push("", f.description)
+      if (f.impact) lines.push("", "**Impact**", "", f.impact)
       if (f.remediation) lines.push("", "**Remediation**", "", f.remediation)
       const refs = (f.references ?? []).map((r) => r.trim()).filter(Boolean)
       if (refs.length) lines.push("", "**References**", "", ...refs.map((r) => `- ${r}`))
