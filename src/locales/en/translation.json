@@ -267,7 +267,9 @@
       "evidence": "Evidence",
       "captionPlaceholder": "caption",
       "fromLibrary": "From library",
-      "descPlaceholder": "Description, impact and steps",
+      "descPlaceholder": "What it is and the steps to reproduce",
+      "impact": "Impact",
+      "impactPlaceholder": "What an attacker gains if this is exploited",
       "cwe": "CWE",
       "cve": "CVE",
       "remediation": "Remediation",
@@ -848,6 +850,7 @@
     "color": "Color",
     "note": "Note",
     "showNote": "Show note on canvas",
+    "generateNote": "Open or create this host's note",
     "credentials": {
       "title": "Credentials",
       "none": "No saved credentials work here yet.",

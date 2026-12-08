@@ -58,31 +58,12 @@ pub fn validate_name(name: &str) -> Result<(), AppError> {
   }
 }
 
-// A target is scope text (host, CIDR or URL), not a filename, so it is lenient.
-// The derived note filename is sanitised by target_filename instead.
+// A target is scope text (host, CIDR or URL), seeded as a canvas node, so it is lenient.
 pub fn validate_target(target: &str) -> Result<(), AppError> {
   if target.trim().is_empty() || target.chars().any(char::is_control) {
     return Err(AppError::Invalid(format!("invalid target: {target}")));
   }
   Ok(())
-}
-
-// Map a scope target to a safe note filename stem: keep alphanumerics, dots and
-// dashes, fold every other run into a single underscore, with no path separators.
-fn target_filename(target: &str) -> String {
-  let mut slug = String::new();
-  let mut underscore = false;
-  for c in target.trim().chars() {
-    if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
-      slug.push(c);
-      underscore = false;
-    } else if !underscore {
-      slug.push('_');
-      underscore = true;
-    }
-  }
-  let trimmed: String = slug.trim_matches(|c| c == '_' || c == '.').chars().take(64).collect();
-  if trimmed.is_empty() { "target".into() } else { trimmed }
 }
 
 pub fn case_dir(cases_root: &Path, name: &str) -> Result<PathBuf, AppError> {
@@ -155,14 +136,29 @@ pub fn create(
     render_template(SCRATCH_TEMPLATE, name, name, &date),
   )
   .map_err(AppError::from)?;
-  for t in targets {
-    fs::write(
-      dir.join("notes").join(format!("{}.md", target_filename(t))),
-    render_template(TARGET_TEMPLATE, t, name, &date),
-    )
-    .map_err(AppError::from)?;
-  }
-  fs::write(dir.join("canvas.json"), r#"{"nodes":[],"edges":[]}"#).map_err(AppError::from)?;
+  // Seed the canvas with a host node per target laid out in a grid
+  let nodes: Vec<serde_json::Value> = targets
+    .iter()
+    .enumerate()
+    .map(|(i, t)| {
+      let col = i % 4;
+      let row = i / 4;
+      let octets: Vec<&str> = t.split('.').collect();
+      let is_ipv4 = octets.len() == 4 && octets.iter().all(|o| o.parse::<u8>().is_ok());
+      let mut node_data = serde_json::json!({ "label": t, "type": "generic", "status": "unscanned" });
+      if is_ipv4 {
+        node_data["ip"] = serde_json::json!(t);
+      }
+      serde_json::json!({
+        "id": format!("t{i}"),
+        "type": "host",
+        "position": { "x": 120 + col * 220, "y": 120 + row * 150 },
+        "data": node_data,
+      })
+    })
+    .collect();
+  let canvas = serde_json::json!({ "nodes": nodes, "edges": [] });
+  fs::write(dir.join("canvas.json"), serde_json::to_string(&canvas)?).map_err(AppError::from)?;
   Ok(meta)
 }
 
@@ -287,11 +283,14 @@ mod tests {
     assert_eq!(data.meta.kind, "lab");
     assert_eq!(data.dir, "Cases/Test-Ch19");
     let names: Vec<_> = data.notes.iter().map(|n| n.name.as_str()).collect();
-    assert_eq!(names, vec!["CONFLUENCE01", "scratch"]);
+    assert_eq!(names, vec!["scratch"]);
     assert!(create(&cases, "Test-Ch19", "lab", "", &[]).is_err());
     assert!(create(&cases, "../x", "lab", "", &[]).is_err());
 
     let dir = case_dir(&cases, "Test-Ch19").unwrap();
+    let canvas: serde_json::Value = serde_json::from_str(&fs::read_to_string(dir.join("canvas.json")).unwrap()).unwrap();
+    assert_eq!(canvas["nodes"].as_array().unwrap().len(), 1);
+    assert_eq!(canvas["nodes"][0]["data"]["label"], "CONFLUENCE01");
     let session = serde_json::json!({"activeTab": "canvas"});
     crate::doc_storage::write_doc(&dir, ".session.json", &session, crate::doc_storage::Storage::Plain).unwrap();
     let s: serde_json::Value = crate::doc_storage::read_doc(&dir, ".session.json").unwrap();
@@ -306,19 +305,13 @@ mod tests {
     create(&cases, "Scope", "lab", "", &["10.0.0.0/24".into(), "https://app.test/login".into()]).unwrap();
     let data = load(tmp.path(), &cases, "Scope").unwrap();
     let names: Vec<_> = data.notes.iter().map(|n| n.name.as_str()).collect();
-    assert_eq!(data.notes.len(), 3); // two targets plus scratch
-    assert!(names.iter().all(|n| !n.contains('/') && !n.contains('\\')));
-    assert!(names.contains(&"10.0.0.0_24"));
+    assert_eq!(names, vec!["scratch"]);
+    let dir = case_dir(&cases, "Scope").unwrap();
+    let canvas: serde_json::Value = serde_json::from_str(&fs::read_to_string(dir.join("canvas.json")).unwrap()).unwrap();
+    let labels: Vec<&str> = canvas["nodes"].as_array().unwrap().iter().map(|n| n["data"]["label"].as_str().unwrap()).collect();
+    assert_eq!(labels, vec!["10.0.0.0/24", "https://app.test/login"]);
     // a control character in a target is still rejected
     assert!(create(&cases, "Bad", "lab", "", &["ok\u{0007}bad".into()]).is_err());
-  }
-
-  #[test]
-  fn target_filename_is_path_safe() {
-    assert_eq!(target_filename("10.0.0.0/24"), "10.0.0.0_24");
-    assert_eq!(target_filename("https://app.test/a?b=c"), "https_app.test_a_b_c");
-    assert_eq!(target_filename("../../etc/passwd"), "etc_passwd");
-    assert_eq!(target_filename("///"), "target");
   }
 
   #[test]

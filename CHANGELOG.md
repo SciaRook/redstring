@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The canvas now stays encrypted on your disk, since node details can hold secrets as well.
 - Note and command nodes now have only a single fixed connection point on each side.
 - The built-in report templates have been rewritten to a professional standard. The OSCP exam report now follows the exam's methodology-and-proof structure and omits the CVSS tables that don't appl. The internal, web-app, red-team and generic reports have sharper sections and their detailed findings are turned on by default.
+- Findings now have an Impact field, shown in the report between the description and remediation.
+- The professional report executive summaries now carry an automatic findings-by-severity count.
+- The target note template now follows a proper OSCP walkthrough.
 - The note markdown preview has been restyled from the ground up, with readable typography and spacing, a clear heading scale, inline-code chips, styled code blocks, lists, blockquotes, and tables with shaded headers, zebra rows and horizontal scrolling, for both light and dark modes.
 
 ### Fixed
@@ -54,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - External links in notes, reports and references now open in your system web browser instead of taking over the app window.
 - In dark mode, markdown links are no longer dark purple, and selected text is now clearly highlighted in both the editor and the preview.
 - The note preview no longer jumps to the top as you type.
+- Hosts entered when creating a case now appear as nodes on the canvas, instead of creating a separate note for each one. A button in a host's inspector creates (or opens) that host's note from the target template when you want it.
 - Images embedded in Obsidian vault notes now show in the note preview. The webview is allowed to read the vault, and attachments resolve against the vault root.
 
 ## [0.9.0] - 2026-11-24
@@ -79,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import credentials in bulk: paste secretsdump output or user:password lines straight into the vault instead of typing each row.
 - Paste a hashcat potfile into the vault import to fill in the cracked password on every matching captured hash.
 - The vault import now cracks hashes pasted in the same block as their potfile, and says when a potfile line matches no captured hash instead of doing nothing silently.
-- Select several canvas nodes — Ctrl/Shift-click each, or Shift-drag a box — and set their status or colour, or delete them, all at once.
+- Select several canvas nodes (Ctrl/Shift-click each, or Shift-drag a box) and set their status or colour, or delete them, all at once.
 - Find on the canvas: type in the toolbar search to light up hosts matching a search query.
 - A toggleable canvas legend shows what each host status colour means.
 - The start-up screen shows a spinner while the app loads.
@@ -88,7 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - New-case targets now accept CIDR ranges and URLs, not just hostnames and IPs. Each still seeds a scope note, with a path-safe filename.
 - Internal: added the missing 40px spacing token and put the note editor's font on the type scale. No visible change beyond a hair more editor text size.
-- Copying a command or payload no longer adds an activity-log entry — copying is not running. Inserting one into a note still logs it.
+- Copying a command or payload no longer adds an activity-log entry. Inserting one into a note still logs it.
 - The findings, credentials and activity views now show a designed empty state with an icon and a next step instead of a bare line.
 - Canvas nodes now have a subtle shadow and lift slightly when you hover them, so they read as cards above the grid.
 - Search and indexing no longer need an Obsidian vault. Your case notes are always indexed and searchable; vault notes are added on top when a vault is set.

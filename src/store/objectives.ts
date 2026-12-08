@@ -34,6 +34,6 @@ export function objectivesMarkdown(objectives: Objective[]): string {
   const lead =
     `${achieved} of ${objectives.length} objectives achieved` +
     (primary.length ? ` (${primaryWon} of ${primary.length} primary).` : ".")
-  const rows = objectives.map((o) => [o.title, o.primary ? "Primary" : "—", statusLabel(o.status), o.notes])
+  const rows = objectives.map((o) => [o.title, o.primary ? "Primary" : "-", statusLabel(o.status), o.notes])
   return [lead, "", markdownTable(["Objective", "Priority", "Status", "Outcome notes"], rows)].join("\n")
 }
