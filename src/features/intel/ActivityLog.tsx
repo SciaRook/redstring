@@ -20,6 +20,12 @@ const nowTime = () => {
   const d = new Date()
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+// Show entries in the user's local time
+const localStamp = (iso: string) => {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
 
 export function ActivityLog() {
   const { t } = useTranslation()
@@ -89,7 +95,7 @@ export function ActivityLog() {
       )}
       {entries.map((e) => (
         <div key={e.id} className="activity-row">
-          <span className="mono hint activity-time">{e.ts.replace("T", " ").slice(5, 19)}</span>
+          <span className="mono hint activity-time">{localStamp(e.ts)}</span>
           <span className="tag">{e.kind}</span>
           <span className="u-flex-1">{e.text}</span>
           <button className="icon-btn" onClick={() => removeActivity(e.id)}>
