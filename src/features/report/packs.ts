@@ -21,6 +21,8 @@ export interface ReportPack {
   lead: (ctx: ReportContext) => Section[]
   // Sections after them, before per-target notes + appendix
   tail: (ctx: ReportContext) => Section[]
+  // Override the default on/off of the auto host/finding/appendix sections, keyed by their id
+  auto?: Record<string, boolean>
 }
 
 export function getReportPack(kind: string): ReportPack {

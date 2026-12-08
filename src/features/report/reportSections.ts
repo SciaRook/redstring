@@ -33,6 +33,8 @@ async function targetSections(current: CaseData): Promise<Section[]> {
 
 export async function buildDefaultSections(current: CaseData, ctx: ReportContext): Promise<Section[]> {
   const pack = getReportPack(current.meta.kind)
+  // A pack can turn the auto host/finding/appendix sections on or off by id
+  const applyAuto = (s: Section): Section => ({ ...s, on: pack.auto?.[s.id] ?? s.on })
   const [lead, tail, targets] = [pack.lead(ctx), pack.tail(ctx), await targetSections(current)]
-  return [...lead, ...AUTO_SECTIONS, ...tail, ...targets, ...APPENDIX_SECTIONS]
+  return [...lead, ...AUTO_SECTIONS.map(applyAuto), ...tail, ...targets, ...APPENDIX_SECTIONS.map(applyAuto)]
 }
