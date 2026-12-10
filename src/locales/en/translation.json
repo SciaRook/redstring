@@ -249,6 +249,7 @@
       "hide": "Hide secrets",
       "copyUser": "Copy username",
       "copySecret": "Copy secret",
+      "addHost": "+ host",
       "import": "Import",
       "importPlaceholder": "Paste secretsdump, user:password, or a hashcat potfile, one per line",
       "importFound": "{{count}} found",

@@ -9,7 +9,7 @@ import { hostDisplayName, isMachineNode } from "../canvas/nodeData"
 import { machineTypeDef } from "../canvas/nodeTypes"
 import { logActivity } from "../../store/activity"
 import { Credential, SECRET_TYPES, HASH_FORMATS, accountLabel, newCredential } from "./types"
-import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound, Copy, Check } from "lucide-react"
+import { Plus, Trash2, Download, ChevronDown, Eye, EyeOff, KeyRound, Copy, Check, X } from "lucide-react"
 import { EmptyState } from "../../lib/EmptyState"
 import { Select } from "../../lib/Select"
 import { CredImport } from "./CredImport"
@@ -147,19 +147,29 @@ export function CredVault() {
               </td>
               <td>
                 <div className="cred-hosts">
-                  {credentialNodes.map((n) => {
-                    const works = c.worksOn.includes(n.id)
+                  {c.worksOn.map((nodeId) => {
+                    const node = nodes.find((n) => n.id === nodeId)
+                    if (!node || !isMachineNode(node)) return null
+                    const label = hostDisplayName(node.data)
                     return (
-                      <span
-                        key={n.id}
-                        className={`chip ${works ? "on" : ""}`}
-                        title={n.data.label}
-                        onClick={() => setWorksOn(c.id, n.id, !works)}
-                      >
-                        {hostDisplayName(n.data)}
+                      <span key={nodeId} className="chip on" title={label} onClick={() => setWorksOn(c.id, nodeId, false)}>
+                        <span className="cred-host-name">{label}</span>
+                        <X size={11} />
                       </span>
                     )
                   })}
+                  <select
+                    className="cred-add-host"
+                    value=""
+                    onChange={(e) => e.target.value && setWorksOn(c.id, e.target.value, true)}
+                  >
+                    <option value="">{t("intel.creds.addHost")}</option>
+                    {credentialNodes
+                      .filter((n) => !c.worksOn.includes(n.id))
+                      .map((n) => (
+                        <option key={n.id} value={n.id}>{hostDisplayName(n.data)}</option>
+                      ))}
+                  </select>
                 </div>
               </td>
               <td className="cred-actions-cell">
@@ -170,7 +180,7 @@ export function CredVault() {
                 >
                   <ChevronDown size={13} />
                 </button>
-                <button className="icon-btn" onClick={() => removeCredential(c.id)}>
+                <button className="icon-btn cred-del" onClick={() => removeCredential(c.id)}>
                   <Trash2 size={13} />
                 </button>
               </td>

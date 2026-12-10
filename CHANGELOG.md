@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each credential's username or secret has a button that lets you copy it directly to the clipboard.
 
 ### Changed
+- The credential vault's "Works on" column now lists only the hosts a credential works on as compact chips, with a "+ host" dropdown menu to add more.
+- Long host names in the credentials vault are now truncated. The full name shows on hover.
 - The findings and credentials vault headers now stay pinned at the top while you scroll the list.
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
 - Credentials now stay exclusively inside the credentials vault.

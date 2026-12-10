@@ -95,7 +95,7 @@
 
 .cred-table td {
   padding: var(--sp-1) var(--sp-2);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .cred-table input,
@@ -126,11 +126,43 @@
   display: flex;
   gap: var(--sp-1);
   flex-wrap: wrap;
-  max-width: 16rem;
+  align-items: center;
+}
+
+.cred-hosts .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.286rem;
+  max-width: 13rem;
+  border-radius: var(--radius-sm);
+  padding: 0.143rem 0.429rem;
+}
+
+.cred-host-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cred-hosts .cred-add-host {
+  width: auto;
+  font-size: var(--fz-sm);
+  color: var(--text-2);
 }
 
 .cred-actions-cell {
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cred-actions-cell .cred-del {
+  margin-left: var(--sp-3);
+}
+
+.cred-actions-cell .cred-del:hover {
+  color: var(--accent);
 }
 
 .cred-expand svg {
