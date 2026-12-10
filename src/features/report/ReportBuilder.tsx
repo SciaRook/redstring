@@ -18,6 +18,7 @@ import { custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
 import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
 import { getReportPack, Section, ReportContext, ReportPack } from "./packs";
+import { reportWatermark, reportWatermarkHtml } from "./watermark";
 import { buildDefaultSections } from "./reportSections";
 import { getMethodology } from "../../lib/methodologies";
 import { formatDate } from "../../lib/format";
@@ -186,7 +187,7 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
           logo: cover.logo,
         }) + "\n" + secBody
       : secBody
-    return fm + numberFigures(body)
+    return fm + numberFigures(body) + reportWatermark()
   }, [secBody, current, settings, pack, ctx, cover])
 
   const coverHtml = useMemo(() => {
@@ -215,7 +216,8 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
         caseDir: current.dir,
         resolveImage: (n) => resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, n),
         resolveNote: (ta) => resolveNote(nameIndex, ta),
-      })
+      }) +
+      reportWatermarkHtml()
     )
   }, [coverHtml, secBody, settings, current, nameIndex])
 

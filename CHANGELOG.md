@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Every generated report now ends with RedString's watermark.
 - You can now drag header tabs to reorder them.
 - An overflowing tab bar now gets a special red positional indicator, and has sideways scrolling.
 - You can change a node's type from its inspector. Useful for machines that have not been enumerated yet.
