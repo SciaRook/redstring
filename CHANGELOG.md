@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - You can now drag header tabs to reorder them.
+- An overflowing tab bar now gets a special red positional indicator, and has sideways scrolling.
+- You can change a node's type from its inspector. Useful for machines that have not been enumerated yet.
 - The workspace now fits the engagement. Each methodology shows only the tools that suit it, in a sensible order.
 - Forensics cases get a dedicated Timeline view for reconstructing an incident. Add each event with the system and the source artefact it came from, read oldest-first, and it drops straight into the forensic report.
 - Forensics cases get a chain-of-custody register for logging each exhibit: where it was acquired, by whom, its integrity hash, and where it is stored.
@@ -30,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each credential's username or secret has a button that lets you copy it directly to the clipboard.
 
 ### Changed
+- The findings and credentials vault headers now stay pinned at the top while you scroll the list.
 - The node inspector only shows what applies to each kind of node. Network devices skip the OS and domain, your own attacker machine skips status and credentials, and a domain user shows just its account details.
 - Credentials now stay exclusively inside the credentials vault.
 - A node's inspector can list the saved credentials that work on it, link to them from the vault or add them, and lets you pick the credential that the command generator inserts for username and password values.

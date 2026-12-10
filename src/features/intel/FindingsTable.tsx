@@ -110,7 +110,7 @@ export function FindingsTable({ onToast }: { onToast: ToastFn }) {
 
   return (
     <div className="panel u-flex-1">
-      <div className="surface-head">
+      <div className="surface-head sticky">
         <strong>{t("intel.findings.title")}</strong>
         <span className="spacer" />
         <FindingLibraryPicker library={library} onPick={insertTemplate} />

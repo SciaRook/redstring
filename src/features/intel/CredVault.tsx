@@ -57,7 +57,7 @@ export function CredVault() {
 
   return (
     <div className="panel u-flex-1">
-      <div className="surface-head">
+      <div className="surface-head sticky">
         <strong>{t("intel.creds.title")}</strong>
         <span className="spacer" />
         <button

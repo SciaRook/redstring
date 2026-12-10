@@ -79,6 +79,16 @@
   margin-bottom: var(--sp-4);
 }
 
+.surface-head.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+}
+
 .cred-table td {
   padding: var(--sp-1) var(--sp-2);
   vertical-align: top;
