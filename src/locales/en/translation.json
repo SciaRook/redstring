@@ -837,6 +837,7 @@
     "nextSteps": "Next steps",
     "typeDetails": "{{type}} details",
     "label": "Label",
+    "type": "Type",
     "ip": "IP",
     "hostname": "Hostname",
     "os": "OS",

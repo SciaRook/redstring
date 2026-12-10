@@ -13,7 +13,7 @@ import {
   type MachinePatch,
   type Port,
 } from "../features/canvas/nodeData"
-import { parseOperatingSystem, type MachineType, type OperatingSystem } from "../features/canvas/nodeTypes"
+import { machineTypeDef, parseOperatingSystem, type MachineType, type OperatingSystem } from "../features/canvas/nodeTypes"
 import type { CanvasEdge, EdgeData } from "../features/canvas/edges"
 
 interface Snapshot {
@@ -35,6 +35,7 @@ interface CanvasStore {
   commit: () => void
   updateNode: (id: string, patch: Partial<CommonNodeData>) => void
   updateMachine: (id: string, patch: MachinePatch) => void
+  setMachineType: (id: string, type: MachineType) => void
   updateText: (id: string, text: string) => void
   updateEdge: (id: string, patch: Partial<EdgeData>) => void
   addNode: (node: CanvasNode) => void
@@ -160,6 +161,18 @@ export const useCanvas = create<CanvasStore>((set, get) => ({
       nodes: get().nodes.map((n) =>
         n.id === id && (n.data.type === "note" || n.data.type === "command") ? { ...n, data: { ...n.data, text } } : n
       ),
+    })
+    get().persist()
+  },
+
+  setMachineType: (id, type) => {
+    get().commit()
+    set({
+      nodes: get().nodes.map((n) => {
+        if (n.id !== id || !isMachineNode(n)) return n
+        const os = n.data.os ?? machineTypeDef(type).defaultOs
+        return { ...n, data: { ...n.data, type, os } }
+      }),
     })
     get().persist()
   },

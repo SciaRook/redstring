@@ -11,7 +11,7 @@ import {
   type MachineData,
   type MachinePatch,
 } from "../nodeData"
-import { OPERATING_SYSTEMS, machineTypeDef, type MachineSection } from "../nodeTypes"
+import { MACHINE_TYPES, OPERATING_SYSTEMS, machineTypeDef, type MachineSection } from "../nodeTypes"
 import { TextInput } from "./inputs"
 import TypeFields from "./TypeFields"
 import PortsSection from "./PortsSection"
@@ -24,13 +24,22 @@ type SectionProps = { id: string; data: MachineData }
 // Each type shows only the sections that apply to it, always in this order
 export default function MachineSections({ id, data }: SectionProps) {
   const { t } = useTranslation()
-  const { updateMachine } = useCanvas()
+  const { updateMachine, setMachineType } = useCanvas()
   const update = (patch: MachinePatch) => updateMachine(id, patch)
   const sections = machineTypeDef(data.type).sections
   const has = (section: MachineSection) => sections.includes(section)
 
   return (
     <>
+      <div className="field">
+        <label>{t("inspector.type")}</label>
+        <Select
+          value={data.type}
+          options={MACHINE_TYPES}
+          optionLabel={(type) => t(`canvas.nodeTypes.${type}`)}
+          onChange={(type) => setMachineType(id, type)}
+        />
+      </div>
       {has("address") && (
         <>
           <TextInput label={t("inspector.ip")} value={data.ip ?? ""} onChange={(ip) => update({ ip })} mono />
