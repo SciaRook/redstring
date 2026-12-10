@@ -50,7 +50,7 @@ export default function CredentialsSection({ id, data }: { id: string; data: Mac
               checked={primary?.id === credential.id}
               onChange={() => updateMachine(id, { primaryCredentialId: credential.id })}
             />
-            <span className="mono">{accountLabel(credential, noUser)}</span>
+            <span className="mono" title={accountLabel(credential, noUser)}>{credential.username || noUser}</span>
           </label>
           {credential.secret && <span className="mono insp-cred-secret">{MASKED_SECRET}</span>}
           <span className="tag">{credential.type}</span>
