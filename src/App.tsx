@@ -12,9 +12,9 @@ import { createSampleCase } from "./features/cases/sampleCase"
 import { errorMessage } from "./lib/errors"
 import { useSaveFailures } from "./lib/caseData/saveFailures"
 import StatusBar from "./features/shell/StatusBar"
+import TabBar from "./features/shell/TabBar"
 import { Toast, ToastKind } from "./features/shell/Toast"
 import { methodologySurface, getView } from "./lib/views"
-import { keyActivate } from "./lib/keyActivate"
 import { installExternalLinkHandler } from "./lib/externalLinks"
 import { installWikiLinkHandler } from "./lib/wikiLinks"
 import { useGlobalShortcuts } from "./features/shell/useGlobalShortcuts"
@@ -22,7 +22,7 @@ import { NEW_CASE, OPEN_SETTINGS } from "./lib/appEvents"
 import { useTranslation } from "react-i18next"
 import {
   Settings as SettingsIcon, Search,
-  PanelLeftClose, PanelLeft, X,
+  PanelLeftClose, PanelLeft,
   PanelRightClose, PanelRight } from "lucide-react"
 
 const EXPLORER_KEY = "rs.explorer"
@@ -32,7 +32,6 @@ export default function App() {
   const app = useApp()
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
-  const [dragTab, setDragTab] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; kind: ToastKind } | null>(null)
   const [sampleBusy, setSampleBusy] = useState(false)
   const { t } = useTranslation()
@@ -224,49 +223,7 @@ export default function App() {
       <main className="main">
         {app.tabs.length > 0 && !showSettings && (
           <div className="tabbar">
-            {app.tabs.map((tab) => {
-              const active = app.activeTab === tab.id
-              const def = getView(tab.kind)
-              const title = def?.rail ? t(def.titleKey) : tab.title
-              return (
-                <div
-                  key={tab.id}
-                  className={`tab ${active ? "active" : ""} ${dragTab && dragTab !== tab.id ? "drop-target" : ""}`}
-                  role="button"
-                  aria-current={active ? "true" : undefined}
-                  onClick={() => app.setActive(tab.id)}
-                  onKeyDown={keyActivate(() => app.setActive(tab.id))}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.effectAllowed = "move"
-                    e.dataTransfer.setData("text/plain", tab.id)
-                    setDragTab(tab.id)
-                  }}
-                  onDragEnd={() => setDragTab(null)}
-                  onDragOver={(e) => {
-                    if (dragTab) e.preventDefault()
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    const from = e.dataTransfer.getData("text/plain") || dragTab
-                    if (from) app.moveTab(from, tab.id)
-                    setDragTab(null)
-                  }}
-                >
-                  <span>{title}</span>
-                  <button
-                    className="x"
-                    aria-label={t("shell.closeTab", { title })}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      app.closeTab(tab.id)
-                    }}
-                  >
-                    <X size={13} />
-                  </button>
-                </div>
-              )
-            })}
+            <TabBar />
             {hasInspector && (
               <button
                 className="ghost-btn tabbar-tool"
