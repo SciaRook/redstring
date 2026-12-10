@@ -32,6 +32,7 @@ export default function App() {
   const app = useApp()
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
+  const [dragTab, setDragTab] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; kind: ToastKind } | null>(null)
   const [sampleBusy, setSampleBusy] = useState(false)
   const { t } = useTranslation()
@@ -230,11 +231,27 @@ export default function App() {
               return (
                 <div
                   key={tab.id}
-                  className={`tab ${active ? "active": ""}`}
+                  className={`tab ${active ? "active" : ""} ${dragTab && dragTab !== tab.id ? "drop-target" : ""}`}
                   role="button"
                   aria-current={active ? "true" : undefined}
                   onClick={() => app.setActive(tab.id)}
                   onKeyDown={keyActivate(() => app.setActive(tab.id))}
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.effectAllowed = "move"
+                    e.dataTransfer.setData("text/plain", tab.id)
+                    setDragTab(tab.id)
+                  }}
+                  onDragEnd={() => setDragTab(null)}
+                  onDragOver={(e) => {
+                    if (dragTab) e.preventDefault()
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    const from = e.dataTransfer.getData("text/plain") || dragTab
+                    if (from) app.moveTab(from, tab.id)
+                    setDragTab(null)
+                  }}
                 >
                   <span>{title}</span>
                   <button

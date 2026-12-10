@@ -51,6 +51,7 @@ interface AppStore {
   openTab: (tab: Tab) => void
   closeTab: (id: string) => void
   setActive: (id: string) => void
+  moveTab: (fromId: string, toId: string) => void
   setCursor: (id: string, line: number) => void
   reloadNotes: () => Promise<void>
   markDirty: (id: string, dirty: boolean) => void
@@ -192,6 +193,20 @@ export const useApp = create<AppStore>((set, get) => ({
 
   setActive: (id) => {
     set({activeTab: id })
+    get().persistSession()
+  },
+
+  moveTab: (fromId, toId) => {
+    if (fromId === toId) return
+    const { tabs } = get()
+    const from = tabs.findIndex((t) => t.id === fromId)
+    const to = tabs.findIndex((t) => t.id === toId)
+    if (from < 0 || to < 0) return
+    const next = [...tabs]
+    const [moved] = next.splice(from, 1)
+    if (!moved) return
+    next.splice(to, 0, moved)
+    set({ tabs: next })
     get().persistSession()
   },
 

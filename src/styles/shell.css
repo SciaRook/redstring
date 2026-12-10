@@ -290,6 +290,15 @@
   box-shadow: inset 0 -0.143rem 0 var(--accent);
 }
 
+.tab[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.tab.drop-target:hover {
+  background: var(--surface-3);
+  box-shadow: inset 0.143rem 0 0 var(--accent);
+}
+
 .tab .x {
   display: inline-flex;
   align-items: center;
