@@ -1,3 +1,5 @@
+# Code of Conduct
+
 ## Our commitment
 
 This project is open to anyone. We are committed to making participation a harassment-free experience regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
@@ -21,21 +23,17 @@ This project is open to anyone. We are committed to making participation a haras
 
 ## Scope
 
-This code of conduct applies in all project spaces: the repository, issues, pull requests, discussions, chat channels, and mailing lists, and whenever someone is representing the project in public.
+This code of conduct applies in all project spaces: the repository, issues, pull requests, and discussions, and whenever someone is representing the project in public.
 
-<!-- TODO: list any more new spaces that apply e.g. Discord, mailing list, etc. -->
-
-It also applies to behaviour outside those spaces where that behaviour has a direct,. negative effect on someone's safety or ability to participate here.
+It also applies to behaviour outside those spaces where that behaviour has a direct, negative effect on someone's safety or ability to participate here.
 
 ## Reporting
 
-Report problems to <!-- TODO: email address or contact address -->
+Report problems privately to the maintainer. The simplest confidential channel is GitHub's [private vulnerability reporting form](https://github.com/SciaRook/RedString/security/advisories/new), which is not limited to security issues in practice. Alternatively, contact the maintainer directly through their GitHub profile.
 
 Reports are handled confidentially. Tell us what happened, where, when, and who was involved. Links or screenshots help. You do not need to be the target of the behaviour to report it, and you will not be penalised for reporting in good faith.
 
-<!-- TODO: name who receives reports and state what happens if the report concerns one of them. A report about a maintainer needs to land somewhere other than that maintainer's inbox -->
-
-We aim to acknowledge reports within <!-- TODO: e.g. three working days --> and to tell the reporter the outcome once a decision is made.
+RedString is currently maintained by one person, so reports are received and handled by the maintainer. Reports are acknowledged within five working days, and the reporter is told the outcome once a decision is made.
 
 ## Enforcement
 
@@ -51,5 +49,4 @@ Severe behaviour, including harassment and threats, may go straight to a permane
 
 ## Appeals
 
-<!-- TODO: say who hears appeals and how -->
-If you believe an enforcement decision was wrong, you may appeal once in writing to <!-- TODO: contact -->. Explain what you think was mistaken. The decision on the appeal is final.
+If you believe an enforcement decision was wrong, you may appeal once in writing to the maintainer through the same channel used for reports. Explain what you think was mistaken. The decision on the appeal is final.

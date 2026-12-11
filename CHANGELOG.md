@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-10
+
 ### Added
+- A modernized README and a complete `docs/` guide covering every feature, the data model, and the architecture.
 - Every generated report now ends with RedString's watermark.
 - You can now drag header tabs to reorder them.
 - An overflowing tab bar now gets a special red positional indicator, and has sideways scrolling.
@@ -261,12 +264,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the hardcoded personal default vault path. Fresh installs now store cases in the app data directory.
 
 
-[Unreleased]: https://github.com/TheOriginalBob0705/redstring/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/TheOriginalBob0705/redstring/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/TheOriginalBob0705/redstring/releases/tag/v0.2.0
+[Unreleased]: https://github.com/SciaRook/redstring/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/SciaRook/redstring/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/SciaRook/redstring/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/SciaRook/redstring/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/SciaRook/redstring/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/SciaRook/redstring/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/SciaRook/redstring/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/SciaRook/redstring/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/SciaRook/redstring/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/SciaRook/redstring/releases/tag/v0.2.0
