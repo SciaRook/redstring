@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, numberFigures, coverBlock, frontMatter, credsAppendix } from "./assemble"
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, numberFigures, coverFrontMatter, frontMatter, credsAppendix } from "./assemble"
 import type { CanvasNode } from "../canvas/nodeData"
 import { Finding, Credential } from "../intel/types"
 
@@ -121,24 +121,22 @@ describe("report assemble", () => {
     expect(severitySummary([])).toBe("No findings recorded.")
   })
 
-  it("cover block embeds logo and classification", () => {
-    const md = coverBlock({
-      title: "Engagement X",
-      subtitle: "External test",
-      classification: "CONFIDENTIAL",
-      author: "A. Tester",
-      date: "14/11/2026",
-      logo: "logo.png",
-    })
-    expect(md).toContain("**CONFIDENTIAL**")
-    expect(md).toContain("![[logo.png]]")
-    expect(md).toContain("# Engagement X")
-    expect(md).toContain("_External test_")
+  it("cover front matter puts the cover on the title page before the contents", () => {
+    const md = coverFrontMatter(
+      { title: "Engagement X", subtitle: "External test", classification: "CONFIDENTIAL", author: "A. Tester", date: "14/11/2026", logo: "logo.png" },
+      "C:/cases/x/images/logo.png",
+    )
+    expect(md).toContain('title: "Engagement X"')
+    expect(md).toContain('subtitle: "External test"')
+    expect(md).toContain('classification: "CONFIDENTIAL"')
+    expect(md).toContain('titlepage-logo: "C:/cases/x/images/logo.png"')
+    expect(md).toContain("titlepage: true")
+    expect(md).toContain("toc: true")
   })
 
-  it("front matter drops the title block in cover mode", () => {
-    expect(frontMatter("T", "A", "D", false)).toContain('title: "T"')
-    expect(frontMatter("T", "A", "D", true)).not.toContain("title:")
+  it("plain front matter still renders a title page", () => {
+    expect(frontMatter("T", "A", "D")).toContain('title: "T"')
+    expect(frontMatter("T", "A", "D")).toContain("titlepage: true")
   })
 
   it("creds appendix redacts the secret when asked", () => {

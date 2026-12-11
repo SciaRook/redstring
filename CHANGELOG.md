@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- PDF reports now use the Eisvogel template's modern bundled layout by default. You can still override it with your own `eisvogel.latex` under `RedString/templates/`.
+- With the cover on, a report now opens with a proper title page, followed by the contents on their own page, then the body. Previously the contents came before the cover.
+
+### Fixed
+- Exporting a report to PDF, HTML or DOCX no longer fails when a note or finding contains a backslash, such as a Windows path or a domain account.
+- Long commands and code blocks in a PDF report now wrap instead of running off the page and being cut off.
+- Screenshots in a PDF report are now centred, and no longer carry an ugly-looking caption.
+- A long account name in the report's credentials table now wraps inside its column instead of overflowing into the next one.
+
 ## [0.10.0] - 2026-12-10
 
 ### Added

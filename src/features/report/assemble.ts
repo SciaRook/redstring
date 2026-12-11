@@ -115,10 +115,14 @@ export function findingsDetail(findings: Finding[], nodes: CanvasNode[]): string
     .join("\n\n")
 }
 
+function breakable(s: string): string {
+  return s.replace(/([.@_:/-]|\\\\)/g, "$1​")
+}
+
 export function credsAppendix(creds: Credential[], nodes: CanvasNode[], redact = false): string {
   if (creds.length === 0) return "_No credentials recorded._"
   const rows = creds.map((c) => [
-    `${c.domain ? c.domain + "\\\\" : ""}${c.username}`,
+    breakable(`${c.domain ? c.domain + "\\\\" : ""}${c.username}`),
     redact ? REDACTED : c.secret,
     c.type,
     machineNames(c.worksOn, nodes).join(", "),
@@ -146,19 +150,20 @@ export interface CoverInfo {
   logo: string
 }
 
-export function coverBlock(c: CoverInfo): string {
-  const lines: string[] = []
-  if (c.classification) lines.push(`**${c.classification}**`, "")
-  if (c.logo) lines.push(`![[${c.logo}]]`, "")
-  lines.push(`# ${c.title}`)
-  if (c.subtitle) lines.push("", `_${c.subtitle}_`)
-  const meta = [c.author, c.date].filter(Boolean).join(" · ")
-  if (meta) lines.push("", meta)
-  lines.push("", "---", "")
-  return lines.join("\n")
+function metaLine(key: string, value: string): string {
+  return `${key}: "${value.replace(/"/g, '\\"')}"`
 }
 
-export function frontMatter(title: string, author: string, date: string, cover = false): string {
-  if (cover) return ["---", "toc: true", "---", ""].join("\n")
-  return ["---", `title: "${title}"`, `author: "${author}"`, `date: "${date}"`, "titlepage: true", "toc: true", "---", ""].join("\n")
+export function frontMatter(title: string, author: string, date: string): string {
+  return ["---", metaLine("title", title), metaLine("author", author), metaLine("date", date), "titlepage: true", "toc: true", "toc-own-page: true", "---", ""].join("\n")
+}
+
+export function coverFrontMatter(c: CoverInfo, logoPath: string): string {
+  const lines = ["---", metaLine("title", c.title)]
+  if (c.subtitle) lines.push(metaLine("subtitle", c.subtitle))
+  if (c.classification) lines.push(metaLine("classification", c.classification))
+  lines.push(metaLine("author", c.author), metaLine("date", c.date))
+  if (logoPath) lines.push(metaLine("titlepage-logo", logoPath))
+  lines.push("titlepage: true", "toc: true", "toc-own-page: true", "---", "")
+  return lines.join("\n")
 }

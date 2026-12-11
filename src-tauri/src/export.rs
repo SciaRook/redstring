@@ -6,6 +6,20 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::OnceLock;
 
+// Use this unless the user supplies their own at RedString/templates/eisvogel.latex
+const EISVOGEL_TEMPLATE: &str = include_str!("../templates/eisvogel.latex");
+
+const PDF_HEADER: &str = r"\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+\makeatletter
+\@ifundefined{pandocbounded}{}{%
+  \let\RSorigbounded\pandocbounded
+  \renewcommand{\pandocbounded}[1]{\par\noindent\begin{center}\RSorigbounded{#1}\end{center}}%
+}
+\makeatother
+";
+
 // The pattern is a compile-time constant and cannot fail to parse.
 #[allow(clippy::expect_used)]
 fn embed_re() -> &'static Regex {
@@ -34,7 +48,7 @@ pub fn convert_links(
       Some(p) => {
         let file = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
         media.push(p.to_string_lossy().into_owned());
-        format!("![{file}]({media_prefix}{file})")
+        format!("![]({media_prefix}{file})")
       }
       None => format!("`missing image: {name}`"),
     }
@@ -114,21 +128,32 @@ pub fn pandoc_available(pandoc: &str) -> bool {
 pub fn export_pdf(pandoc: &str, md_path: &Path, pdf_path: &Path, template: Option<&Path>) -> Result<(), AppError> {
   let pandoc = resolve_pandoc(pandoc)
     .ok_or_else(|| AppError::NotFound("pandoc not found. Install it with: winget install JohnMacFarlane.Pandoc".to_string()))?;
+  let dir = md_path.parent().unwrap_or(Path::new("."));
+  let header = dir.join("report-header.tex");
+  fs::write(&header, PDF_HEADER)?;
   let mut cmd = Command::new(pandoc);
   cmd.arg(md_path)
     .arg("-o")
     .arg(pdf_path)
     .arg("--pdf-engine=xelatex")
-    .arg("--from=markdown+raw_tex")
+    .arg("--from=markdown-raw_tex")
     .arg("--toc")
+    .arg("--columns=40")
     .arg("-V")
     .arg("colorlinks=true")
+    .arg("--include-in-header")
+    .arg(&header)
     .arg("--resource-path")
-    .arg(md_path.parent().unwrap_or(Path::new(".")));
-  if let Some(t) = template
-    && t.is_file() {
-      cmd.arg("--template").arg(t);
+    .arg(dir);
+  let bundled = dir.join("report-template.latex");
+  let template_path = match template {
+    Some(t) if t.is_file() => t.to_path_buf(),
+    _ => {
+      fs::write(&bundled, EISVOGEL_TEMPLATE)?;
+      bundled
     }
+  };
+  cmd.arg("--template").arg(&template_path);
   let out = cmd.output()?;
   if out.status.success() {
     Ok(())
@@ -144,7 +169,7 @@ pub fn export_doc(pandoc: &str, md_path: &Path, out_path: &Path) -> Result<(), A
   cmd.arg(md_path)
     .arg("-o")
     .arg(out_path)
-    .arg("--from=markdown+raw_tex")
+    .arg("--from=markdown-raw_tex")
     .arg("--standalone")
     .arg("--toc")
     .arg("--resource-path")
@@ -176,7 +201,7 @@ mod tests {
       &v.join("Cases/X"),
       "media/",
     );
-    assert!(out.contains("![shot.png](media/shot.png)"));
+    assert!(out.contains("![](media/shot.png)"));
     assert!(out.contains("[the notes](Notes.md)"));
     assert!(out.contains("plus Gone"));
     assert_eq!(media.len(), 1);

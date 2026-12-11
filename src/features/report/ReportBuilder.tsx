@@ -16,7 +16,7 @@ import { timelineMarkdown } from "../../store/timeline";
 import { objectivesMarkdown } from "../../store/objectives";
 import { custodyMarkdown } from "../../store/custody";
 import { renderMarkdown } from "../../lib/markdown";
-import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, credsAppendix, numberFigures, frontMatter, coverBlock } from "./assemble";
+import { hostTable, hostDetails, nodeDetails, findingsTable, findingsDetail, severitySummary, credsAppendix, numberFigures, frontMatter, coverFrontMatter } from "./assemble";
 import { getReportPack, Section, ReportContext, ReportPack } from "./packs";
 import { reportWatermark, reportWatermarkHtml } from "./watermark";
 import { buildDefaultSections } from "./reportSections";
@@ -175,20 +175,22 @@ function ReportEditor({ current, settings, pack, ctx, report, defaults, onToast 
     [sections, nodes, creds, findings, entries, events, objectives, evidence, redact, t]
   )
 
+  const coverLogoPath = useMemo(() => {
+    if (!cover.logo) return ""
+    const p = resolveImage(nameIndex, current.dir, storageBase(settings.vaultRoot, settings.dataDir), settings.vaultRoot, cover.logo)
+    return p ? p.replace(/\\/g, "/") : ""
+  }, [cover.logo, nameIndex, current.dir, settings])
+
   const markdown = useMemo(() => {
-    const fm = frontMatter(pack.title(ctx), ctx.author, ctx.date, cover.on)
-    const body = cover.on
-      ? coverBlock({
-          title: pack.title(ctx),
-          subtitle: cover.subtitle,
-          classification: cover.classification,
-          author: ctx.author,
-          date: ctx.date,
-          logo: cover.logo,
-        }) + "\n" + secBody
-      : secBody
-    return fm + numberFigures(body) + reportWatermark()
-  }, [secBody, current, settings, pack, ctx, cover])
+    const title = pack.title(ctx)
+    const fm = cover.on
+      ? coverFrontMatter(
+          { title, subtitle: cover.subtitle, classification: cover.classification, author: ctx.author, date: ctx.date, logo: cover.logo },
+          coverLogoPath,
+        )
+      : frontMatter(title, ctx.author, ctx.date)
+    return fm + numberFigures(secBody) + reportWatermark()
+  }, [secBody, pack, ctx, cover, coverLogoPath])
 
   const coverHtml = useMemo(() => {
     if (!cover.on) return ""
